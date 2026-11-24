@@ -288,13 +288,18 @@ class ASharePaperAccount:
             if self.source==SOURCE:
                 plans=[p for p in plans if p.get('entry_mode')!='oversold_reversal' or p.get('strategy_version')==M.active_version()]
             s['plans']=plans;s['plan_date']=radar.get('signal_date')
+            plan_status=s['plan_status']={}
             checked={}
+            quote_issues={}
             for code,pack in observations.items():
                 q=pack.get('quote') or {}
-                if not valid_quote(q,code,now,self.source):issues.append(code+'：等待连续竞价30秒内有效报价');s['pending'].pop(code,None);continue
+                if not valid_quote(q,code,now,self.source):
+                    reason=pack.get('error') or '等待连续竞价30秒内有效报价'
+                    quote_issues[code]=reason;issues.append(code+'：'+reason);s['pending'].pop(code,None)
+                    continue
                 try:rows=historical_check(pack,q,now)
                 except (ValueError,TypeError,KeyError) as exc:
-                    issues.append(code+'：'+str(exc));s['pending'].pop(code,None)
+                    quote_issues[code]=str(exc);issues.append(code+'：'+str(exc));s['pending'].pop(code,None)
                     for p in s['positions']:
                         if p['code']==code:p['valuation_blocked']=True
                     continue
@@ -335,23 +340,37 @@ class ASharePaperAccount:
             active={p['code'] for p in plans};s['pending']={k:v for k,v in s['pending'].items() if k in active}
             for plan in plans:
                 code=plan['code']
-                if len(s['positions'])>=cfg['max_positions']:break
-                if code not in checked or any(p['code']==code for p in s['positions']) or plan['key'] in s['used_keys']:continue
+                if any(p['code']==code for p in s['positions']) or plan['key'] in s['used_keys']:
+                    plan_status[code]='本计划已使用' if plan['key'] in s['used_keys'] else '账户已有该股持仓'
+                    continue
+                if len(s['positions'])>=cfg['max_positions']:
+                    plan_status[code]='已达最大持仓数'
+                    continue
+                if code not in checked:
+                    plan_status[code]=quote_issues.get(code,'等待有效报价')
+                    continue
                 q,rows=checked[code];ask=q.get('ask');name=q.get('name','')
-                if 'ST' in name.upper() or '退' in name or rows[-1]['date']!=prev or abs(rows[-1]['close']-plan['signal_close'])>.011:continue
+                if 'ST' in name.upper() or '退' in name or rows[-1]['date']!=prev or abs(rows[-1]['close']-plan['signal_close'])>.011:
+                    plan_status[code]='股票风险标记或信号日日线口径不符'
+                    continue
                 execution_key=plan['key']
                 module=ENTRY_RULES.get(plan.get('entry_mode'))
                 if module:
                     decision=module.assess(plan,observations[code].get('minutes',[]),min(now,q['quote_at']))
                     if not decision['ready']:
+                        plan_status[code]=decision['reason']
                         s['pending'].pop(code,None);issues.append(code+'：'+decision['reason']);continue
                     plan=dict(plan,**{k:v for k,v in decision.items() if k not in ('ready','reason')})
                     execution_key+=':'+decision['signal_id']
                 if not finite(ask) or not plan['lower']<=ask<=plan['upper'] or ask>=q['upper_limit']:
+                    plan_status[code]='卖一缺失或触及涨停' if not finite(ask) or ask>=q['upper_limit'] else '卖一未进入买入区间'
                     s['pending'].pop(code,None);continue
                 price=self.fill(ask,True,cfg)
-                if not plan['lower']<=price<=plan['upper'] or not q['lower_limit']<price<q['upper_limit']:s['pending'].pop(code,None);continue
+                if not plan['lower']<=price<=plan['upper'] or not q['lower_limit']<price<q['upper_limit']:
+                    plan_status[code]='计入滑点后的买价超出计划或涨跌停限制'
+                    s['pending'].pop(code,None);continue
                 pending=s['pending'].get(code);ts=q['quote_at']
+                plan_status[code]='已到价，等待后续新报价'
                 if not pending or pending['key']!=execution_key:
                     s['pending'][code]=dict(key=execution_key,quote_at=ts,observed_at=now);continue
                 if prepare_only:continue
@@ -369,7 +388,9 @@ class ASharePaperAccount:
                     risk=money(shares*(price-stop_fill)+fees['total']+self.costs(money(stop_fill*shares),False,cfg)['total']) if risk_budget is not None else 0
                     if price*shares+fees['total']<=budget and (risk_budget is None or risk<=risk_budget):break
                     shares-=100
-                if shares<minimum_shares(code):issues.append(code+'：资金不足以覆盖最小买入股数及费用');continue
+                if shares<minimum_shares(code):
+                    plan_status[code]='预算或风险上限不足以覆盖最小买入股数及费用'
+                    issues.append(code+'：'+plan_status[code]);continue
                 required_rr=M.net_rr(plan['strategy_version']) if module is M else getattr(module,'MIN_NET_RR',0) if module else 0
                 if required_rr or (module is M and required_rr is not None):
                     target_fill=self.fill(plan['target'],False,cfg)
@@ -380,7 +401,8 @@ class ASharePaperAccount:
                     stress_exit=self.fill(plan['target'],False,stress)
                     stress_reward=money((stress_exit-stress_entry)*shares-self.costs(money(stress_entry*shares),True,stress)['total']-self.costs(money(stress_exit*shares),False,stress)['total'])
                     if (required_rr==0 and stress_reward<=0) or (required_rr and net_reward<risk*required_rr):
-                        s['pending'].pop(code,None);issues.append(code+('：双倍成本后的净目标空间不足' if required_rr==0 else '：净目标空间不足以覆盖止损风险'));continue
+                        plan_status[code]='双倍成本后的净目标空间不足' if required_rr==0 else '净目标空间不足以覆盖止损风险'
+                        s['pending'].pop(code,None);issues.append(code+'：'+plan_status[code]);continue
                     plan.update(estimated_net_reward=net_reward,paired_expected_net_reward=stress_reward,net_risk_reward=net_reward/risk if risk>0 else 0)
                 if risk_budget is not None:plan.update(estimated_stop_risk=risk,risk_budget=risk_budget)
                 s['cash']=money(s['cash']-price*shares-fees['total']);s['fees']=money(s['fees']+fees['total'])
@@ -388,6 +410,7 @@ class ASharePaperAccount:
                     entry_fee=fees['total'],entry_costs=fees,costs=dict(cfg,exit_ma=plan.get('exit_ma',cfg['exit_ma'])),signal_date=plan['signal_date'],plan=deepcopy(plan),
                     stop=plan['stop'],target=plan['target'],last_price=q['price'],quote_at=ts,valuation_blocked=False))
                 s['used_keys'].append(plan['key']);s['pending'].pop(code,None);s['note']='计划到价，已按后续新报价模拟买入：'+code
+                plan_status[code]='已模拟买入'
             s['error']='；'.join(issues) or None
             if not plans and not s['positions']:s['note']='没有可执行策略候选，等待合格盘后名单；不使用观察池买入'
 

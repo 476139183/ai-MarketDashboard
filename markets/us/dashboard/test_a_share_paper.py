@@ -358,6 +358,20 @@ class ASharePaperTests(unittest.TestCase):
         for price in [10.1,9.4,10]:
             self.step(data=observation(price=price));self.step(clock(second=5),data=observation(clock(second=5),price=price))
         self.assertEqual(self.account.snapshot()['positions'],[])
+
+    def test_plan_reports_why_it_waits_through_subsequent_quotes(self):
+        self.account.set_enabled(True,now=clock())
+        for second, price, reason in [
+            (0,10.1,'卖一未进入买入区间'),
+            (5,10,'计入滑点后的买价超出计划或涨跌停限制'),
+            (10,9.99,'已到价，等待后续新报价'),
+            (15,9.99,'已模拟买入'),
+        ]:
+            now=clock(second=second)
+            self.step(now,data=observation(now,price=price))
+            s=self.account.snapshot(now=now)
+            self.assertEqual(s.get('plan_status',{}).get('600000'),reason)
+        self.assertEqual(len(s['positions']),1)
     def test_t_plus_one_blocks_stop_or_profit_and_next_day_rechecks(self):
         self.buy();self.step(clock(second=10),data=observation(clock(second=10),price=8.9))
         s=self.account.snapshot();self.assertEqual(len(s['positions']),1);self.assertEqual(s['trades'],[])

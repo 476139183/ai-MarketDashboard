@@ -1,9 +1,24 @@
 import unittest
+from unittest.mock import patch
 
+import market_scan
 from market_scan import exclude_locked_signals, qualification_changes
 
 
 class MarketScanTest(unittest.TestCase):
+    def test_retries_stale_cache_and_does_not_count_lagging_response(self):
+        day = '2026-11-23'
+        recent = [{'date': day}]
+        stale = [{'date': '2026-11-20'}]
+        stocks = [{'code': code} for code in ('600001', '600002', '600003')]
+        cached = {'600001': recent, '600002': stale, '600003': stale}
+        with patch.object(market_scan, 'fetch_recent', side_effect=lambda stock, end:
+                          recent if stock['code'] == '600002' else stale) as fetch:
+            histories, failures = market_scan.collect_daily(stocks, day, cached)
+        self.assertEqual({call.args[0]['code'] for call in fetch.call_args_list}, {'600002', '600003'})
+        self.assertEqual(histories, {'600001': recent, '600002': recent})
+        self.assertIn('2026-11-20', failures['600003'])
+
     def test_distinguishes_new_continuing_and_no_longer_qualified(self):
         changes = qualification_changes([{'code': '600001'}, {'code': '600002'}],
                                         [{'code': '600001'}, {'code': '600003'}])

@@ -100,6 +100,27 @@ def qualification_changes(current, previous):
             'no_longer_qualified_codes': sorted(before-now)}
 
 
+def collect_daily(stocks, day, cached):
+    histories = {s['code']: cached[s['code']] for s in stocks
+                 if cached.get(s['code']) and cached[s['code']][-1]['date'] == day}
+    missing = [s for s in stocks if s['code'] not in histories]
+    failures = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_recent, stock, day): stock['code'] for stock in missing}
+        for number, future in enumerate(as_completed(futures), 1):
+            code = futures[future]
+            try:
+                bars = future.result()
+                if bars[-1]['date'] != day:
+                    raise ValueError(f"日线截至 {bars[-1]['date']}，缺少 {day} 完整日线")
+                histories[code] = bars
+            except Exception as exc:
+                failures[code] = str(exc)
+            if number % 500 == 0 or number == len(futures):
+                print(f'日线 {number}/{len(missing)}，未就绪 {len(failures)}', flush=True)
+    return histories, failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'markets/a/market-scan-latest.json')
@@ -131,26 +152,18 @@ def main():
     load_stocks = stocks + tracked
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / (day + '-daily.json.gz')
-    histories = json.load(gzip.open(path, 'rt', encoding='utf-8')) if path.exists() else {}
-    failures = {}
-    missing = [s for s in load_stocks if s['code'] not in histories]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {pool.submit(fetch_recent, s, day): s for s in missing}
-        for number, future in enumerate(as_completed(futures), 1):
-            stock = futures[future]
-            try:
-                histories[stock['code']] = future.result()
-            except Exception as exc:
-                failures[stock['code']] = str(exc)
-            if number % 500 == 0 or number == len(futures):
-                print(f'日线 {number}/{len(missing)}，请求失败 {len(failures)}', flush=True)
+    cached = {}
+    if path.exists():
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            cached = json.load(f)
+    histories, failures = collect_daily(load_stocks, day, cached)
     # 即使源部分失败，也保存已取数据便于重试；报告列出实际覆盖，不冒充全覆盖。
     with gzip.open(path, 'wt', encoding='utf-8') as f:
-        json.dump(histories, f, ensure_ascii=False)
+        json.dump(cached | histories, f, ensure_ascii=False)
     names = {s['code']: s['name'] for s in stocks}
     current_histories = {c: b for c, b in histories.items() if c in names}
     if len(current_histories) < len(stocks)*.9:
-        raise ValueError('日线请求成功不足90%，不更新选股报告；可重试使用已取缓存')
+        raise ValueError(f'{day} 完整日线就绪 {len(current_histories)}/{len(stocks)}，不足90%，保留旧报告，可重试')
     ranked, invalid = rank_stocks(current_histories, names, calendar)
     excluded.update(invalid)
     breadth={}
