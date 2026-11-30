@@ -118,4 +118,19 @@ class StrengthTests(unittest.TestCase):
         report=S.screen(stocks,{s['code']:rows for s in stocks[:10]},rows[-1]['date'])
         self.assertEqual(report['coverage']['ready'],10);self.assertEqual(report['coverage']['total'],12);self.assertEqual(len(report['items']),10)
         self.assertFalse(report['coverage']['complete']);self.assertEqual(report['stages']['data'],2)
+    def test_early_reclaim_observes_a_liquid_cross_while_ma20_is_falling(self):
+        rows=bars()
+        for i,row in enumerate(rows):
+            close=19-i*.03
+            row.update(open=close,high=close+.1,low=close-.1,close=close,volume=4e6)
+        rows[-1].update(open=17.15,high=17.85,low=17.10,close=17.65,volume=6e6)
+        stock=dict(code='301107',name='样例',board='创业板')
+        date=rows[-1]['date']
+        report=S.screen([stock],{stock['code']:rows},date)
+        self.assertEqual(report['pattern_counts'].get('early_ma20_reclaim'),1)
+        self.assertFalse(report['items'][0]['execution_enabled'])
+        self.assertLess(report['items'][0]['metrics']['ma20_slope'],0)
+        rows[-1]['volume']=4.7e6
+        self.assertNotIn('early_ma20_reclaim',S.evaluate(stock,rows,date)['patterns'])
+
 if __name__=='__main__':unittest.main()

@@ -13,9 +13,9 @@ BJ=ZoneInfo('Asia/Shanghai')
 ROOT=Path(__file__).resolve().parents[2]
 CACHE=ROOT/'.cache/a-strength-radar'
 LATEST=CACHE/'latest.json'
-VERSION='a-strength-research-v3'
+VERSION='a-strength-research-v3.1'
 TREND_VERSION='a-trend-structure-v1'
-LABELS={'base_recovery':'底部修复（高风险）','early_turn':'初步转强','steady_rise':'连续走强','volume_breakout':'温和放量突破','pullback_restart':'回踩再启动'}
+LABELS={'base_recovery':'底部修复（高风险）','early_ma20_reclaim':'放量站回MA20（早期观察）','early_turn':'初步转强','steady_rise':'连续走强','volume_breakout':'温和放量突破','pullback_restart':'回踩再启动'}
 
 
 def trend_context(rows,metrics,limit):
@@ -88,6 +88,8 @@ def evaluate(stock, rows, signal_date):
     up3=sum(closes[i]>closes[i-1] for i in range(len(closes)-3,len(closes)))
     if ma20_slope<0 and cross_recent and price>ma5 and -12<=bias<=5 and 1<=ret3<=12 and up3>=2 and .8<=vr<=3:
         patterns.append('base_recovery')
+    if 0<price<50 and closes[-2]<=ma(20,1) and price>ma20 and ma20_slope<=0 and vr>=1.2:
+        patterns.append('early_ma20_reclaim')
     if base and ma5>ma10 and ma5>ma(5,3) and .5<=ret3<=6 and ret5<=8 and high10*.985<=price<=high10*1.02 and .9<=vr<=1.8:
         patterns.append('early_turn')
     if base and ma20_slope>0 and ma5>ma10>ma20 and 2<=ret5<=12 and up>=3 and change>=-2 and .65<=vr<=2.5:
@@ -105,7 +107,9 @@ def evaluate(stock, rows, signal_date):
     score=round(20*len(patterns)+up*3+max(0,6-abs(bias-3))*2+min(2,vr)*4,2)
     return dict(stage='matched' if patterns else 'shape',reason=' / '.join(LABELS[p] for p in patterns) or '未满足固定走强形态',patterns=patterns,
         metrics=metrics,close=price,score=score,execution_enabled=False,trend_context=context,
-        risk_note='底部修复：MA20仍向下，不能当作已成趋势，回落风险较高' if 'base_recovery' in patterns else '近5日上涨偏快，留意回踩' if ret5>8 else '与市场指数及事件分别核对，不代表后续必涨')
+        risk_note=('MA20尚未转升，放量收复仅作早期观察' if 'early_ma20_reclaim' in patterns
+                   else '底部修复：MA20仍向下，不能当作已成趋势，回落风险较高' if 'base_recovery' in patterns
+                   else '近5日上涨偏快，留意回踩' if ret5>8 else '与市场指数及事件分别核对，不代表后续必涨'))
 
 
 def screen(stocks,histories,signal_date):

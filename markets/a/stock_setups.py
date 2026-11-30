@@ -1,11 +1,15 @@
 """A股分型信号与回踩计划；只使用调用方传入的已完成日线。"""
-from decimal import Decimal,ROUND_CEILING,ROUND_FLOOR
+from decimal import Decimal,ROUND_CEILING,ROUND_FLOOR,ROUND_HALF_UP
 from math import isfinite
 from daily_strategy import entry_signal
 from trade_plan import build_trade_plan
 
 VERSION='a-setups-v2'
 PLAN_REVISION='a-pullback-wait-v1'
+EXECUTION_PLAN_REVISION='a-pullback-reachable-v1'
+MARKET_BUDGET_POLICY='hs300-ma20-budget-v1'
+FIXED_BUDGET_POLICY='a-paper-fixed-budget-v1'
+WEAK_MARKET_BUDGET_FACTOR=.5
 LABELS={'ma20_reclaim':'重返MA20确认','trend_pullback':'持续趋势回踩','volume_breakout':'放量突破确认'}
 PRIORITY=('trend_pullback','ma20_reclaim','volume_breakout')
 
@@ -81,3 +85,46 @@ def evaluate_setups(rows):
 
 def selected_setup(setups):
     return next((s for s in setups if s['plan']['plan_ready']),setups[0] if setups else None)
+
+
+def buy_interval_has_room(lower, upper, lower_limit, upper_limit, slippage_ticks):
+    """Match the simulator's cent-based buy range and strict limits on the fill."""
+    lower, upper, lower_limit, upper_limit = map(lambda price: Decimal(str(price)),
+                                                 (lower, upper, lower_limit, upper_limit))
+    tick = Decimal('.01')
+    slippage = slippage_ticks * tick
+    first_ask = max(lower, lower_limit, lower_limit + tick - slippage)
+    last_ask = min(upper - slippage, upper_limit - tick - slippage)
+    return first_ask <= last_ask
+
+
+def estimated_next_limits(close, code):
+    """Usual next-session price limits estimated from the close."""
+    ratio = Decimal('.20') if code.startswith(('300', '301', '688', '689')) else Decimal('.10')
+    close = Decimal(str(close))
+    tick = Decimal('.01')
+    low = max(tick, min(close - tick, (close * (1 - ratio)).quantize(tick, rounding=ROUND_HALF_UP)))
+    high = max(close + tick, (close * (1 + ratio)).quantize(tick, rounding=ROUND_HALF_UP))
+    return dict(lower=float(low), upper=float(high))
+
+
+def review_next_session_setups(setups, close, code):
+    """Screen confirmed plans against estimated next-session price limits."""
+    limits = estimated_next_limits(close, code)
+    low, high = limits['lower'], limits['upper']
+    reviewed = []
+    for setup in setups:
+        plan = setup['plan']
+        prices = plan['sniper']
+        reachable = buy_interval_has_room(prices['secondary_buy'], prices['ideal_buy'], low, high, 1)
+        reason = '次日预计涨跌停范围内无可执行买价（含1档滑点）'
+        detail = f'按信号日收盘预计可交易价 {low:.2f}～{high:.2f}；次日以行情源限价为准'
+        check = dict(item='次日价格可达性', detail=detail, status='满足' if reachable else '不满足')
+        checked = dict(plan, plan_revision=EXECUTION_PLAN_REVISION,
+                       estimated_next_limits=limits,
+                       checklist=[*plan['checklist'], check])
+        if not reachable:
+            checked.update(plan_ready=False, rejection_reasons=[*plan['rejection_reasons'], reason],
+                           summary='；'.join([*plan['rejection_reasons'], reason]))
+        reviewed.append(dict(setup, plan=checked))
+    return reviewed

@@ -10,6 +10,30 @@ from test_stock_setups import rising
 
 
 class RadarTests(unittest.TestCase):
+    def test_full_market_scans_outside_hot_list_and_reports_prefilter(self):
+        rows=rising()
+        for row in rows:
+            row['volume']=10_000_000
+        signal_date=rows[-1]['date']
+        calendar=[dict(date=row['date'],close=100+i) for i,row in enumerate(rows)]
+        stocks=[dict(code=code,name=name,exchange=exchange,board=board) for code,name,exchange,board in
+                [('600000','样本甲','SH','主板'),('301107','样本乙','SZ','创业板'),('920001','样本丙','BJ','北交所')]]
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.object(radar,'OUT',Path(tmp)/'radar.json'), \
+             mock.patch.object(radar,'_load_hot',side_effect=AssertionError('不应读取热榜')), \
+             mock.patch('market_scan.fetch_universe',return_value=(3,stocks,{})), \
+             mock.patch.object(radar,'quotes',return_value={'600000':dict(float_cap_yi=60),'301107':dict(float_cap_yi=110)}), \
+             mock.patch.object(radar,'_hs300',return_value=calendar), \
+             mock.patch.object(radar,'_current_history',return_value=(rows,'fixture')) as history, \
+             mock.patch.object(radar,'as_of_date',return_value=signal_date):
+            report=radar.scan(full_market=True)
+        self.assertEqual(report['universe_scope'],'sh_sz_a')
+        self.assertEqual(report['universe_size'],2)
+        self.assertEqual(report['daily_requested_count'],1)
+        self.assertEqual([row['code'] for row in report['strategy_candidates']],['301107'])
+        self.assertEqual(report['exclusion_summary'],{'当前流通市值低于100亿元':1})
+        history.assert_called_once_with(stocks[1],signal_date,recent=True)
+
     def test_index_falls_back_to_sina_and_truncates_future_dates(self):
         from io import BytesIO
         import json
@@ -81,7 +105,7 @@ class RadarTests(unittest.TestCase):
         self.assertIn('未复权', source)
         self.assertNotIn('qfq', request.call_args.args[0].full_url)
 
-    def test_confirmed_pullback_can_be_candidate_and_market_gate_still_applies(self):
+    def test_weak_market_keeps_confirmed_pullback_with_new_budget_policy(self):
         rows=rising();last=rows[-1]['date']
         calendar=[dict(date=r['date'],close=100+i) for i,r in enumerate(rows)]
         stock=dict(code='600000',name='测试',board='主板')
@@ -103,7 +127,11 @@ class RadarTests(unittest.TestCase):
             self.assertTrue(r['trade_plan']['plan_ready'])
             self.assertEqual(r['strategy_version'],'a-setups-v2')
             with mock.patch.object(radar,'market_above_ma20',return_value=set()):
-                blocked=radar.scan()
+                weaker=radar.scan()
+                blocked=radar.scan(market_policy=None)
+            self.assertFalse(weaker['market_pass'])
+            self.assertEqual(weaker['strategy_count'],1)
+            self.assertEqual(weaker['market_policy'],'a-paper-fixed-budget-v1')
             self.assertEqual(blocked['strategy_count'],0)
             self.assertEqual(blocked['confirmed_count'],1)
             self.assertIn('大盘',blocked['watch_pool'][0]['note'])

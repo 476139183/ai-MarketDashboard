@@ -170,9 +170,12 @@
     const stale = data.stale ? '（名单偏旧，建议刷新）' : '';
     const versionNote = data.configured_strategy_version === 'a-setups-v2' && data.strategy_version !== 'a-setups-v2'
       ? ' · 分型v2已就绪，下次盘后名单生效；当前显示旧名单' : '';
-    const busy = data.status === 'running' ? '正在扫描最近交易日，请稍候…' : '';
+    const busy = data.status === 'running' ? '正在扫描沪深股票，请稍候…' : '';
+    const coverage = data.universe_scope === 'sh_sz_a'
+      ? `沪深股票 ${data.universe_size} 只 · 日线就绪 ${data.scanned} / ${data.daily_requested_count} 只`
+      : `热榜日线 ${data.scanned ?? '—'} / ${data.universe_size ?? '—'} 只`;
     el('radar-status').textContent = busy
-      || `更新于 ${data.generated_at || '—'} · 池内 ${data.scanned ?? '—'} / ${data.universe_size ?? '—'} 只${data.strategy_version === 'a-setups-v2' ? ` · 分型确认 ${data.confirmed_count ?? 0} 只（仍需大盘与计划通过）` : ''}${versionNote}${stale}`;
+      || `更新于 ${data.generated_at || '—'} · ${coverage}${data.strategy_version === 'a-setups-v2' ? ` · 分型确认 ${data.confirmed_count ?? 0} 只` : ''}${versionNote}${stale}`;
     el('radar-limits').textContent = (data.limitations || []).join(' · ') || el('radar-limits').textContent;
     el('service-dot').classList.toggle('connected', true);
     el('service-label').textContent = data.status === 'running' ? '扫描中' : '名单就绪';

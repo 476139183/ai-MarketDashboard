@@ -17,6 +17,33 @@ def rising():
 
 
 class StockSetupTests(unittest.TestCase):
+    def test_unreachable_first_setup_yields_to_confirmed_alternative(self):
+        setups=[dict(rule=rule,plan=dict(plan_ready=True,checklist=[],rejection_reasons=[],
+                     sniper=dict(secondary_buy=lower,ideal_buy=upper,stop_loss=stop,take_profit=target)))
+                for rule,lower,upper,stop,target in [
+                    ('trend_pullback',13.06,13.19,11.70,15.96),
+                    ('volume_breakout',16.12,16.28,14.78,19.03)]]
+        checked=S.review_next_session_setups(setups,17.82,'002579')
+        self.assertTrue(setups[0]['plan']['plan_ready'])
+        self.assertFalse(checked[0]['plan']['plan_ready'])
+        self.assertEqual(checked[0]['plan']['estimated_next_limits']['lower'],16.04)
+        chosen=S.selected_setup(checked)
+        self.assertEqual(chosen['rule'],'volume_breakout')
+        self.assertEqual(chosen['plan']['sniper'],setups[1]['plan']['sniper'])
+
+    def test_reachability_keeps_one_valid_cent_and_checks_actual_slippage(self):
+        self.assertFalse(S.buy_interval_has_room(3.72,3.75,4.07,4.97,1))
+        self.assertTrue(S.buy_interval_has_room(4.06,4.08,4.07,4.97,1))
+        self.assertFalse(S.buy_interval_has_room(4.06,4.08,4.07,4.97,2))
+        self.assertFalse(S.buy_interval_has_room(4.95,4.97,4.07,4.96,1))
+
+    def test_estimate_uses_twenty_percent_for_supported_stocks_on_growth_boards(self):
+        plan=dict(rule='volume_breakout',plan=dict(plan_ready=True,checklist=[],rejection_reasons=[],
+                  sniper=dict(secondary_buy=81.,ideal_buy=82.)))
+        for code in ('300001','301001','688001'):
+            self.assertTrue(S.review_next_session_setups([plan],100.,code)[0]['plan']['plan_ready'])
+        self.assertFalse(S.review_next_session_setups([plan],100.,'000001')[0]['plan']['plan_ready'])
+
     def test_distant_signal_close_keeps_valid_pullback_plan_but_warns_to_wait(self):
         rows=rising();rows[-1].update(open=14.,close=14.1,high=14.15,low=13.9,volume=2000.)
         plan=S.build_setup_plan(rows,'trend_pullback')

@@ -4,7 +4,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
 from datetime import datetime, timedelta
 import json
+from math import isfinite
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from threading import Lock
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -14,15 +17,18 @@ from daily_strategy import entry_signal
 from hot_backtest import as_of_date, load, prepare_symbols
 from hot_source import fetch_names, fetch_rank, now as hot_now
 from large_evaluate import market_above_ma20
-from large_universe import exclusion_reason, quotes
+from large_universe import MIN_FLOAT_CAP_YI, exclusion_reason, quotes
 from trade_plan import build_trade_plan
-from stock_setups import VERSION as STRATEGY_VERSION, PLAN_REVISION, LABELS as SETUP_LABELS, evaluate_setups, selected_setup
+from stock_setups import VERSION as STRATEGY_VERSION, EXECUTION_PLAN_REVISION as PLAN_REVISION, LABELS as SETUP_LABELS, evaluate_setups, selected_setup, review_next_session_setups
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY
 import continuation as C
 import oversold_reversal as M
 
 OUT = Path(__file__).resolve().parent / 'radar-latest.json'
 HOT = Path(__file__).resolve().parent / 'hot-universe.json'
 BJ = ZoneInfo('Asia/Shanghai')
+FULL_MARKET_SCOPE = 'sh_sz_a'
+_FULL_SCAN_LOCK = Lock()
 RULE_LABEL = {'trend': '重返MA20（原信号）', 'reclaim': '收复均线（原信号）', 'breakout': '突破前高（原信号）', **SETUP_LABELS}
 
 
@@ -110,10 +116,11 @@ def _hs300_tencent(end):
     return [x for x in rows if x['date'] <= end]
 
 
-def _watch_note(category, rules, market_pass):
+def _watch_note(category, rules, market_pass, market_policy=None):
     labels = '、'.join(RULE_LABEL.get(r, r) for r in rules)
     if category == '策略候选':
-        return f'次日优先观察（做多预案）：{labels}；大盘过滤通过'
+        market_note = {FIXED_BUDGET_POLICY:'大盘状态仅供观察',MARKET_BUDGET_POLICY:'大盘仅调整预算'}
+        return f'次日优先观察（做多预案）：{labels}；'+market_note.get(market_policy,'大盘过滤通过')
     if market_pass:
         return f'次日仅观察：{labels}；分型量价确认或买入计划未通过'
     return f'次日仅观察：{labels}；大盘沪深300未站上MA20，偏防守'
@@ -132,10 +139,14 @@ def _latest_daily(code, board):
     return rows, '腾讯最新窗口未复权日线（成交量：股）'
 
 
-def _current_history(stock, signal_date):
+def _current_history(stock, signal_date, *, recent=False):
+    if recent:
+        from market_scan import fetch_recent
+        primary=lambda: (fetch_recent(stock, signal_date, count=90), '新浪近期未复权日线')
+    else:
+        primary=lambda: load(stock['code'], signal_date, stock['board'])[:2]
     errors = []
-    for fetch in (lambda: load(stock['code'], signal_date, stock['board'])[:2],
-                  lambda: _latest_daily(stock['code'], stock['board'])):
+    for fetch in (primary, lambda: _latest_daily(stock['code'], stock['board'])):
         try:
             bars, source = fetch()
             bars = [b for b in bars if b['date'] <= signal_date]
@@ -149,34 +160,68 @@ def _current_history(stock, signal_date):
     raise ValueError('信号日日线不可用：' + '；'.join(errors))
 
 
-def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=None,enable_reversal=None):
+def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=None,enable_reversal=None,
+         market_policy=FIXED_BUDGET_POLICY, full_market=False):
     """扫描最近完整交易日，返回次日观察雷达。"""
-    hot = _load_hot(force=force_hot)
+    if full_market:
+        with _FULL_SCAN_LOCK:
+            return _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, market_policy, True)
+    return _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, market_policy, False)
+
+
+def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, market_policy, full_market):
     if enable_continuation is None:enable_continuation=C.RELEASED
     if enable_reversal is None:enable_reversal=M.RELEASED or M.PAPER_TRIAL
-    if max_stocks is None:max_stocks=200 if enable_continuation or enable_reversal else 100
     now = _now()
     signal_date = as_of_date(now)
     calendar_end = signal_date
-    accepted, rejected = prepare_symbols(hot['stocks'][:max_stocks])
-    quote_map = quotes(accepted)
     benchmark = _hs300(calendar_end)
     calendar = [x['date'] for x in benchmark]
     if signal_date not in calendar and calendar:
         # 数据源尚未落到信号日：回退到指数最后一日
         signal_date = calendar[-1]
+    if full_market:
+        from market_scan import fetch_universe
+        _, stocks, _ = fetch_universe()
+        accepted = [stock for stock in stocks if stock['exchange'] in ('SH','SZ') and not stock['code'].startswith('689')]
+        rejected = []
+        if not accepted or not calendar:
+            raise ValueError('沪深股票列表或交易日历不可用')
+    else:
+        if max_stocks is None:max_stocks=200 if enable_continuation or enable_reversal else 100
+        accepted, rejected = prepare_symbols(_load_hot(force=force_hot)['stocks'][:max_stocks])
+    quote_map = quotes(accepted)
+    daily_stocks=accepted
+    if full_market and not (enable_continuation or enable_reversal):
+        daily_stocks=[]
+        cap_ready=0
+        for stock in accepted:
+            cap=(quote_map.get(stock['code']) or {}).get('float_cap_yi')
+            if not isinstance(cap,(int,float)) or not isfinite(cap) or cap<=0:
+                rejected.append(dict(stock,reason='缺少有效流通市值'))
+                continue
+            cap_ready+=1
+            if cap<MIN_FLOAT_CAP_YI:
+                rejected.append(dict(stock,reason=f'当前流通市值低于{MIN_FLOAT_CAP_YI}亿元'))
+            else:
+                daily_stocks.append(stock)
+        if cap_ready<len(accepted)*.9:
+            raise ValueError(f'沪深流通市值覆盖不足（{cap_ready}/{len(accepted)}），保留上一份候选')
+
     market_pass = signal_date in market_above_ma20(benchmark)
+    budget_policy = market_policy in (MARKET_BUDGET_POLICY, FIXED_BUDGET_POLICY)
+    market_allowed = market_pass or budget_policy
     histories, failures = {}, {}
 
     def one(stock):
         try:
-            bars, source = _current_history(stock, signal_date)
+            bars, source = _current_history(stock, signal_date, recent=full_market)
             return stock['code'], bars, source, None
         except Exception as exc:  # noqa: BLE001 - 单票失败不影响整池
             return stock['code'], None, None, str(exc)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futs = [pool.submit(one, stock) for stock in accepted]
+        futs = [pool.submit(one, stock) for stock in daily_stocks]
         for fut in as_completed(futs):
             code, bars, source, err = fut.result()
             if err:
@@ -185,7 +230,7 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
                 histories[code] = {'bars': bars, 'source': source}
 
     strategy, watch, excluded, continuations, reversals = [], [], [], [], []
-    for stock in accepted:
+    for stock in daily_stocks:
         code = stock['code']
         quote = quote_map.get(code)
         name = (quote or {}).get('name') or stock.get('name') or code
@@ -226,23 +271,25 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
             excluded.append({'code': code, 'name': name, 'reason': issue})
             continue
         legacy_signals = [rule for rule in ('trend', 'reclaim', 'breakout') if entry_signal(bars, rule)]
+        close = float(bars[-1]['close'])
         setups = evaluate_setups(bars)
+        if stock['board'] != '北交所':
+            setups = review_next_session_setups(setups, close, code)
         setup = selected_setup(setups)
         signals = [s['rule'] for s in setups] or legacy_signals
         if not signals:
             continue
-        close = float(bars[-1]['close'])
         row = {
             'code': code,
             'name': name,
             'board': stock['board'],
             'rules': signals,
             'rule_labels': [RULE_LABEL[r] for r in signals],
-            'category': '策略候选' if market_pass and setup and setup['plan']['plan_ready'] else '观察池',
+            'category': '策略候选' if market_allowed and setup and setup['plan']['plan_ready'] else '观察池',
             'strategy_version': STRATEGY_VERSION,
             'confirmed_rules': [s['rule'] for s in setups],
             'setup_plans': setups,
-            'market_pass': market_pass,
+            'market_pass': market_allowed,
             'close': round(close, 4),
             'change_pct': None,
             'note': '',
@@ -250,7 +297,7 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
         }
         if len(bars) >= 2 and float(bars[-2]['close']) > 0:
             row['change_pct'] = round((close / float(bars[-2]['close']) - 1) * 100, 2)
-        row['note'] = _watch_note(row['category'], signals, market_pass)
+        row['note'] = _watch_note(row['category'], signals, market_allowed, market_policy)
         plan = setup['plan'] if setup else build_trade_plan(bars)
         if not setup and plan:
             plan = dict(plan, plan_ready=False, summary='仅原始观察信号，未满足分型量价确认')
@@ -280,7 +327,7 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
         'title': 'A股盘后雷达',
         'signal_date': signal_date,
         'observe_session': '下一交易日',
-        'generated_at': now.isoformat(timespec='seconds'),
+        'generated_at': _now().isoformat(timespec='seconds'),
         'strategy_version': STRATEGY_VERSION,
         'plan_revision': PLAN_REVISION,
         'entry_revision': M.active_version() if enable_reversal else C.ENTRY_REVISION,
@@ -294,10 +341,16 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
         'legacy_exclusion_summary': legacy_exclusion_summary,
         'confirmed_count': sum(bool(r['confirmed_rules']) for r in strategy + watch),
         'market_pass': market_pass,
-        'market_label': '沪深300收盘站上MA20' if market_pass else '沪深300未站上MA20（偏防守）',
+        'market_policy': market_policy,
+        'market_label': ('沪深300收盘站上MA20' if market_pass else
+                         '沪深300未站上MA20（回踩使用原单票预算）' if market_policy == FIXED_BUDGET_POLICY else
+                         '沪深300未站上MA20（回踩单票预算减半）' if budget_policy else
+                         '沪深300未站上MA20（偏防守）'),
+        'universe_scope': FULL_MARKET_SCOPE if full_market else 'hot',
         'universe_size': len(accepted),
+        'daily_requested_count': len(daily_stocks),
         'scanned': len(histories),
-        'data_ready': bool(histories),
+        'data_ready': bool(histories) if not full_market else len(histories)>=max(1,len(daily_stocks)*.9),
         'daily_ready_count': len(histories),
         'daily_unavailable_count': len(failures),
         'strategy_count': len(strategy),
@@ -307,17 +360,32 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
         'excluded_count': len(excluded) + len(rejected),
         'exclusion_summary': dict(Counter(r['reason'] for r in excluded + rejected)),
         'limitations': [
-            '热榜股票池有幸存者/人气偏差，不是全市场扫描',
+            ('覆盖沪深主板、创业板与科创板普通A股；按风险标记、流通市值和成交额筛选'
+             if full_market else '热榜股票池有幸存者/人气偏差，不是全市场扫描'),
             '收盘后判断、次日观察；点位为回踩预案，不等于自动下单或保证开盘可买',
             '分型v2：重返MA20确认、持续趋势回踩、放量突破；各自检查量价与计划，仍属待验证研究规则',
-            '个股确认与大盘允许交易分开；大盘防守时仅观察，次日须按整分回踩计划到价',
+            '按信号日收盘、常规涨跌幅和1档滑点检查次日价格可达性；盘中用实际涨跌停价复核',
+            ('个股通过量价及回踩计划后进入候选；大盘状态仅供观察，次日仍须到价'
+             if market_policy == FIXED_BUDGET_POLICY else
+             '个股通过量价及回踩计划后进入候选；大盘偏弱时单票预算减半，次日仍须到价'
+             if budget_policy else '个股确认与大盘允许交易分开；大盘防守时仅观察，次日须按整分回踩计划到价'),
             '强势延续为独立待确认入口：指数温和走弱时以半预算、0.25%权益风险等待盘中确认；急跌禁入',
             '超跌反转按昨日均值计划、盘中反转与净空间执行，风险预算0.5%权益；试运行不代表收益已验证',
             '普通A股现货默认只研究做多方向',
             '未完整处理除权、停牌与真实涨跌停队列',
         ],
     }
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if full_market and not payload['data_ready']:
+        raise ValueError(f'沪深信号日日线覆盖不足（{len(histories)}/{len(daily_stocks)}），保留上一份候选')
+    with NamedTemporaryFile(mode='w',encoding='utf-8',dir=OUT.parent,delete=False) as temporary:
+        temp_path=Path(temporary.name)
+        try:
+            json.dump(payload,temporary,ensure_ascii=False,indent=2)
+            temporary.write('\n')
+            temporary.close()
+            temp_path.replace(OUT)
+        finally:
+            temp_path.unlink(missing_ok=True)
     return payload
 
 

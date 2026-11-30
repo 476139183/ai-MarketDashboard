@@ -17,6 +17,12 @@ test('运行中的计划显示盘中未成交原因',async()=>{
  p.reply(0,s);await p.settle();
  assert.match(p.nodes.get('ap-plans').innerHTML,/卖一未进入买入区间/);
 });
+test('弱市候选显示减半后的单票预算',async()=>{
+ const p=page(),s=state(true);
+ s.plans=[{name:'测试',code:'600000',lower:9.5,upper:10,market_policy:'hs300-ma20-budget-v1',budget_factor:.5}];
+ p.reply(0,s);await p.settle();
+ assert.match(p.nodes.get('ap-plans').innerHTML,/弱市预算上限 10,000 元/);
+});
 test('未开仓时展示热榜范围与计划大盘拦截，不能误称全市场无机会',async()=>{
  const p=page(),s=state();s.source_data_ready=true;s.source_diagnostics={universe:100,confirmed:2,ready_before_market:1,market_blocked:1,plan_rejections:{'距离回踩中心超过5%，不追高':1}};
  p.reply(0,s);await p.settle();const text=p.nodes.get('ap-plan-status').textContent;

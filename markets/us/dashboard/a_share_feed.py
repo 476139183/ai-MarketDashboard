@@ -34,6 +34,24 @@ def fetch_quote(code):
     fields = text.split('"')[1].split('~')
     if fields[2]!=code:
         raise ValueError('A股报价标的不一致')
+    return _quote_fields(fields)
+
+
+def fetch_quotes(codes):
+    expected=set(codes)
+    symbols=','.join(map(exchange_symbol,codes))
+    quotes={}
+    for line in _read('https://qt.gtimg.cn/q='+symbols,'gb18030').splitlines():
+        parts=line.split('"')
+        if len(parts)<3:continue
+        fields=parts[1].split('~')
+        if len(fields)<49 or fields[2] not in expected:continue
+        try:quotes[fields[2]]=_quote_fields(fields)
+        except (ValueError,IndexError):continue
+    return quotes
+
+
+def _quote_fields(fields):
     optional=lambda index:float(fields[index]) if len(fields)>index and fields[index] else None
     return dict(name=fields[1],price=float(fields[3]),previous_close=float(fields[4]),
                 volume=optional(6),bid=optional(9),ask=optional(19),

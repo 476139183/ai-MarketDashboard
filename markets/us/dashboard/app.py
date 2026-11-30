@@ -134,7 +134,7 @@ def _start_radar_refresh():
 
     def job():
         try:
-            a_radar.scan(force_hot=True)
+            a_radar.scan(full_market=True)
             try:
                 a_review.build_review()
             except Exception:  # noqa: BLE001 - 复盘失败不阻断雷达

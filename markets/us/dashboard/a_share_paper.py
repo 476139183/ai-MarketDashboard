@@ -1,7 +1,7 @@
 """A-share candidate-plan paper trading. Independent cash account, T+1 and no shorting."""
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import datetime
 from decimal import Decimal,ROUND_HALF_UP,ROUND_CEILING,ROUND_FLOOR
@@ -30,10 +30,16 @@ if str(RADAR_PATH.parent) not in sys.path:sys.path.append(str(RADAR_PATH.parent)
 import continuation as C
 import trend_reclaim as T
 import oversold_reversal as M
-from stock_setups import PLAN_REVISION as SETUP_PLAN_REVISION
+from radar import FULL_MARKET_SCOPE
+from stock_setups import EXECUTION_PLAN_REVISION as SETUP_PLAN_REVISION
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, WEAK_MARKET_BUDGET_FACTOR, buy_interval_has_room, estimated_next_limits
+CARRY_POLICY='a-paper-pullback-renew-once-v1'
+FOCUS_PRICE=50.
+FOCUS_DISTANCE_PCT=2.
+SECONDARY_FOCUS_DISTANCE_PCT=5.
 ENTRY_RULES={'continuation':C,'trend_reclaim':T,'oversold_reversal':M}
-RADAR_ARCHIVE_FIELDS=('signal_date','generated_at','market_pass','market_label','strategy_candidates','plan_revision',
-    'strategy_version','data_ready','entry_revision','continuation_enabled','continuation_market_pass',
+RADAR_ARCHIVE_FIELDS=('signal_date','generated_at','market_pass','market_policy','market_label','strategy_candidates','renewed_candidates','plan_revision',
+    'strategy_version','data_ready','entry_revision','universe_scope','continuation_enabled','continuation_market_pass',
     'trend_reclaim_enabled','trend_reclaim_market_pass','oversold_reversal_enabled','oversold_reversal_market_pass','oversold_reversal_paper_trial')
 
 
@@ -82,11 +88,13 @@ def radar_diagnostics(radar):
     legacy=[r for r in rows if not (r.get('trade_plan') or {}).get('entry_mode')]
     confirmed=[r for r in legacy if r.get('confirmed_rules')]
     ready=[r for r in confirmed if (r.get('trade_plan') or {}).get('plan_ready')]
+    market_budget_policy=radar.get('market_policy') in (MARKET_BUDGET_POLICY,FIXED_BUDGET_POLICY)
     reasons=Counter(reason for r in confirmed for reason in
                     dict.fromkeys((r.get('trade_plan') or {}).get('rejection_reasons',[])))
-    return dict(universe=radar.get('universe_size'),scanned=radar.get('scanned'),
+    return dict(universe=radar.get('universe_size'),scope=radar.get('universe_scope'),
+                daily_requested=radar.get('daily_requested_count'),scanned=radar.get('scanned'),
                 excluded=radar.get('excluded_count'),confirmed=len(confirmed),
-                ready_before_market=len(ready),market_blocked=len(ready) if radar.get('market_pass') is False else 0,
+                ready_before_market=len(ready),market_blocked=len(ready) if radar.get('market_pass') is False and not market_budget_policy else 0,
                 plan_rejections=dict(reasons))
 
 
@@ -94,10 +102,10 @@ def refresh_radar():
     path=str(RADAR_PATH.parent)
     if path not in sys.path:sys.path.append(path)
     import radar
-    return radar.scan()
+    return radar.scan(full_market=True)
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=1024)
 def daily_rows(code,today):
     from feeds.cn import from_sina
     previous=market_calendar(today)[-2]
@@ -131,19 +139,34 @@ def minute_rows(code,bucket):
     return fetch(code)[2]
 
 
-def fetch_observations(symbols):
+def fetch_observations(symbols, *, minute_codes=()):
+    today=day(milliseconds())
     def one(code):
         try:
-            rows=daily_rows(code,day(milliseconds()))
-            try:minutes=minute_rows(code,milliseconds()//60000)
-            except Exception:minutes=[]
-            quote=A.fetch_quote(code)
-            quote=dict(quote,symbol=code,source=SOURCE,quote_at=quote['time'].timestamp()*1000,
-                       upper_limit=quote['limits'][0],lower_limit=quote['limits'][1])
-            quote.pop('time');quote.pop('limits')
-            return code,dict(quote=quote,daily=rows,minutes=minutes)
+            rows=daily_rows(code,today)
+            minutes=[]
+            if code in minute_codes:
+                try:minutes=minute_rows(code,milliseconds()//60000)
+                except Exception:pass
+            return code,dict(daily=rows,minutes=minutes)
         except Exception as exc:return code,dict(error=str(exc)[:180])
-    with ThreadPoolExecutor(max_workers=4,thread_name_prefix='a-paper-feed') as pool:return dict(pool.map(one,symbols))
+
+    def batch(codes):
+        try:quotes=A.fetch_quotes(codes)
+        except (OSError,ValueError) as exc:return {code:dict(error=str(exc)[:180]) for code in codes}
+        result={}
+        for code,quote in quotes.items():
+            upper,lower=quote.pop('limits')
+            result[code]=dict(quote=dict(quote,symbol=code,source=SOURCE,quote_at=quote.pop('time').timestamp()*1000,
+                                         upper_limit=upper,lower_limit=lower))
+        return result
+
+    with ThreadPoolExecutor(max_workers=8,thread_name_prefix='a-paper-feed') as pool:
+        observations=dict(pool.map(one,symbols))
+        ready=[code for code in symbols if 'daily' in observations[code]]
+        for results in pool.map(batch,(ready[i:i+40] for i in range(0,len(ready),40))):
+            for code,pack in results.items():observations[code].update(pack)
+    return observations
 
 
 def valid_quote(q,code,now,source=SOURCE):
@@ -171,9 +194,11 @@ def approved_plans(radar,previous_day,now):
     local=generated.astimezone(BJ)
     if radar.get('signal_date')!=previous_day or local.date().isoformat()!=previous_day or local.hour*60+local.minute<905 or generated.timestamp()*1000>=now:
         raise ValueError('名单必须在上一交易日盘后生成，旧名单/事后补记不买入')
-    if not any(radar.get(k) for k in ('market_pass','continuation_market_pass','trend_reclaim_market_pass','oversold_reversal_market_pass')):return []
+    market_policy=radar.get('market_policy')
+    market_budget_policy=market_policy in (MARKET_BUDGET_POLICY,FIXED_BUDGET_POLICY)
+    if not market_budget_policy and not any(radar.get(k) for k in ('market_pass','continuation_market_pass','trend_reclaim_market_pass','oversold_reversal_market_pass')):return []
     result=[];seen=set()
-    for row in radar.get('strategy_candidates',[]):
+    for row in (radar.get('strategy_candidates') or [])+(radar.get('renewed_candidates') or []):
         try:
             code=stock_code(row['code']);plan=row['trade_plan'];s=plan['sniper']
             mode=plan.get('entry_mode');module=ENTRY_RULES.get(mode)
@@ -183,7 +208,7 @@ def approved_plans(radar,previous_day,now):
                 if radar.get(mode+'_enabled') is not True or not radar.get(mode+'_market_pass') or not valid_version or not finite(plan.get('atr14')) or plan['atr14']<=0:continue
                 if mode=='trend_reclaim' and (not finite(plan.get('center')) or plan['center']<=0):continue
                 if mode=='oversold_reversal' and (not finite(plan.get('reference_low')) or plan['reference_low']<=0):continue
-            elif not radar.get('market_pass'):continue
+            elif not market_budget_policy and not radar.get('market_pass'):continue
             if code in seen or row.get('category')!='策略候选' or row.get('market_pass') is not True or row.get('plan_ready') is not True or plan.get('plan_ready') is not True:continue
             values=[s.get(k) for k in ['stop_loss','secondary_buy','ideal_buy','take_profit']]
             if not all(finite(v) and v>0 for v in values) or not values[0]<values[1]<=values[2]<values[3]:continue
@@ -193,17 +218,93 @@ def approved_plans(radar,previous_day,now):
             result[-1].update(strategy_version=plan.get('strategy_version',row.get('strategy_version','legacy-ma20-v1')),
                               strategy_rule=plan.get('strategy_rule','legacy'))
             if plan.get('plan_revision'):result[-1]['plan_revision']=plan['plan_revision']
+            if plan.get('estimated_next_limits'):
+                result[-1]['estimated_next_limits']=plan['estimated_next_limits']
+            original=row.get('original_signal_date')
+            if original:
+                result[-1].update(original_signal_date=original,revalidated_on=previous_day,
+                                  key=original+':'+code)
             if module:result[-1].update(entry_mode=mode,atr14=plan['atr14'],budget_factor=getattr(module,'BUDGET_FACTOR',.5),risk_fraction=module.RISK_FRACTION)
+            elif market_budget_policy:
+                reduce_budget=market_policy==MARKET_BUDGET_POLICY and radar.get('market_pass') is not True
+                result[-1].update(market_policy=market_policy,budget_factor=WEAK_MARKET_BUDGET_FACTOR if reduce_budget else 1.)
             if mode=='trend_reclaim':result[-1].update(center=plan['center'],exit_ma=20)
             if mode=='oversold_reversal':result[-1].update(reference_low=plan['reference_low'])
         except (ValueError,TypeError,KeyError):continue
     return result
 
 
+def renew_pullbacks(state, radar, calendar, load_history, now):
+    """Renew eligible, unfilled plans for just one more trading session."""
+    old=state.get('candidate_snapshot') or {}
+    signal=radar['signal_date']
+    if len(calendar)<25 or calendar[-1]!=signal or old.get('signal_date')!=calendar[-2]:
+        return []
+    existing={row['code'] for row in radar['strategy_candidates']}
+    existing.update(p['code'] for p in state['positions'])
+    original_rows={row['code']:row for row in old['strategy_candidates']}
+    renewed=[]
+    for plan in approved_plans(old,calendar[-2],now):
+        code=plan['code']
+        if (plan.get('entry_mode') or plan.get('original_signal_date') or code in existing
+                or plan['key'] in state['used_keys'] or code not in original_rows):
+            continue
+        row=original_rows[code]
+        try:
+            history=load_history(code,row,signal)[-25:]
+        except (ValueError,OSError,KeyError):
+            continue
+        if [b['date'] for b in history]!=calendar[-25:]:
+            continue
+        closes=[b['close'] for b in history]
+        average=sum(closes[-20:])/20
+        last=history[-1]
+        if not (abs(closes[-2]-plan['signal_close'])<=.011 and
+                last['close']>average>sum(closes[:20])/20 and
+                last['low']>plan['stop'] and last['high']<plan['target']):
+            continue
+        limits=estimated_next_limits(last['close'],code)
+        cfg=state['config']
+        if not buy_interval_has_room(plan['lower'],plan['upper'],limits['lower'],limits['upper'],
+                                     cfg['slippage_ticks']):
+            continue
+        price=ASharePaperAccount.fill(max(plan['lower'],limits['lower']),True,cfg)
+        minimum=money(max(price,limits['lower']+.01)*minimum_shares(code))
+        if money(minimum+ASharePaperAccount.costs(minimum,True,cfg)['total'])>cfg['per_stock_budget']:
+            continue
+        renewed.append(dict(row,close=last['close'],original_signal_date=calendar[-2],
+                            trade_plan=dict(row['trade_plan'],estimated_next_limits=limits)))
+    return renewed
+
+
+def prepare_renewals(state, radar, now):
+    from radar import _current_history
+    def history(code,row,signal):
+        return _current_history(dict(code=code,board=row['board']),signal)[0]
+    return renew_pullbacks(state,radar,market_calendar(radar['signal_date']),history,now)
+
+
+def prioritize_live_plans(plans):
+    for plan in plans:
+        close=plan['signal_close']
+        if finite(close) and close>0:
+            outside=max(close/plan['upper']-1,plan['lower']/close-1,0.)
+            plan['entry_band_distance_pct']=round(100*outside,4)
+    def priority(plan):
+        close=plan['signal_close']
+        low_price=finite(close) and 0<close<FOCUS_PRICE
+        if not low_price:return 3
+        distance=plan['entry_band_distance_pct']
+        if distance<=FOCUS_DISTANCE_PCT:return 0
+        if distance<=SECONDARY_FOCUS_DISTANCE_PCT:return 1
+        return 2
+    plans.sort(key=priority)
+
+
 class ASharePaperAccount:
     def __init__(self,path,source=SOURCE):self.path=Path(path);self.source=source
     @contextmanager
-    def transaction(self):
+    def transaction(self,*,radar_archive=None):
         self.path.parent.mkdir(parents=True,exist_ok=True);db=sqlite3.connect(self.path,timeout=5)
         try:
             db.execute('CREATE TABLE IF NOT EXISTS a_paper_state (id INTEGER PRIMARY KEY,body TEXT NOT NULL)');db.execute('BEGIN IMMEDIATE')
@@ -217,8 +318,20 @@ class ASharePaperAccount:
             yield s
             text=json.dumps(s,ensure_ascii=False,allow_nan=False)
             if not saved or saved[0]!=text:db.execute('INSERT OR REPLACE INTO a_paper_state VALUES (1,?)',(text,))
+            if radar_archive is not None:
+                db.execute('CREATE TABLE IF NOT EXISTS a_paper_candidate_archive (signal_date TEXT, generated_at TEXT, '
+                           'body TEXT NOT NULL, PRIMARY KEY(signal_date, generated_at))')
+                db.execute('INSERT OR IGNORE INTO a_paper_candidate_archive VALUES (?,?,?)',
+                           (radar_archive['signal_date'],radar_archive['generated_at'],
+                            json.dumps(radar_archive,ensure_ascii=False,allow_nan=False)))
             db.commit()
         finally:db.close()
+    def candidate_archives(self):
+        with closing(sqlite3.connect(self.path,timeout=5)) as db:
+            exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='a_paper_candidate_archive'").fetchone()
+            if not exists:return []
+            return [json.loads(row[0]) for row in db.execute(
+                'SELECT body FROM a_paper_candidate_archive ORDER BY signal_date, generated_at')]
     def set_enabled(self,enabled,now=None):
         if not isinstance(enabled,bool):raise ValueError('enabled必须为布尔值')
         with self.transaction() as s:
@@ -287,6 +400,11 @@ class ASharePaperAccount:
                 plans=[p for p in plans if p.get('entry_mode')!='oversold_reversal']
             if self.source==SOURCE:
                 plans=[p for p in plans if p.get('entry_mode')!='oversold_reversal' or p.get('strategy_version')==M.active_version()]
+                prioritize_live_plans(plans)
+                for plan in plans:
+                    if plan.get('market_policy')==MARKET_BUDGET_POLICY:
+                        plan.update(archived_market_policy=MARKET_BUDGET_POLICY,
+                                    market_policy=FIXED_BUDGET_POLICY,budget_factor=1.)
             s['plans']=plans;s['plan_date']=radar.get('signal_date')
             plan_status=s['plan_status']={}
             checked={}
@@ -362,6 +480,10 @@ class ASharePaperAccount:
                         s['pending'].pop(code,None);issues.append(code+'：'+decision['reason']);continue
                     plan=dict(plan,**{k:v for k,v in decision.items() if k not in ('ready','reason')})
                     execution_key+=':'+decision['signal_id']
+                if not buy_interval_has_room(plan['lower'],plan['upper'],q['lower_limit'],q['upper_limit'],cfg['slippage_ticks']):
+                    plan_status[code]='当日涨跌停范围内无可执行买价'
+                    s['pending'].pop(code,None)
+                    continue
                 if not finite(ask) or not plan['lower']<=ask<=plan['upper'] or ask>=q['upper_limit']:
                     plan_status[code]='卖一缺失或触及涨停' if not finite(ask) or ask>=q['upper_limit'] else '卖一未进入买入区间'
                     s['pending'].pop(code,None);continue
@@ -375,14 +497,14 @@ class ASharePaperAccount:
                     s['pending'][code]=dict(key=execution_key,quote_at=ts,observed_at=now);continue
                 if prepare_only:continue
                 if ts<=max(pending['quote_at'],pending['observed_at'],s['activated_at']):continue
-                budget=min(cfg['per_stock_budget'],s['cash']);shares=min(100000,int(budget/price/100)*100)
+                budget=min(cfg['per_stock_budget']*plan.get('budget_factor',1.),s['cash'])
+                shares=min(100000,int(budget/price/100)*100)
                 risk_budget=None
                 if module:
-                    budget=min(cfg['per_stock_budget']*getattr(module,'BUDGET_FACTOR',.5),s['cash'])
                     equity=s['cash']+sum(p['shares']*p['last_price'] for p in s['positions'])
                     risk_budget=equity*module.RISK_FRACTION
                     stop_fill=self.fill(plan['stop'],False,cfg)
-                    shares=min(shares,int(budget/price/100)*100,int(risk_budget/max(price-stop_fill,.01)/100)*100)
+                    shares=min(shares,int(risk_budget/max(price-stop_fill,.01)/100)*100)
                 while shares>=minimum_shares(code):
                     fees=self.costs(money(price*shares),True,cfg)
                     risk=money(shares*(price-stop_fill)+fees['total']+self.costs(money(stop_fill*shares),False,cfg)['total']) if risk_budget is not None else 0
@@ -416,10 +538,12 @@ class ASharePaperAccount:
 
 
 class ASharePaperRunner:
-    def __init__(self,account,load_radar=load_radar,refresh=refresh_radar,fetch=fetch_observations,calendar=market_calendar):
+    def __init__(self,account,load_radar=load_radar,refresh=refresh_radar,fetch=None,calendar=market_calendar,renew=None,*,scan_scope=None):
         self.account=account;self.load_radar=load_radar;self.refresh=refresh;self.fetch=fetch;self.calendar=calendar
         self.error=None;self.lock=threading.Lock();self.thread=None;self.stop_event=threading.Event()
         self.last_tick_at=None
+        self.renew=renew
+        self.scan_scope=scan_scope
     def tick(self,now=None):
         explicit_now=now is not None
         now=milliseconds() if now is None else now;s=self.account.snapshot(now=now);self.error=None
@@ -430,16 +554,23 @@ class ASharePaperRunner:
         except (ValueError,OSError):radar={}
         if not session(now):
             retry_due=s.get('scan_error') and now>=s.get('scan_retry_after',0)
-            revision_due=(s.get('scan_entry_revision')!=scan_revision() or s.get('scan_plan_revision')!=SETUP_PLAN_REVISION or s.get('scan_continuation_enabled') is not C.RELEASED or s.get('scan_reversal_enabled',False)!=(M.RELEASED or M.PAPER_TRIAL)) and not s.get('scan_error')
+            revision_due=(s.get('scan_entry_revision')!=scan_revision() or s.get('scan_plan_revision')!=SETUP_PLAN_REVISION or s.get('scan_market_policy')!=FIXED_BUDGET_POLICY or s.get('scan_continuation_enabled') is not C.RELEASED or s.get('scan_reversal_enabled',False)!=(M.RELEASED or M.PAPER_TRIAL) or (self.scan_scope and (s.get('candidate_snapshot') or {}).get('universe_scope')!=self.scan_scope)) and not s.get('scan_error')
             if s['enabled'] and local.weekday()<5 and local.hour*60+local.minute>=910 and (s['scan_attempt_day']!=day(now) or retry_due or revision_due):
                 with self.account.transaction() as state:state['scan_attempt_day']=day(now)
                 try:
-                    if radar.get('signal_date')!=day(now) or radar.get('data_ready') is False or radar.get('entry_revision')!=scan_revision() or radar.get('plan_revision')!=SETUP_PLAN_REVISION or radar.get('continuation_enabled') is not C.RELEASED or radar.get('oversold_reversal_enabled',False)!=(M.RELEASED or M.PAPER_TRIAL):radar=self.refresh()
+                    if radar.get('signal_date')!=day(now) or radar.get('data_ready') is False or radar.get('entry_revision')!=scan_revision() or radar.get('plan_revision')!=SETUP_PLAN_REVISION or radar.get('market_policy')!=FIXED_BUDGET_POLICY or radar.get('continuation_enabled') is not C.RELEASED or radar.get('oversold_reversal_enabled',False)!=(M.RELEASED or M.PAPER_TRIAL) or (self.scan_scope and radar.get('universe_scope')!=self.scan_scope):radar=self.refresh()
+                    if self.scan_scope and radar.get('universe_scope')!=self.scan_scope:
+                        raise ValueError('盘后名单缺少沪深全市场扫描标记')
                     effective=now if explicit_now else milliseconds()
                     approved_plans(radar,day(effective),effective+1)
-                    with self.account.transaction() as state:
+                    renewal_error=None
+                    if self.renew and s.get('candidate_snapshot',{}).get('strategy_candidates'):
+                        try:radar=dict(radar,renewed_candidates=self.renew(s,radar,effective+1))
+                        except (ValueError,TypeError,KeyError,OSError) as exc:renewal_error='续期复核失败：'+str(exc)[:150]
+                    with self.account.transaction(radar_archive=radar) as state:
                         snapshot={k:deepcopy(radar.get(k)) for k in RADAR_ARCHIVE_FIELDS}
-                        state.update(candidate_snapshot=snapshot,plan_date=radar.get('signal_date'),scan_error=None,scan_retry_after=0,scan_entry_revision=scan_revision(),scan_plan_revision=SETUP_PLAN_REVISION,scan_continuation_enabled=C.RELEASED,scan_reversal_enabled=M.RELEASED or M.PAPER_TRIAL,note='盘后候选已归档，等待下一交易日计划到价/反转确认')
+                        state.update(candidate_snapshot=snapshot,plan_date=radar.get('signal_date'),scan_error=None,scan_retry_after=0,scan_entry_revision=scan_revision(),scan_plan_revision=SETUP_PLAN_REVISION,scan_market_policy=FIXED_BUDGET_POLICY,scan_continuation_enabled=C.RELEASED,scan_reversal_enabled=M.RELEASED or M.PAPER_TRIAL,note='盘后候选已归档，等待下一交易日计划到价/反转确认')
+                        state['renewal_error']=renewal_error
                 except Exception as exc:
                     with self.account.transaction() as state:
                         state.update(scan_error=str(exc)[:180],scan_retry_after=now+15*60*1000)
@@ -447,13 +578,20 @@ class ASharePaperRunner:
         try:calendar=self.calendar(day(now))
         except Exception as exc:calendar=[];self.error=str(exc)[:180]
         if calendar:
+            archived=s.get('candidate_snapshot') or {}
+            if archived.get('signal_date')==calendar[-2] and archived.get('renewed_candidates'):
+                radar=archived
             try:approved_plans(radar,calendar[-2],now)
             except (ValueError,TypeError,KeyError):radar=s.get('candidate_snapshot') or radar
         codes={p['code'] for p in s['positions']}
+        minute_codes={p['code'] for p in s['positions'] if (p.get('plan') or {}).get('entry_mode')=='continuation'}
         if s['enabled'] and calendar:
-            try:codes.update(p['code'] for p in approved_plans(radar,calendar[-2],now))
+            try:
+                plans=approved_plans(radar,calendar[-2],now)
+                codes.update(p['code'] for p in plans)
+                minute_codes.update(p['code'] for p in plans if p.get('entry_mode') in ('continuation','oversold_reversal'))
             except (ValueError,TypeError,KeyError):pass
-        data=self.fetch(sorted(codes)) if codes else {}
+        data=(self.fetch(sorted(codes)) if self.fetch else fetch_observations(sorted(codes),minute_codes=minute_codes)) if codes else {}
         self.account.step(radar,calendar,data,now=now if explicit_now else milliseconds())
     def start(self):
         with self.lock:
@@ -468,9 +606,17 @@ class ASharePaperRunner:
             self.stop_event.wait(15)
     def snapshot(self,include_all_trades=False):
         s=self.account.snapshot(include_all_trades=include_all_trades)
+        s['configured_scan_scope']=self.scan_scope
+        if include_all_trades:
+            s['candidate_archives']=self.account.candidate_archives()
         try:
             r=self.load_radar();s['source_plan_date']=r.get('signal_date');s['source_candidate_count']=len(r.get('strategy_candidates',[]));s['market_label']=r.get('market_label')
+            if r.get('market_policy')==MARKET_BUDGET_POLICY and r.get('market_pass') is False:
+                s['market_label']='沪深300未站上MA20（回踩使用原单票预算）'
             s['source_data_ready']=r.get('data_ready');s['source_exclusion_summary']=r.get('exclusion_summary',{})
+            archived=s.get('candidate_snapshot') or {}
+            if archived.get('signal_date')==s['source_plan_date']:
+                s['source_renewed_count']=len(archived.get('renewed_candidates') or [])
             s['source_diagnostics']=radar_diagnostics(r)
             s['source_continuation_count']=r.get('continuation_count',0);s['source_entry_revision']=r.get('entry_revision')
             s['source_continuation_enabled']=r.get('continuation_enabled',False)
@@ -478,10 +624,13 @@ class ASharePaperRunner:
             s['source_reversal_paper_trial']=r.get('oversold_reversal_paper_trial',False)
         except (ValueError,OSError,TypeError):s['source_plan_date']=None;s['source_candidate_count']=0
         return dict(s,runner_error=self.error,runner_alive=bool(self.thread and self.thread.is_alive()),runner_last_tick_at=self.last_tick_at,
-                    active_plan_revision=SETUP_PLAN_REVISION,
+                    active_plan_revision=SETUP_PLAN_REVISION,active_market_policy=FIXED_BUDGET_POLICY,
+                    active_carry_policy=CARRY_POLICY if self.renew else None,
+                    focus_price=FOCUS_PRICE,
+                    focus_distance_pct=FOCUS_DISTANCE_PCT,
                     active_entry_revision=M.active_version() if M.RELEASED or M.PAPER_TRIAL else T.ENTRY_REVISION if T.RELEASED else C.ENTRY_REVISION if C.RELEASED else 'a-setups-v2',
                     continuation_released=C.RELEASED,trend_reclaim_released=T.RELEASED,oversold_reversal_released=M.RELEASED,oversold_reversal_paper_trial=M.PAPER_TRIAL)
 
 
 ACCOUNT=ASharePaperAccount(Path(__file__).parent/'cache'/'a-share-paper.sqlite3')
-RUNNER=ASharePaperRunner(ACCOUNT)
+RUNNER=ASharePaperRunner(ACCOUNT,renew=prepare_renewals,scan_scope=FULL_MARKET_SCOPE)

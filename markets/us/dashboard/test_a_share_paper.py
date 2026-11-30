@@ -29,6 +29,14 @@ def observation(now=None,price=9.99,symbol='600000',**updates):
 
 
 class ASharePaperTests(unittest.TestCase):
+    def test_two_percent_priority_keeps_the_other_price_groups(self):
+        plans=[dict(code=code,signal_close=close,lower=9.9*scale,upper=10*scale)
+               for code,close,scale in [('far',10.7,1),('middle',10.3,1),('high',60,6),
+                                        ('near',10.2,1),('just_outside',10.201,1)]]
+        P.prioritize_live_plans(plans)
+        self.assertEqual([p['code'] for p in plans],['near','middle','just_outside','far','high'])
+        self.assertEqual(plans[0]['entry_band_distance_pct'],2)
+
     def test_distant_yesterday_close_waits_for_in_band_quote_and_records_revision(self):
         from test_stock_setups import rising
         import stock_setups as S
@@ -339,6 +347,134 @@ class ASharePaperTests(unittest.TestCase):
         self.assertEqual(p['entry_price'],10);self.assertEqual(p['shares'],1900)
         self.assertAlmostEqual(s['cash'],80994.11);self.assertEqual(p['entry_fee'],5.89)
         self.assertEqual(p['stop'],9);self.assertEqual(p['target'],12)
+
+    def test_lower_priced_plan_has_priority_without_blocking_other_valid_fills(self):
+        r=radar()
+        high=r['strategy_candidates'][0]
+        high.update(close=50.,trade_plan=dict(plan_ready=True,
+                    sniper=dict(secondary_buy=48.,ideal_buy=49.,stop_loss=45.,take_profit=56.)))
+        low=radar(code='600001')['strategy_candidates'][0]
+        r['strategy_candidates'].append(low)
+        for low_at_price,expected in [(True,'600001'),(False,'600000')]:
+            with self.subTest(low_at_price=low_at_price):
+                account=P.ASharePaperAccount(Path(self.tmp.name)/f'focus-{low_at_price}.sqlite3')
+                account.configure(dict(max_positions=1))
+                account.set_enabled(True,now=clock())
+                for second in (0,5):
+                    now=clock(second=second)
+                    high_obs=observation(now,price=48.5,previous_close=50.,lower_limit=45.,upper_limit=55.)
+                    high_obs['daily'][-1]['close']=50.
+                    low_obs=observation(now,price=9.99 if low_at_price else 10.5,symbol='600001')
+                    account.step(r,self.calendar,{'600000':high_obs,'600001':low_obs},now=now)
+                result=account.snapshot()
+                self.assertEqual([p['code'] for p in result['plans']],['600001','600000'])
+                self.assertEqual([p['code'] for p in result['positions']],[expected])
+
+    def test_lower_priced_candidate_near_original_buy_band_ranks_first(self):
+        r=radar()
+        r['strategy_candidates'][0]['close']=10.75
+        r['strategy_candidates'].append(radar(code='600001')['strategy_candidates'][0])
+        self.account.set_enabled(True,now=clock())
+        self.step(plans=r)
+        plans=self.account.snapshot()['plans']
+        self.assertEqual([p['code'] for p in plans],['600001','600000'])
+        self.assertEqual([p['entry_band_distance_pct'] for p in plans],[2.,7.5])
+    def test_weak_market_plan_uses_half_budget_including_fees(self):
+        self.account=P.ASharePaperAccount(Path(self.tmp.name)/'history.sqlite3',source='historical')
+        self.account.set_enabled(True,now=clock())
+        r=dict(radar(),market_pass=False,market_policy='hs300-ma20-budget-v1')
+        self.step(plans=r,data=observation(source='historical'))
+        self.assertEqual(self.account.snapshot()['positions'],[])
+        self.step(clock(second=5),plans=r,data=observation(clock(second=5),source='historical'))
+        s=self.account.snapshot()
+        self.assertEqual(len(s['positions']),1)
+        p=s['positions'][0]
+        self.assertEqual(p['shares'],900)
+        self.assertEqual(p['plan']['budget_factor'],.5)
+        self.assertEqual(p['plan']['market_policy'],'hs300-ma20-budget-v1')
+        self.assertLessEqual(p['shares']*p['entry_price']+p['entry_fee'],10000)
+
+    def test_live_weak_market_existing_plan_can_buy_200_shares_under_regular_budget(self):
+        code='688820'
+        r=dict(radar(code=code),market_pass=False,market_policy='hs300-ma20-budget-v1')
+        row=r['strategy_candidates'][0]
+        row.update(close=92.)
+        row['trade_plan']['sniper'].update(secondary_buy=90.72,ideal_buy=91.62,stop_loss=87.,take_profit=98.)
+        self.account.set_enabled(True,now=clock())
+        for second in (0,5):
+            now=clock(second=second)
+            pack=observation(now,price=91.,symbol=code,previous_close=92.,lower_limit=73.6,upper_limit=110.4)
+            pack['daily'][-1]['close']=92.
+            self.account.step(r,self.calendar,{code:pack},now=now)
+            if second==0:self.assertEqual(self.account.snapshot()['positions'],[])
+        state=self.account.snapshot()
+        self.assertEqual(len(state['positions']),1)
+        position=state['positions'][0]
+        self.assertEqual(position['shares'],200)
+        self.assertEqual(position['plan']['budget_factor'],1.)
+        self.assertEqual(position['plan']['market_policy'],'a-paper-fixed-budget-v1')
+        self.assertEqual(state['candidate_snapshot']['market_policy'],'hs300-ma20-budget-v1')
+        self.assertLessEqual(position['shares']*position['entry_price']+position['entry_fee'],20000.)
+
+    def test_archive_preserves_budget_policy_for_next_day(self):
+        self.account.set_enabled(True,now=clock(hour=16))
+        source=[dict(radar('2026-11-09'),market_pass=False,market_policy='hs300-ma20-budget-v1')]
+        runner=P.ASharePaperRunner(self.account,load_radar=lambda:source[0],refresh=lambda:source[0])
+        runner.tick(now=clock(hour=16))
+        archived=self.account.snapshot()['candidate_snapshot']
+        self.assertEqual(archived.get('market_policy'),'hs300-ma20-budget-v1')
+        plans=P.approved_plans(archived,'2026-11-09',clock(day=10))
+        self.assertEqual(plans[0]['budget_factor'],.5)
+
+    def test_unfilled_plan_is_renewed_once_and_can_fill_after_new_quote(self):
+        old=dict(radar(),market_policy=P.FIXED_BUDGET_POLICY)
+        fresh=dict(radar('2026-11-09'),market_policy=P.FIXED_BUDGET_POLICY,strategy_candidates=[])
+        extra=[(datetime(2026,10,1)+timedelta(days=i)).date().isoformat() for i in range(25)]
+        days=extra+['2026-11-04','2026-11-05','2026-11-06','2026-11-09']
+        rows=[dict(date=d,close=9.75+i*.02,low=9.3,high=10.5) for i,d in enumerate(days)]
+        rows[-2]['close']=10.2
+        rows[-1]['close']=10.21
+        checks=lambda *_: rows
+        renew=lambda s,r,when: P.renew_pullbacks(s,r,days,checks,when)
+        self.account.set_enabled(True,now=clock(hour=16))
+        with self.account.transaction() as s:s['candidate_snapshot']=old
+        now=[clock(hour=16)]
+        def fetch(codes):
+            self.assertEqual(codes,['600000'])
+            pack=observation(now[0],previous_close=10.21)
+            pack['daily'][-1]['close']=10.21
+            return {'600000':pack}
+        runner=P.ASharePaperRunner(self.account,load_radar=lambda:fresh,refresh=lambda:fresh,fetch=fetch,
+                                   calendar=lambda _:days+['2026-11-10'],renew=renew)
+        runner.tick(now=now[0])
+        archive=self.account.snapshot()['candidate_snapshot']
+        self.assertEqual(archive['strategy_candidates'],[])
+        self.assertEqual(archive['renewed_candidates'][0]['original_signal_date'],'2026-11-06')
+        now[0]=clock(day=10);runner.tick(now=now[0])
+        self.assertEqual(self.account.snapshot()['positions'],[])
+        now[0]=clock(day=10,second=5);runner.tick(now=now[0])
+        state=self.account.snapshot()
+        self.assertEqual(state['used_keys'],['2026-11-06:600000'])
+        self.assertEqual(state['positions'][0]['plan']['revalidated_on'],'2026-11-09')
+        self.assertEqual(state['positions'][0]['entry_price'],10)
+        later=dict(fresh,signal_date='2026-11-10')
+        self.assertEqual(P.renew_pullbacks(state,later,days+['2026-11-10'],checks,now[0]),[])
+
+    def test_renewal_rejects_filled_plan_broken_stop_and_fresh_replacement(self):
+        old=dict(radar(),market_policy=P.FIXED_BUDGET_POLICY)
+        fresh=dict(radar('2026-11-09'),market_policy=P.FIXED_BUDGET_POLICY,strategy_candidates=[])
+        days=[(datetime(2026,10,1)+timedelta(days=i)).date().isoformat() for i in range(25)]+self.calendar
+        rows=[dict(date=d,close=9.75+i*.02,low=9.3,high=10.5) for i,d in enumerate(days)]
+        rows[-2]['close']=10.2
+        state=dict(candidate_snapshot=old,positions=[],used_keys=['2026-11-06:600000'],config=P.DEFAULTS)
+        self.assertEqual(P.renew_pullbacks(state,fresh,days,lambda *_:rows,clock(hour=16)),[])
+        state['used_keys']=[]
+        rows[-1]['low']=9.
+        self.assertEqual(P.renew_pullbacks(state,fresh,days,lambda *_:rows,clock(hour=16)),[])
+        rows[-1]['low']=9.3
+        self.assertEqual(P.renew_pullbacks(state,radar('2026-11-09'),days,lambda *_:rows,clock(hour=16)),[])
+        state['config']=dict(P.DEFAULTS,per_stock_budget=900.)
+        self.assertEqual(P.renew_pullbacks(state,fresh,days,lambda *_:rows,clock(hour=16)),[])
     def test_watch_pool_bad_market_and_not_ready_never_buy(self):
         self.account.set_enabled(True,now=clock())
         for kind in ['watch','market','ready']:
@@ -372,6 +508,13 @@ class ASharePaperTests(unittest.TestCase):
             s=self.account.snapshot(now=now)
             self.assertEqual(s.get('plan_status',{}).get('600000'),reason)
         self.assertEqual(len(s['positions']),1)
+
+    def test_frozen_plan_outside_actual_limits_has_specific_status(self):
+        self.account.set_enabled(True,now=clock())
+        self.step(data=observation(price=10.1,lower_limit=10.05))
+        s=self.account.snapshot()
+        self.assertEqual(s['plan_status']['600000'],'当日涨跌停范围内无可执行买价')
+        self.assertEqual(s['positions'],[])
     def test_t_plus_one_blocks_stop_or_profit_and_next_day_rechecks(self):
         self.buy();self.step(clock(second=10),data=observation(clock(second=10),price=8.9))
         s=self.account.snapshot();self.assertEqual(len(s['positions']),1);self.assertEqual(s['trades'],[])
@@ -455,6 +598,20 @@ class ASharePaperTests(unittest.TestCase):
         self.account.set_enabled(True,now=clock(hour=16));runner.tick(now=clock(hour=16));runner.tick(now=clock(hour=17))
         self.assertEqual(calls,['scan'])
 
+    def test_daily_archive_survives_the_next_signal_date_and_is_exportable(self):
+        current=[radar('2026-11-09')]
+        current[0]['watch_pool']=[dict(code='600007',name='观察股')]
+        self.account.set_enabled(True,now=clock(hour=16))
+        runner=P.ASharePaperRunner(self.account,load_radar=lambda:current[0],refresh=lambda:current[0])
+        runner.tick(now=clock(hour=16))
+        runner.tick(now=clock(hour=17))
+        current[0]=radar('2026-11-10')
+        runner.tick(now=clock(day=10,hour=16))
+        old=runner.snapshot(include_all_trades=True)['candidate_archives']
+        self.assertEqual([r['signal_date'] for r in old],['2026-11-09','2026-11-10'])
+        self.assertEqual(old[0]['watch_pool'][0]['code'],'600007')
+        self.assertEqual(runner.snapshot()['candidate_snapshot']['signal_date'],'2026-11-10')
+
     def test_new_revision_regenerates_same_day_old_archive_once_without_reset(self):
         self.account.set_enabled(True,now=clock(hour=16))
         with self.account.transaction() as s:
@@ -466,6 +623,17 @@ class ASharePaperTests(unittest.TestCase):
         s=self.account.snapshot()
         self.assertEqual(calls,[1]);self.assertEqual(s['candidate_snapshot']['entry_revision'],P.C.ENTRY_REVISION)
         self.assertEqual(s['cash'],100000);self.assertTrue(s['enabled']);self.assertEqual(s['trades'],[])
+
+    def test_nightly_scan_requires_configured_full_market_scope(self):
+        self.account.set_enabled(True,now=clock(hour=16))
+        old=radar('2026-11-09')
+        fresh=dict(old,universe_scope=P.FULL_MARKET_SCOPE)
+        runner=P.ASharePaperRunner(self.account,load_radar=lambda:old,refresh=lambda:fresh,
+                                  scan_scope=P.FULL_MARKET_SCOPE)
+        runner.tick(now=clock(hour=16))
+        stored=runner.snapshot()
+        self.assertEqual(stored['candidate_snapshot']['universe_scope'],P.FULL_MARKET_SCOPE)
+        self.assertEqual(stored['configured_scan_scope'],P.FULL_MARKET_SCOPE)
 
 
 if __name__=='__main__':unittest.main()

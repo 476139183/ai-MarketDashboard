@@ -25,7 +25,7 @@
     const age=Date.now()-state.runner_last_tick_at;
     const live=state.runner_alive===true&&Number.isFinite(state.runner_last_tick_at)&&age>=0&&age<120000;
     el('ap-running').textContent=(state.enabled||state.positions.length)&&!live?'后台心跳待核实 · 账户启用状态不代表正在执行':state.enabled?'A股自动模拟运行中 · 盘后准备/盘中执行':state.positions.length?'新买入暂停 · 旧持仓按T+1与策略管理':'A股自动模拟尚未启用';
-    el('ap-status').textContent=[state.runner_error||state.error,state.scan_error,state.note,'后台心跳 '+stamp(state.runner_last_tick_at),'账户更新 '+stamp(state.updated_at)].filter(Boolean).join(' · ');
+    el('ap-status').textContent=[state.runner_error||state.error,state.scan_error,state.renewal_error,state.note,'后台心跳 '+stamp(state.runner_last_tick_at),'账户更新 '+stamp(state.updated_at)].filter(Boolean).join(' · ');
     el('ap-equity-label').textContent=state.valuation_fresh?'估算权益 / CNY':'上次估算权益 / CNY';
     for(const [id,value] of [['equity',state.equity],['cash',state.cash],['realized',state.realized_pnl],['unrealized',state.unrealized_pnl]])el('ap-'+id).textContent=num(value);
     el('ap-value').textContent='股票市值 '+num(state.market_value)+' CNY';
@@ -35,13 +35,25 @@
     const marketBlocked=state.source_data_ready===true&&state.source_candidate_count===0&&diagnostic?.market_blocked>0;
     const marketMessage=marketBlocked?'合格计划均被大盘过滤 · ':'';
     el('ap-plan-status').textContent=marketMessage+'盘后名单 '+(state.source_plan_date||state.plan_date||'未生成')+' · 策略候选 '+(state.source_candidate_count||0)+' 个 · '+(state.market_label||'')+(state.plan_error?' · '+state.plan_error:'');
+    if(Number.isFinite(state.focus_price)&&state.plans?.length){
+      const focused=state.plans.filter(p=>Number.isFinite(p.signal_close)&&p.signal_close<state.focus_price);
+      el('ap-plan-status').textContent+=' · 前收低于 '+num(state.focus_price)+' 元 '+focused.length+' 只优先';
+      if(Number.isFinite(state.focus_distance_pct)){
+        const nearby=focused.filter(p=>Number.isFinite(p.entry_band_distance_pct)&&p.entry_band_distance_pct<=state.focus_distance_pct).length;
+        el('ap-plan-status').textContent+='，其中 '+nearby+' 只距买入区间不超 '+num(state.focus_distance_pct)+'%';
+      }
+    }
+    if(state.source_renewed_count)el('ap-plan-status').textContent+=' · 原计划续期 '+state.source_renewed_count+' 个';
     if(state.source_entry_revision)el('ap-plan-status').textContent+=state.source_continuation_enabled?' · 回踩＋强势延续（待盘中确认 '+(state.source_continuation_count||0)+'只）':' · 强势延续待验证，尚未启用';
     if(state.source_reversal_enabled)el('ap-plan-status').textContent+=' · 超跌反转 '+(state.source_reversal_count||0)+'只'+(state.source_reversal_paper_trial?' · 模拟试运行，未完成收益验证':'');
     if(state.source_data_ready===false)el('ap-plan-status').textContent+=' · 日线未就绪，等待重试';
     const exclusions=Object.entries(state.source_exclusion_summary||{}).map(([reason,count])=>reason+' '+count+'只');
     if(exclusions.length)el('ap-plan-status').textContent+=' · 排除：'+exclusions.join('；');
     if(diagnostic){
-      el('ap-plan-status').textContent+=' · 最新盘后扫描：热榜池 '+(diagnostic.universe??'未知')+'只（全A研究雷达独立） · 量价确认 '+diagnostic.confirmed+'只 · 计划合格 '+diagnostic.ready_before_market+'只 · 大盘拦截 '+diagnostic.market_blocked+'只';
+      const coverage=diagnostic.scope==='sh_sz_a'
+        ? '沪深股票 '+diagnostic.universe+'只，市值初筛后日线 '+diagnostic.scanned+'/'+diagnostic.daily_requested+'只'
+        : '热榜池 '+(diagnostic.universe??'未知')+'只';
+      el('ap-plan-status').textContent+=' · 最新盘后扫描：'+coverage+' · 量价确认 '+diagnostic.confirmed+'只 · 计划合格 '+diagnostic.ready_before_market+'只 · 大盘拦截 '+diagnostic.market_blocked+'只';
       const rejected=Object.entries(diagnostic.plan_rejections||{}).map(([reason,count])=>reason+' '+count+'只');
       if(rejected.length)el('ap-plan-status').textContent+=' · 计划未通过：'+rejected.join('；');
     }
@@ -49,8 +61,10 @@
     const showPlanStatus=live&&state.enabled&&Number.isFinite(state.updated_at)&&planAge>=0&&planAge<120000;
     el('ap-plans').innerHTML=(state.plans||[]).map(p=>{
       const label=p.entry_mode==='continuation'?'强势延续：等待放量突破后确认':modeName(p)+' '+num(p.lower)+'–'+num(p.upper);
+      const renewal=p.original_signal_date?' · 原计划 '+esc(p.original_signal_date)+' 续期一日':'';
+      const budget=p.market_policy&&p.budget_factor<1?' · 弱市预算上限 '+num(state.config.per_stock_budget*p.budget_factor)+' 元':'';
       const status=showPlanStatus&&state.plan_status?.[p.code];
-      return `<span>${esc(p.name)} ${esc(p.code)} · ${label}${status?' · '+esc(status):''}</span>`;
+      return `<span>${esc(p.name)} ${esc(p.code)} · ${label}${renewal}${budget}${status?' · '+esc(status):''}</span>`;
     }).join('');
     el('ap-position-note').textContent=state.valuation_fresh?'上次报价估值；新买持仓T+1解锁后仍需符合策略才卖出':'报价过期或口径待核对，保留上次估值，未假定可卖出';
     el('ap-positions').innerHTML=state.positions.map(p=>`<tr><td>${esc(p.name)} ${esc(p.code)}<small>候选 ${esc(p.signal_date)} · ${modeName(p.plan)}</small></td><td>${num(p.shares)} / ${num(p.sellable_shares)}<small>${p.sellable_shares?'满足T+1，仍须策略触发':'T+1锁定'}</small></td><td>${num(p.entry_price)}<small>${num(p.last_price)}</small></td><td>${num(p.stop)}<small>${p.plan?.entry_mode==='continuation'?'结构跟随退出':num(p.target)}</small></td><td>${num(p.unrealized_pnl)}</td><td>${stamp(p.entry_at)}</td><td>${stamp(p.quote_at)}</td></tr>`).join('');

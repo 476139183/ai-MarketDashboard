@@ -1,6 +1,6 @@
 (()=>{
  'use strict';const el=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const labels={base_recovery:'底部修复（高风险）',early_turn:'初步转强',steady_rise:'连续走强',volume_breakout:'温和放量突破',pullback_restart:'回踩再启动'};
+ const labels={base_recovery:'底部修复（高风险）',early_ma20_reclaim:'放量站回MA20（早期观察）',early_turn:'初步转强',steady_rise:'连续走强',volume_breakout:'温和放量突破',pullback_restart:'回踩再启动'};
  const stages={security:'风险证券',data:'日线未就绪',suspended:'无成交量',liquidity:'流动性不足',extended:'涨幅或乖离过大',locked:'一字线',shape:'未达形态',matched:'命中'};
  const num=v=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:2});
  const pct=v=>v==null?'—':`${Number(v)>0?'+':''}${num(v)}%`;

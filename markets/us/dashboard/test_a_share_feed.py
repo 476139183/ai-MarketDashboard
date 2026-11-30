@@ -27,3 +27,14 @@ class AShareFeedTests(unittest.TestCase):
         for code in ('510300','920748','900001'):
             with self.subTest(code=code),self.assertRaises(ValueError):
                 feed.exchange_symbol(code)
+
+    def test_batch_quotes_keep_valid_symbols_when_one_is_unavailable(self):
+        fields=['']*49
+        for i,value in {1:'测试股票',2:'600519',3:'101',4:'100',30:'20261030101530',33:'103',34:'99',47:'110',48:'90'}.items():
+            fields[i]=value
+        payload='v_sz301107="";\nv_sh600519="'+'~'.join(fields)+'";'
+        with patch.object(feed,'_read',return_value=payload) as read:
+            quotes=feed.fetch_quotes(['301107','600519'])
+        self.assertEqual(set(quotes),{'600519'})
+        self.assertEqual(quotes['600519']['limits'],(110,90))
+        self.assertTrue(read.call_args.args[0].endswith('sz301107,sh600519'))
