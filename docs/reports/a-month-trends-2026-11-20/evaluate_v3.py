@@ -2,7 +2,10 @@ import json,gzip,sys,statistics
 from pathlib import Path
 from collections import defaultdict,Counter
 sys.path[:0]=['markets/a','.']
-import strength_radar as G
+import importlib.util
+_frozen_path=Path(__file__).with_name('frozen_strength_v3.py')
+_spec=importlib.util.spec_from_file_location('frozen_strength_v3',_frozen_path)
+G=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(G)
 root=Path('.cache/a-month-entry-study-2026-11-20');x=json.load(gzip.open(root/'sample.json.gz','rt'))
 old={r['code']:r for r in json.loads((root/'all-stocks.json').read_text())}
 cal=[b['date'] for b in x['benchmark'] if b['date']<=x['end']];ci={d:i for i,d in enumerate(cal)};start=ci[x['start']];allowed=set(cal[start-1:-1]);baseline=defaultdict(list)

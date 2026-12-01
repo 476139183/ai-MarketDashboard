@@ -1,5 +1,6 @@
 """A股走强形态研究；仅使用指定日及以前的数据，不发布交易计划。"""
 from collections import Counter
+from bisect import bisect_left
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 import gzip
@@ -8,12 +9,14 @@ from math import isfinite
 from pathlib import Path
 import threading
 from zoneinfo import ZoneInfo
+import weekly_strategy as W
+from macd_pullback import classify as classify_macd_pullback
 
 BJ=ZoneInfo('Asia/Shanghai')
 ROOT=Path(__file__).resolve().parents[2]
 CACHE=ROOT/'.cache/a-strength-radar'
 LATEST=CACHE/'latest.json'
-VERSION='a-strength-research-v3.1'
+VERSION='a-strength-research-v4.3'
 TREND_VERSION='a-trend-structure-v1'
 LABELS={'base_recovery':'底部修复（高风险）','early_ma20_reclaim':'放量站回MA20（早期观察）','early_turn':'初步转强','steady_rise':'连续走强','volume_breakout':'温和放量突破','pullback_restart':'回踩再启动'}
 
@@ -49,12 +52,17 @@ def trend_context(rows,metrics,limit):
     return result
 
 
-def evaluate(stock, rows, signal_date):
+def _evaluate_daily(stock, rows, signal_date, *, calendar=None):
     def reject(stage, reason):return dict(stage=stage,reason=reason,patterns=[],metrics={},execution_enabled=False)
     name=stock.get('name','')
     if not name or 'ST' in name.upper() or '退' in name:return reject('security','风险警示、退市名称或名称缺失')
     rows=[r for r in rows if r.get('date','')<=signal_date]
     if len(rows)<60 or rows[-1]['date']!=signal_date:return reject('data','缺少信号日或不足60根日线')
+    if calendar:
+        index=bisect_left(calendar,signal_date)
+        if (24<=index<len(calendar) and calendar[index]==signal_date
+                and [r['date'] for r in rows[-25:]]!=list(calendar[index-24:index+1])):
+            return reject('data','最近25个市场交易日日线不完整')
     try:
         if any(a['date']>=b['date'] for a,b in zip(rows,rows[1:])):return reject('data','日线重复或乱序')
         for r in rows:
@@ -67,7 +75,8 @@ def evaluate(stock, rows, signal_date):
     last=rows[-1];price=closes[-1];ma5,ma10,ma20,ma60=[ma(n) for n in (5,10,20,60)]
     v20=sum(volumes[-21:-1])/20
     amount20=sum(float(r['close'])*float(r['volume']) for r in rows[-20:])/20
-    if amount20<5e7 or v20<=0:return reject('liquidity','近20日估算日均成交额不足5000万元')
+    if amount20<5e7:return reject('liquidity',f'近20日估算日均成交额{amount20/1e4:,.0f}万元，低于5000万元')
+    if v20<=0:return reject('liquidity','此前20日均量无效')
     ret=lambda n:(price/closes[-n-1]-1)*100
     ret3,ret5,ret20=ret(3),ret(5),ret(20);bias=(price/ma20-1)*100;vr=volumes[-1]/v20
     change=(price/closes[-2]-1)*100
@@ -112,10 +121,22 @@ def evaluate(stock, rows, signal_date):
                    else '近5日上涨偏快，留意回踩' if ret5>8 else '与市场指数及事件分别核对，不代表后续必涨'))
 
 
-def screen(stocks,histories,signal_date):
+def evaluate(stock,rows,signal_date,monthly_rows=None,calendar=None):
+    result=_evaluate_daily(stock,rows,signal_date,calendar=calendar)
+    monthly=W.monthly_context(monthly_rows,signal_date,calendar,rows) if monthly_rows is not None and calendar else dict(state='unavailable',reason='月线数据未就绪',completed_only=True)
+    weekly=(W.daily_week_setup(rows,monthly,signal_date)
+            if result['stage'] in ('matched','shape','extended') else
+            dict(version=W.VERSION,state='blocked',reason=result['reason'],
+                 horizon_trading_days=5,decision_period='daily_close',execution_enabled=False))
+    macd_setup=(classify_macd_pullback([r for r in rows if r['date']<=signal_date])
+                if result['stage'] in ('matched','shape','extended') else None)
+    return dict(result,monthly_context=monthly,weekly_setup=weekly,macd_setup=macd_setup)
+
+
+def screen(stocks,histories,signal_date,monthly_histories=None,calendar=None):
     results=[]
     for stock in stocks:
-        result=evaluate(stock,histories.get(stock['code'],[]),signal_date)
+        result=evaluate(stock,histories.get(stock['code'],[]),signal_date,monthly_rows=(monthly_histories or {}).get(stock['code']),calendar=calendar)
         results.append(dict(**stock,**result))
     counts=Counter(r['stage'] for r in results);items=[r for r in results if r['stage']=='matched']
     tracking=[]
@@ -125,24 +146,36 @@ def screen(stocks,histories,signal_date):
         # 仅回看最近5个完整日线，历史信号不能冒充今日命中。
         if (result.get('trend_context') or {}).get('active'):
             tracking.append(dict(result,tracking=True,tracking_basis='trend_structure'))
-        elif any(evaluate(result,rows[:i+1],rows[i]['date'])['stage']=='matched' for i in range(max(59,len(rows)-6),len(rows)-1)):
+        elif any(_evaluate_daily(result,rows[:i+1],rows[i]['date'],calendar=calendar)['stage']=='matched' for i in range(max(59,len(rows)-6),len(rows)-1)):
             tracking.append(dict(result,tracking=True,tracking_basis='prior_pattern'))
     for item in items+tracking:
         rows=[r for r in histories[item['code']] if r['date']<=signal_date]
-        recent=rows[-20:];window=recent[0]['date'];events=replay_stock(item,rows,start=window)
+        recent=rows[-20:];window=recent[0]['date'];events=replay_stock(item,rows,start=window,calendar=calendar)
         dates={e['date'] for e in events};continuous=0
         for row in reversed(recent):
             if row['date'] not in dates:break
             continuous+=1
         item.update(first_signal_date=events[0]['date'] if events else None,latest_signal_date=events[-1]['date'] if events else None,tracking_patterns=events[-1]['patterns'] if events else [],matched_sessions_last20=len(events),continuing_sessions=continuous,first_signal_scope='最近20根日线内首现')
+        if item['stage']=='matched':
+            item['signal_state']='continuing' if continuous>1 else 'returning' if len(events)>1 else 'new'
         if item.get('tracking_basis')=='trend_structure':
-            structures=[rows[i]['date'] for i in range(max(59,len(rows)-20),len(rows)) if evaluate(item,rows[:i+1],rows[i]['date']).get('trend_context',{}).get('active')]
+            structures=[rows[i]['date'] for i in range(max(59,len(rows)-20),len(rows)) if _evaluate_daily(item,rows[:i+1],rows[i]['date'],calendar=calendar).get('trend_context',{}).get('active')]
             item['first_structure_date']=structures[0] if structures else None
             item['latest_structure_date']=structures[-1] if structures else None
     items.sort(key=lambda r:(-r['score'],r['code']))
     tracking.sort(key=lambda r:(r.get('latest_structure_date') or r.get('latest_signal_date') or '',r['code']),reverse=True)
+    macd_items=[r for r in results if r['macd_setup']]
+    macd_order={'pullback':0,'restart':1,'zero_cross':2}
+    macd_items.sort(key=lambda r:(macd_order[r['macd_setup']['state']],r['close']>=50,r['code']))
     ready=len(results)-counts['data']
     return dict(kind='a_share_strength_research',rule_version=VERSION,signal_date=signal_date,execution_enabled=False,validation_status='research_only',
+        monthly_items=[r for r in results if r.get('monthly_context',{}).get('state')=='up' and r['stage'] in ('matched','shape','extended','locked')],
+        weekly_items=[r for r in results if r.get('weekly_setup',{}).get('state')=='candidate'],
+        macd_items=macd_items,macd_counts=dict(Counter(r['macd_setup']['state'] for r in macd_items)),
+        monthly_coverage=dict(states=dict(Counter(r['monthly_context']['state'] for r in results)),completed_only=True),
+        holding_horizon_trading_days=5,decision_period='daily_close',
+        lookup={r['code']:dict(name=r['name'],stage=r['stage'],reason=r['reason']) for r in results if r['stage']!='matched'},
+        signal_counts=dict(Counter(r['signal_state'] for r in items)),
         generated_at=datetime.now(BJ).isoformat(timespec='seconds'),items=items,tracking_items=tracking,stages=dict(counts),
         pattern_counts={k:sum(k in r['patterns'] for r in items) for k in LABELS},
         coverage=dict(total=len(stocks),ready=ready,missing=counts['data'],complete=bool(stocks) and not counts['data']),
@@ -150,11 +183,11 @@ def screen(stocks,histories,signal_date):
             '日线未复权，成交额为收盘价乘股数估算；真实资金流与涨停队列未接入','评分仅是固定规则匹配排序，不是胜率；不触发模拟交易'])
 
 
-def replay_stock(stock,rows,start=None):
+def replay_stock(stock,rows,start=None,*,calendar=None):
     """逐日截断回放：命中发生日与后续涨跌分开，不改规则或账户。"""
     events=[];previous=set()
     for i in range(59,len(rows)):
-        day=rows[i]['date'];result=evaluate(stock,rows[:i+1],day);current=set(result['patterns'])
+        day=rows[i]['date'];result=_evaluate_daily(stock,rows[:i+1],day,calendar=calendar);current=set(result['patterns'])
         if start and day<start:previous=current;continue
         if current:
             item=dict(date=day,patterns=result['patterns'],new_patterns=sorted(current-previous),close=result['close'],metrics=result['metrics'])
@@ -215,7 +248,11 @@ def collect(progress=lambda done,total:None):
     if (now.date()-datetime.fromisoformat(day).date()).days>7:raise ValueError('指数日期超过7天，保留旧名单并等待来源恢复')
     raw_count,stocks,excluded=fetch_universe();progress(0,len(stocks));path=CACHE/day;path.mkdir(parents=True,exist_ok=True)
     (path/'universe.json').write_text(json.dumps(dict(collected_at=now.isoformat(),total=raw_count,stocks=stocks,excluded=excluded),ensure_ascii=False))
-    histories={};failures={}
+    histories={};failures={};monthly_histories={};monthly_failures={}
+    calendar=[b['date'] for b in benchmark]
+    previous_month=[d for d in calendar if d[:7]<day[:7]]
+    if not previous_month:raise ValueError('没有上一完整月份的交易日历')
+    month_end=previous_month[-1];month_cache=ROOT/'.cache/a-monthly-bars'
     # 只按信号日存档复用，不把过期窗口当成本日数据。
     local=ROOT/'markets/a/.cache/full-market'/f'{day}-daily.json.gz'
     if local.exists():
@@ -229,16 +266,24 @@ def collect(progress=lambda done,total:None):
             if not rows or rows[-1]['date']!=day or len(rows)<60:rows=fetch_recent(stock,day,count=120)
             rows=[r for r in rows if r['date']<=day]
             if not rows or rows[-1]['date']!=day:raise ValueError('信号日日线未就绪')
-            cache.write_text(json.dumps(rows));return rows,None
-        except Exception as exc:return [],str(exc)[:140]
+            cache.write_text(json.dumps(rows))
+            try:monthly=W.fetch_monthly(stock['code'],month_cache,month_end);month_error=None
+            except Exception as exc:monthly=[];month_error=str(exc)[:140]
+            return rows,None,monthly,month_error
+        except Exception as exc:return [],str(exc)[:140],[],None
     ready={}
     with ThreadPoolExecutor(max_workers=8) as pool:
         jobs={pool.submit(one,s):s for s in stocks}
         for i,future in enumerate(as_completed(jobs),1):
-            stock=jobs[future];rows,error=future.result();ready[stock['code']]=rows
+            stock=jobs[future];rows,error,monthly,month_error=future.result();ready[stock['code']]=rows
+            monthly_histories[stock['code']]=monthly
+            if month_error:monthly_failures[stock['code']]=month_error
             if error:failures[stock['code']]=error
             progress(i,len(stocks))
-    report=screen(stocks,ready,day);report.update(universe_total=raw_count,security_excluded=len(excluded),failures=failures,source='新浪全A证券快照及未复权日线')
+    report=screen(stocks,ready,day,monthly_histories,calendar)
+    report.update(universe_total=raw_count,security_excluded=len(excluded),failures=failures,
+                  monthly_failures=monthly_failures,requested_cutoff_date=end,source='新浪日线 · 腾讯未复权月线')
+    report['lookup'].update({code:dict(stage='security',reason=reason) for code,reason in excluded.items()})
     if not report['coverage']['ready']:raise ValueError('没有取得可用日线，保留上次名单')
     return report
 

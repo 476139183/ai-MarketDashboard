@@ -14,6 +14,28 @@ def bars(kind='trend'):
         rows.append(dict(date=(start+timedelta(days=i)).isoformat(),open=previous,high=p*1.005,low=previous*.995,close=p,volume=8e6))
     return rows
 class StrengthTests(unittest.TestCase):
+    def test_weekly_candidate_requires_completed_monthly_uptrend(self):
+        from test_stock_setups import rising
+        rows=rising()
+        for i,row in enumerate(rows):
+            row['date']=(date(2026,10,20)-timedelta(days=64-i)).isoformat();row['volume']=8e6
+
+        for row,c in zip(rows[-7:],[12.7,12.75,12.7,12.68,12.75,12.8,12.85]):row.update(open=c-.03,close=c,high=c+.08,low=c-.1,volume=5e6)
+        rows[-1]['volume']=8e6
+        dates=['2026-02-27','2026-03-31','2026-04-30','2026-05-29','2026-06-30','2026-07-31','2026-08-31','2026-09-30']
+        months=[dict(date=d,open=c,high=c+.1,low=c-.1,close=c) for d,c in zip(dates,[6,7,8,9,10,10.3,10.7,12.2])]
+        stock=dict(code='600001',name='样例',board='主板')
+        ready=S.evaluate(stock,rows,'2026-10-20',monthly_rows=months,calendar=dates)
+        self.assertEqual(ready['monthly_context']['state'],'up')
+        self.assertEqual(ready['weekly_setup']['state'],'candidate')
+        self.assertEqual(ready['weekly_setup']['horizon_trading_days'],5)
+        self.assertFalse(ready['weekly_setup']['execution_enabled'])
+        rejected=S.evaluate(dict(stock,name='ST样例'),rows,'2026-10-20',monthly_rows=months,calendar=dates)
+        self.assertNotEqual(rejected['weekly_setup']['state'],'candidate')
+        weak=[dict(r,open=16,high=17,low=15,close=16) if i<6 else r for i,r in enumerate(months)]
+        blocked=S.evaluate(stock,rows,'2026-10-20',monthly_rows=weak,calendar=dates)
+        self.assertNotEqual(blocked['weekly_setup']['state'],'candidate')
+
     def test_extended_trend_without_prior_v2_hit_is_kept_as_structure_tracking(self):
         rows=bars();price=10.
         for row in rows:
@@ -132,5 +154,63 @@ class StrengthTests(unittest.TestCase):
         self.assertLess(report['items'][0]['metrics']['ma20_slope'],0)
         rows[-1]['volume']=4.7e6
         self.assertNotIn('early_ma20_reclaim',S.evaluate(stock,rows,date)['patterns'])
+
+    def test_scan_requires_recent_market_sessions_and_explains_exact_code(self):
+        rows=bars()
+        stock=dict(code='300001',name='停牌样本',board='创业板')
+        report=S.screen([stock],{'300001':rows[:-3]+rows[-2:]},rows[-1]['date'],
+                        calendar=[row['date'] for row in rows])
+        self.assertEqual(report['items'],[])
+        self.assertEqual(report['coverage']['missing'],1)
+        self.assertIn('25个市场交易日',report['lookup']['300001']['reason'])
+
+    def test_scan_marks_signal_continuity_from_completed_rows(self):
+        rows=bars()
+        code='300001'
+        report=S.screen([dict(code=code,name='持续样本',board='创业板')],{code:rows},rows[-1]['date'])
+        item=report['items'][0]
+        self.assertGreater(item['continuing_sessions'],1)
+        self.assertEqual(item['signal_state'],'continuing')
+        self.assertEqual(item['latest_signal_date'],rows[-1]['date'])
+
+    def test_macd_pullback_and_later_breakout_are_separate_research_states(self):
+        rows=bars()[:-4]
+        prices=[13.0,13.3,13.8,13.4,14.0]
+        for i,(price,volume) in enumerate(zip(prices,[9e6,10e6,11e6,7e6,12e6])):
+            rows.append(dict(date=(date.fromisoformat(rows[-1]['date'])+timedelta(days=1)).isoformat(),
+                             open=price,close=price,high=price+.1,low=[12.8,13.1,13.2,13.25,13.15][i],volume=volume))
+        stock=dict(code='300012',name='形态样本',board='创业板')
+        watch_date=rows[-2]['date']
+        seen=S.evaluate(stock,rows,watch_date)['macd_setup']
+        self.assertEqual(seen,S.evaluate(stock,rows[:-1],watch_date)['macd_setup'])
+        self.assertEqual(seen['state'],'pullback')
+        self.assertEqual(seen['support'],13.2)
+        self.assertEqual(seen['resistance'],13.9)
+        out=S.screen([stock],{stock['code']:rows},rows[-1]['date'])
+        setup=out['macd_items'][0]['macd_setup']
+        self.assertEqual(setup['state'],'restart')
+        self.assertTrue(setup['intraday_undercut'])
+        self.assertFalse(setup['execution_enabled'])
+        broken=deepcopy(rows)
+        broken[-1].update(open=13.15,close=13.15)
+        self.assertIsNone(S.evaluate(stock,broken,broken[-1]['date']).get('macd_setup'))
+
+    def test_macd_breakout_on_first_day_above_zero_is_not_a_restart(self):
+        closes=[14-i*.055 for i in range(70)]+[10.35,10.55,10.75,11.05,11.45,11.7,12.,12.25,12.55,12.7]
+        rows=[dict(row,open=price,close=price,high=price+.05,low=price-.05,volume=8e6)
+              for row,price in zip(bars(),closes)]
+        rows[-1]['volume']=10e6
+        stock=dict(code='300812',name='形态样本',board='创业板')
+        self.assertIsNone(S.evaluate(stock,rows,rows[-2]['date'])['macd_setup'])
+        setup=S.evaluate(stock,rows,rows[-1]['date'])['macd_setup']
+        self.assertEqual(setup['state'],'zero_cross')
+        self.assertNotIn('support',setup)
+        self.assertFalse(setup['execution_enabled'])
+        no_volume=deepcopy(rows)
+        no_volume[-2]['volume']=0
+        self.assertIsNone(S.evaluate(stock,no_volume,no_volume[-1]['date'])['macd_setup'])
+        price=rows[-1]['close']
+        rows[-1].update(high=price,low=price)
+        self.assertIsNone(S.evaluate(stock,rows,rows[-1]['date'])['macd_setup'])
 
 if __name__=='__main__':unittest.main()

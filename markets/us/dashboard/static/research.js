@@ -11,6 +11,10 @@ let activeSymbol = '', taskViewVersion = 0;
 const HISTORY_DAYS = 365;
 let dailyCache = null, dailyStructure = null;
 const dailyStructureControls=globalThis.MarketStructure?new MarketStructure.Controls(el('daily-structure')):null;
+const dailyTrendLines=globalThis.DailyTrendLines?new DailyTrendLines({
+  container:el('daily-chart'),toggle:el('btn-trend-draw'),panel:el('trend-draw-tools'),
+  high:el('btn-trend-high'),low:el('btn-trend-low'),undo:el('btn-trend-undo'),status:el('trend-draw-status'),
+}):null;
 const stockTasks = Object.create(null), stockReports = Object.create(null), submitting = new Set();
 let chosenAIBackend = '', serverModelReady = false;
 try {chosenAIBackend=localStorage.getItem('market_studio_ai_choice')||'';}catch(_){}
@@ -189,9 +193,10 @@ function showMetrics(bar, rows) {
   }
 }
 
-function drawCandles(rows) {
+function drawCandles(code, rows) {
   if (!globalThis.LightweightCharts) throw new Error('图表组件加载失败，请刷新页面');
   dailyStructure?.destroy(); dailyStructure=null; dailyStructureControls?.clear();
+  dailyTrendLines?.unbind();
   chart?.remove();
   const L = LightweightCharts;
   const visible = visibleRows(rows, selectedDays);
@@ -224,6 +229,7 @@ function drawCandles(rows) {
     dailyStructure=new MarketStructure.Overlay(chart,candles,L,{dark:false});
     dailyStructureControls.bind(dailyStructure,MarketStructure.dailyRows(rows,activeSymbol),{visibleFrom:first,daily:true});
   }
+  dailyTrendLines?.bind(chart,candles,code,rows,first);
   chart.timeScale().fitContent();
   chart.subscribeCrosshairMove(event => {
     const current = event.seriesData?.get(candles);
@@ -236,7 +242,7 @@ function drawCandles(rows) {
 
 function paintDaily(code, payload) {
   const rows = payload.data;
-  drawCandles(rows);
+  drawCandles(code, rows);
   el('chart-empty').hidden = true;
   const last = rows[rows.length - 1], previous = rows[rows.length - 2];
   const visible = visibleRows(rows, selectedDays);
@@ -287,6 +293,7 @@ async function loadDaily(force = false) {
       paintDaily(code, dailyCache);
       return;
     }
+    dailyTrendLines?.unbind();
     clearTechnical();
     el('stock-price').textContent = '—'; el('stock-change').textContent = '读取中'; el('stock-asof').textContent = '正在读取日线快照';
     for (const key of ['open', 'high', 'low', 'volume', 'ma5', 'ma20']) el('metric-' + key).textContent = '—';

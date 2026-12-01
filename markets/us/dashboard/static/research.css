@@ -18,4 +18,15 @@
 .sidebar{overflow-y:auto}.sidebar>.brand,.sidebar>.sidebar-label,.workspace-nav,.sidebar-bottom{flex-shrink:0}.workspace-nav a>span:first-child{width:20px;flex-shrink:0;text-align:center}
 @media(max-width:680px){.workspace-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 15px}.workspace-nav a{font-size:10px;padding:10px 4px;gap:5px;white-space:nowrap}.sidebar{overflow:visible}}
 
+.research-page .chart-toolbar{flex-wrap:wrap;gap:8px}
+.chart-actions{display:flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap}
+#btn-trend-draw[aria-expanded="true"]{color:var(--green);background:var(--green-soft)}
+.trend-draw-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0 25px 10px;color:#647e71;font-size:11px}
+.trend-draw-tools[hidden]{display:none}
+.trend-draw-tools .segmented button,.trend-draw-tools .text-button{color:#587568;font-size:11px;min-height:28px}
+.trend-draw-tools #btn-trend-high[aria-pressed="true"]{color:#a64138;background:#faeae7;font-weight:600}
+.trend-draw-tools #btn-trend-low[aria-pressed="true"]{color:#176d74;background:#e5f2f2;font-weight:600}
+#daily-chart.drawing-trend-line canvas{cursor:crosshair}
+@media(max-width:680px){.trend-draw-tools{padding:0 12px 8px}}
+
 .technical-panel{padding:24px}.technical-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px;margin:22px 0}.technical-grid>div{min-width:0;display:grid;gap:8px}.technical-grid span{font-size:11px;color:#819589}.technical-grid strong{font-size:18px;font-weight:500;color:#476f56;font-variant-numeric:tabular-nums}.technical-grid small{font-size:9px;line-height:1.7;color:#a0afa1}.indicator-phase{font-size:11px;line-height:1.8;color:#8a9c8f;margin:14px 0}.technical-reading{border-top:1px solid #e9efe8;padding-top:14px;font-size:11px;line-height:2;color:#728c78}.indicator-method{font-size:10px;color:#94a58f;line-height:1.9;margin-top:15px}.indicator-method summary{cursor:pointer}.indicator-method p{margin:10px 0}.research-page .chart-wrap{min-height:470px}@media(max-width:680px){.technical-panel{padding:20px}.technical-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.technical-grid strong{font-size:17px}.research-page .chart-wrap{min-height:430px}}
