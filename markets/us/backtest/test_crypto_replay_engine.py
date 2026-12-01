@@ -8,6 +8,21 @@ from test_crypto_bollinger_cost import bar
 class CryptoMarginTests(unittest.TestCase):
     def rules(self,**overrides):return Rules(leverage=10,margin_fraction=.2,fee_rate=0,slippage_rate=0,**overrides)
 
+    def test_scheduled_target_changes_at_boundary_and_uses_later_price(self):
+        rows=[bar(0),bar(SMALL,h=103),bar(2*SMALL,o=102,h=103,l=101,c=102)]
+        r=simulate({'BTC':rows},{'BTC':{0:1}},0,3*SMALL,rules=self.rules(target_pct=None),
+                   target_schedule={'BTC':{SMALL:104,2*SMALL:101}})
+        self.assertEqual(r['trades'][0]['exit_at'],2*SMALL)
+        self.assertEqual(r['trades'][0]['exit_price'],102)
+        self.assertEqual(r['trades'][0]['exit_reason'],'scheduled_target')
+
+    def test_scheduled_target_does_not_exit_at_a_loss_after_costs(self):
+        rows=[bar(0),bar(SMALL),bar(2*SMALL)]
+        r=simulate({'BTC':rows},{'BTC':{0:-1}},0,3*SMALL,rules=Rules(target_pct=None),
+                   target_schedule={'BTC':{SMALL:99.9,2*SMALL:99.9}})
+        self.assertEqual(r['trades'][0]['entry_at'],SMALL)
+        self.assertEqual(r['trades'][0]['exit_reason'],'end_of_test')
+
     def test_20_percent_margin_at_10x_means_20000_notional(self):
         rows=[bar(0),bar(SMALL),bar(2*SMALL)]
         result=simulate({'BTC':rows},{'BTC':{0:1}},0,3*SMALL,rules=self.rules())

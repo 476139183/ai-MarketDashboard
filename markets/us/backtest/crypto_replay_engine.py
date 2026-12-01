@@ -25,18 +25,20 @@ class Rules:
 def iso(stamp):return datetime.fromtimestamp(stamp/1000,timezone.utc).isoformat()
 
 
-def simulate(candles,signals,start,end,*,rules=None,window=STEP,specs=None,funding=None,marks=None,entry_signals=None,risk_schedule=None):
+def simulate(candles,signals,start,end,*,rules=None,window=STEP,specs=None,funding=None,marks=None,entry_signals=None,
+             risk_schedule=None,target_schedule=None):
     rules=rules or Rules();specs=specs or {};funding=funding or {}
     if rules.leverage<=0 or (rules.margin_fraction is not None and not 0<rules.margin_fraction<=1):raise ValueError('Invalid leverage/margin fraction')
     if rules.margin_scope not in ('position','portfolio'):raise ValueError('Invalid margin scope')
     if rules.max_margin_fraction is not None and not 0<rules.max_margin_fraction<=1:raise ValueError('Invalid aggregate margin cap')
     entry_signals=entry_signals if entry_signals is not None else signals
     risk_schedule=risk_schedule or {}
+    target_schedule=target_schedule or {}
     marks=marks or {};mark_maps={s:{r['t']:r for r in rows} for s,rows in marks.items()}
     symbols=list(candles);maps={s:{r['t']:r for r in rows} for s,rows in candles.items()}
     cash=rules.initial_balance;positions={};trades=[];observed={};used=set();curve=[]
     ambiguous=0;max_positions=0;max_margin_use=0;max_gross_leverage=0;peak=rules.initial_balance;drawdown=0
-    def close(symbol,reference,stamp,reason):
+    def close(symbol,reference,stamp,reason,scheduled_target=None):
         nonlocal cash
         p=positions.pop(symbol);exit_price=reference*(1-p['side']*rules.slippage_rate)
         gross=p['side']*(exit_price-p['entry_price'])*p['quantity']
@@ -45,6 +47,7 @@ def simulate(candles,signals,start,end,*,rules=None,window=STEP,specs=None,fundi
         trade=dict(p,exit_at=stamp,exit_reference=reference,exit_price=exit_price,exit_reason=reason,
                    fees=p['entry_fee']+exit_fee,gross_pnl=gross,net_pnl=gross-p['entry_fee']-exit_fee-p['funding_cost'])
         trade['slippage_cost']=p['quantity']*(abs(p['entry_price']-p['entry_reference'])+abs(exit_price-reference))
+        if scheduled_target is not None:trade['exit_target_price']=scheduled_target
         trades.append(trade)
     def mark_at(symbol,row):return mark_maps.get(symbol,{}).get(row['t'],row)
     def guard_liquidation(symbol,price):
@@ -55,16 +58,30 @@ def simulate(candles,signals,start,end,*,rules=None,window=STEP,specs=None,fundi
         required=quantity*price*(mmr+rules.fee_rate)
         if remaining<=required:
             raise ValueError(f'{symbol}: liquidation path uncertain at {iso(stamp)}; mark={price}, side={side}, initial_margin={p["initial_margin"]}, remaining={remaining}, required={required}; finer execution/mark data required')
+    def target_for(symbol,position,stamp):
+        schedule=target_schedule.get(symbol)
+        if schedule is None:return position['target_price'],'take_profit'
+        target=schedule[stamp]
+        side=position['side']
+        price=target*(1-side*rules.slippage_rate)
+        quantity=position['quantity']
+        gross=side*(price-position['entry_price'])*quantity
+        costs=position['entry_fee']+price*quantity*rules.fee_rate+position['funding_cost']
+        return (target if gross>costs else None),'scheduled_target'
+
     def intrabar(symbol,r):
         nonlocal ambiguous
         p=positions[symbol];side=p['side']
         mark=mark_at(symbol,r)
         guard_liquidation(symbol,mark['l'] if side==1 else mark['h'])
         hit_stop=r['l']<=p['stop_price'] if side==1 else r['h']>=p['stop_price']
-        hit_target=p['target_price'] is not None and (r['h']>=p['target_price'] if side==1 else r['l']<=p['target_price'])
+        target,target_reason=target_for(symbol,p,stamp)
+        hit_target=target is not None and side*((r['h'] if side==1 else r['l'])-target)>=0
         if hit_stop and hit_target:ambiguous+=1
         if hit_stop or hit_target:
-            close(symbol,p['stop_price'] if hit_stop else p['target_price'],r['t']+SMALL-1,'stop_loss' if hit_stop else 'take_profit')
+            close(symbol,p['stop_price'] if hit_stop else target,r['t']+SMALL-1,
+                  'stop_loss' if hit_stop else target_reason,
+                  target if not hit_stop and target_reason=='scheduled_target' else None)
             return True
         return False
     for stamp in range(start,end,SMALL):
@@ -75,11 +92,14 @@ def simulate(candles,signals,start,end,*,rules=None,window=STEP,specs=None,fundi
             if rate is not None and p['entry_at']<stamp:
                 cost=side*p['quantity']*mark_at(symbol,r)['o']*rate;p['margin']-=cost;p['funding_cost']+=cost
             guard_liquidation(symbol,mark_at(symbol,r)['o'])
+            target,target_reason=target_for(symbol,p,stamp)
             reason=None
             if side*(r['o']-p['stop_price'])<=0:reason='stop_loss'
-            elif p['target_price'] is not None and side*(r['o']-p['target_price'])>=0:reason='take_profit'
+            elif target is not None and side*(r['o']-target)>=0:reason=target_reason
             elif signals[symbol].get(boundary)!=side:reason='signal_invalid'
-            if reason:close(symbol,r['o'],stamp,reason);closed.add(symbol)
+            if reason:
+                close(symbol,r['o'],stamp,reason,target if reason=='scheduled_target' else None)
+                closed.add(symbol)
         for symbol in symbols:
             direction=entry_signals[symbol].get(boundary,0)
             if direction!=signals[symbol].get(boundary,0):continue

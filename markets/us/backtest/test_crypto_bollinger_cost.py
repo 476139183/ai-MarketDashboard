@@ -12,6 +12,42 @@ def bar(t,o=100,h=101,l=99,c=100):return dict(t=t,o=o,h=h,l=l,c=c,v=10)
 
 
 class BollingerCostTests(unittest.TestCase):
+    def test_hourly_entry_uses_last_closed_four_hour_trend_and_exit_context(self):
+        from crypto_bollinger_cost import HOUR, align_hourly_entries
+        hourly={STEP+HOUR:(1,98),STEP+2*HOUR:(-1,101),2*STEP:(1,98),2*STEP+HOUR:(-1,102)}
+        contexts={STEP:dict(close=99,middle=100,adx=19),2*STEP:dict(close=101,middle=100,adx=18)}
+        risk={STEP:{'stop_pct':.02},2*STEP:{'stop_pct':.03}}
+        trend={STEP:1,2*STEP:-1}
+        result=align_hourly_entries(hourly,contexts,risk,trend,STEP+HOUR,2*STEP+2*HOUR,cost_filter=True)
+        self.assertEqual(result['entry'][STEP+HOUR],1)
+        self.assertEqual(result['risk'][STEP+HOUR]['stop_pct'],.02)
+        self.assertEqual(result['entry'][STEP+2*HOUR],0)
+        self.assertEqual(result['state'][2*STEP],-1)
+        self.assertEqual(result['entry'][2*STEP],0)
+        self.assertEqual(result['entry'][2*STEP+HOUR],-1)
+
+    def test_hourly_midline_changes_only_after_candle_closes(self):
+        from crypto_bollinger_cost import HOUR, hourly_midline_schedule
+        start=20*HOUR
+        rows=[bar(i*HOUR,h=201,c=200 if i==20 else 100) for i in range(22)]
+        schedule=hourly_midline_schedule(rows,start,22*HOUR)
+        self.assertEqual(schedule[start],100)
+        self.assertEqual(schedule[start+HOUR-SMALL],100)
+        self.assertEqual(schedule[start+HOUR],105)
+        with self.assertRaisesRegex(ValueError,'hourly'):
+            hourly_midline_schedule(rows[1:],start,22*HOUR)
+
+    def test_hourly_exit_keeps_original_entry_signals_and_stop_risk(self):
+        rows=[]
+        for i in range(330):
+            c=93 if i%50==35 else 97 if i%50==36 else 100+2*math.sin(i*math.pi/6)
+            rows.append(bar(i*STEP,o=c,h=c+1,l=c-1,c=c))
+        original=strategy_signals(rows)
+        hourly=strategy_signals(rows,exit_at_4h_midline=False)
+        self.assertEqual(hourly['entry'],original['entry'])
+        self.assertEqual(hourly['risk'],original['risk'])
+        self.assertNotEqual(hourly['state'],original['state'])
+
     def test_cost_space_is_directional_and_inclusive_at_threshold(self):
         self.assertFalse(entry_allowed(1,100,99))
         self.assertFalse(entry_allowed(-1,100,101))
