@@ -12,6 +12,8 @@
 
 开始工作时运行 `~/.codex/superpowers/.codex/superpowers-codex bootstrap`，检查并使用适用的技能。用户本次会话的明确指令优先。
 
+判断当前大周期趋势或执行看大做小时，先用 [大周期趋势判断](market-trend-judgment/SKILL.md) 识别市场状态，再进入对应的小周期研究策略。
+
 ## A股全市场研究入口（2026-11-16）
 
 以下偏好对应 `markets/a/simulation.py` 与独立JSON模拟账本。网页计划模拟保留原账本和启用状态；本次目录整合不切换其运行策略。
