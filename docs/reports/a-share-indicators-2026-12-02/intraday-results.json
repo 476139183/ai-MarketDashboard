@@ -1,0 +1,99 @@
+{
+  "stocks": 44,
+  "first_signal": "2026-07-28",
+  "last_signal": "2026-11-09",
+  "windows": {
+    "aug_sep": [
+      "2026-08-01",
+      "2026-09-30"
+    ],
+    "oct_nov": [
+      "2026-10-01",
+      "2026-11-09"
+    ]
+  },
+  "results": {
+    "aug_sep": {
+      "strict_pullback": {
+        "events": 0,
+        "1": {
+          "priced": 0,
+          "mean_pct": null,
+          "positive_pct": null
+        },
+        "4": {
+          "priced": 0,
+          "mean_pct": null,
+          "positive_pct": null
+        }
+      },
+      "relative_pullback": {
+        "events": 37,
+        "1": {
+          "priced": 37,
+          "mean_pct": 0.063,
+          "positive_pct": 40.54
+        },
+        "4": {
+          "priced": 36,
+          "mean_pct": 0.221,
+          "positive_pct": 41.67
+        }
+      },
+      "other_restarts": {
+        "events": 463,
+        "1": {
+          "priced": 462,
+          "mean_pct": -0.666,
+          "positive_pct": 33.77
+        },
+        "4": {
+          "priced": 462,
+          "mean_pct": -1.173,
+          "positive_pct": 35.5
+        }
+      }
+    },
+    "oct_nov": {
+      "strict_pullback": {
+        "events": 0,
+        "1": {
+          "priced": 0,
+          "mean_pct": null,
+          "positive_pct": null
+        },
+        "4": {
+          "priced": 0,
+          "mean_pct": null,
+          "positive_pct": null
+        }
+      },
+      "relative_pullback": {
+        "events": 20,
+        "1": {
+          "priced": 18,
+          "mean_pct": -0.636,
+          "positive_pct": 22.22
+        },
+        "4": {
+          "priced": 17,
+          "mean_pct": -3.036,
+          "positive_pct": 29.41
+        }
+      },
+      "other_restarts": {
+        "events": 238,
+        "1": {
+          "priced": 225,
+          "mean_pct": -1.388,
+          "positive_pct": 24.89
+        },
+        "4": {
+          "priced": 187,
+          "mean_pct": -2.098,
+          "positive_pct": 37.97
+        }
+      }
+    }
+  }
+}

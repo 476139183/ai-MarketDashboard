@@ -90,6 +90,20 @@ class PaperAccountTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             update_account(a, bars, meta, days, [], {}, days[0])
 
+    def test_custom_exit_is_research_only_and_fills_after_signal_day(self):
+        days, bars, meta = self.fixture()
+        code = '000001'
+        signals = [{'signal_date': days[0], 'stocks': [{'code': code}]}]
+        exits = {days[1]: {code: '布林跌回上轨内'}}
+        with self.assertRaisesRegex(ValueError, '仅支持历史研究'):
+            update_account(None, bars, meta, days, signals, {}, days[0],
+                           exit_policy='research_signals', research_exit_signals=exits)
+        result = update_account(None, bars, meta, days, signals, {}, days[0], historical_research=True,
+                                exit_policy='research_signals', research_exit_signals=exits)
+        self.assertEqual([(e['side'], e['date']) for e in result['events']],
+                         [('buy', days[1]), ('sell', days[2])])
+        self.assertEqual(result['events'][-1]['reason'], exits[days[1]][code])
+
     def test_historical_signal_is_not_changed_by_future_prices(self):
         days, bars, meta = self.fixture()
         signal = {'signal_date': days[0], 'stocks': [{'code': '000001'}]}

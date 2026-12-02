@@ -1,0 +1,139 @@
+{
+  "signal_date": "2026-12-02",
+  "execution_enabled": false,
+  "listed": 5581,
+  "requested": 5384,
+  "excluded": 197,
+  "summary": {
+    "day_ready": 5382,
+    "ready_for_boll": 5342,
+    "B1_raw": 0,
+    "B2_raw": 357,
+    "low_liquidity": 85,
+    "insufficient_contiguous": 40,
+    "trend_reclaim_raw": 7,
+    "limit_or_locked": 17,
+    "not_current": 2,
+    "lower_cross_price_only": 1,
+    "B1_eligible": 0,
+    "B2_eligible": 255,
+    "trend_reclaim_eligible": 7,
+    "passed_liquidity": 262,
+    "below_50": 245,
+    "month_week_up": 0,
+    "month_week_up_below_50": 0,
+    "monthly_missing": 9,
+    "weekly_missing": 0
+  },
+  "failures": {
+    "603030": "最新日线：2026-11-30",
+    "688059": "最新日线：2026-11-30"
+  },
+  "previous_month_end": "2026-11-30",
+  "previous_week_end": "2026-11-27",
+  "breadth": {
+    "2026-11-25": 0.06363127449150961,
+    "2026-11-26": 0.06958955223880597,
+    "2026-11-27": 0.18208955223880596,
+    "2026-11-30": 0.38176053711301755,
+    "2026-12-01": 0.3093283582089552,
+    "2026-12-02": 0.4017907106883044
+  },
+  "breadth_signal_open": false,
+  "source": "新浪全A名单与未复权日K，腾讯未复权月K，沪深300日线交易日历",
+  "observation_rules": {
+    "setup": "现有走强雷达趋势回踩收复前一日高点",
+    "monthly_state": "recovering",
+    "weekly_state": "up",
+    "price_below_yuan": 50,
+    "lookback_avg_daily_turnover_min_yuan": 50000000,
+    "weekly_rule": "完整周的收盘高于MA4，MA4高于MA10，MA10较前一周上升"
+  },
+  "watchlist": [
+    {
+      "code": "600233",
+      "name": "圆通速递",
+      "exchange": "SH",
+      "board": "沪市主板",
+      "close": 18.9,
+      "change_pct": 1.612903225806428,
+      "lower": 17.719138903776432,
+      "middle": 18.366999999999997,
+      "percent_b": 0.9113536089039006,
+      "b1": false,
+      "b2": false,
+      "trend_reclaim": {
+        "lower": 18.61,
+        "upper": 19.04,
+        "stop": 18.29
+      },
+      "turnover_yuan": 307680837.4675,
+      "volume_ratio": 0.8618603004105312,
+      "above_last_three": false,
+      "weekly": {
+        "state": "up",
+        "through": "2026-11-27",
+        "close": 18.35,
+        "ma4": 18.31,
+        "ma10": 17.945,
+        "previous_ma10": 17.943
+      },
+      "monthly": {
+        "version": "a-monthly-daily-week-v1",
+        "state": "recovering",
+        "completed_only": true,
+        "execution_enabled": false,
+        "completed_through": "2026-11-30",
+        "ma3": 17.959999999999997,
+        "ma6": 17.57166666666667,
+        "previous_ma6": 17.588333333333335,
+        "close": 18.65,
+        "return3_pct": 10.094451003541893,
+        "reason": "月线修复，长期方向尚未同向"
+      }
+    },
+    {
+      "code": "600132",
+      "name": "重庆啤酒",
+      "exchange": "SH",
+      "board": "沪市主板",
+      "close": 40.75,
+      "change_pct": 0.4932182490752224,
+      "lower": 37.64781500773687,
+      "middle": 39.536500000000004,
+      "percent_b": 0.8212552662225339,
+      "b1": false,
+      "b2": false,
+      "trend_reclaim": {
+        "lower": 40.19,
+        "upper": 41.03,
+        "stop": 39.84
+      },
+      "turnover_yuan": 163429619.53599998,
+      "volume_ratio": 0.8271717976776595,
+      "above_last_three": false,
+      "weekly": {
+        "state": "up",
+        "through": "2026-11-27",
+        "close": 40.65,
+        "ma4": 39.394999999999996,
+        "ma10": 38.665,
+        "previous_ma10": 38.376999999999995
+      },
+      "monthly": {
+        "version": "a-monthly-daily-week-v1",
+        "state": "recovering",
+        "completed_only": true,
+        "execution_enabled": false,
+        "completed_through": "2026-11-30",
+        "ma3": 38.95666666666667,
+        "ma6": 40.776666666666664,
+        "previous_ma6": 42.83166666666667,
+        "close": 40.59,
+        "return3_pct": 1.5511633725294072,
+        "reason": "月线修复，长期方向尚未同向"
+      }
+    }
+  ],
+  "close_cross_check": "观察名单两只股票收盘价以腾讯未复权日K交叉核对一致"
+}

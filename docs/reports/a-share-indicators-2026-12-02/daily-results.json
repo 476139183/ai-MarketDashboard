@@ -1,0 +1,1212 @@
+{
+  "start_date": "2026-01-01",
+  "data_as_of": "2026-11-13",
+  "listed": 5578,
+  "eligible_universe": 5381,
+  "histories": 5381,
+  "sessions": 208,
+  "breadth_allowed_sessions": 41,
+  "execution_enabled": false,
+  "results": {
+    "baseline": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": 14.11,
+          "max_drawdown_pct": -25.33
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": 44.0,
+            "max_drawdown_pct": -10.51
+          },
+          "jul_oct": {
+            "return_pct": -18.75,
+            "max_drawdown_pct": -19.88
+          },
+          "november": {
+            "return_pct": -2.48,
+            "max_drawdown_pct": -3.11
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": 11.25,
+            "max_drawdown_pct": -10.51
+          },
+          "2026-02": {
+            "return_pct": 21.31,
+            "max_drawdown_pct": -2.46
+          },
+          "2026-03": {
+            "return_pct": -3.97,
+            "max_drawdown_pct": -10.08
+          },
+          "2026-04": {
+            "return_pct": 4.25,
+            "max_drawdown_pct": -8.28
+          },
+          "2026-05": {
+            "return_pct": 10.11,
+            "max_drawdown_pct": -7.43
+          },
+          "2026-06": {
+            "return_pct": -3.2,
+            "max_drawdown_pct": -5.15
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": -10.01,
+            "max_drawdown_pct": -12.98
+          },
+          "2026-09": {
+            "return_pct": -9.7,
+            "max_drawdown_pct": -9.71
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.48,
+            "max_drawdown_pct": -3.11
+          }
+        },
+        "months_at_5pct": 3,
+        "completed_months": 10,
+        "candidate_events": 17241,
+        "signal_days": 41,
+        "buys": 41,
+        "closed_trades": 39,
+        "open_positions": 2,
+        "win_rate_pct": 30.77
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": 11.49,
+          "max_drawdown_pct": -26.14
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": 42.33,
+            "max_drawdown_pct": -10.52
+          },
+          "jul_oct": {
+            "return_pct": -19.49,
+            "max_drawdown_pct": -20.48
+          },
+          "november": {
+            "return_pct": -2.71,
+            "max_drawdown_pct": -3.26
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": 10.87,
+            "max_drawdown_pct": -10.52
+          },
+          "2026-02": {
+            "return_pct": 21.11,
+            "max_drawdown_pct": -2.46
+          },
+          "2026-03": {
+            "return_pct": -4.11,
+            "max_drawdown_pct": -10.08
+          },
+          "2026-04": {
+            "return_pct": 3.98,
+            "max_drawdown_pct": -8.33
+          },
+          "2026-05": {
+            "return_pct": 9.88,
+            "max_drawdown_pct": -7.44
+          },
+          "2026-06": {
+            "return_pct": -3.25,
+            "max_drawdown_pct": -5.18
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": -10.62,
+            "max_drawdown_pct": -13.26
+          },
+          "2026-09": {
+            "return_pct": -9.92,
+            "max_drawdown_pct": -9.92
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.71,
+            "max_drawdown_pct": -3.26
+          }
+        },
+        "months_at_5pct": 3,
+        "completed_months": 10,
+        "candidate_events": 17241,
+        "signal_days": 41,
+        "buys": 41,
+        "closed_trades": 39,
+        "open_positions": 2,
+        "win_rate_pct": 30.77
+      }
+    },
+    "breakout_high_volume": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": 1.93,
+          "max_drawdown_pct": -27.96
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": 28.36,
+            "max_drawdown_pct": -12.41
+          },
+          "jul_oct": {
+            "return_pct": -18.75,
+            "max_drawdown_pct": -19.88
+          },
+          "november": {
+            "return_pct": -2.27,
+            "max_drawdown_pct": -2.27
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": 11.25,
+            "max_drawdown_pct": -10.51
+          },
+          "2026-02": {
+            "return_pct": 17.83,
+            "max_drawdown_pct": -2.46
+          },
+          "2026-03": {
+            "return_pct": -1.26,
+            "max_drawdown_pct": -7.93
+          },
+          "2026-04": {
+            "return_pct": -7.39,
+            "max_drawdown_pct": -11.38
+          },
+          "2026-05": {
+            "return_pct": 7.0,
+            "max_drawdown_pct": -9.35
+          },
+          "2026-06": {
+            "return_pct": 0.08,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": -10.01,
+            "max_drawdown_pct": -12.98
+          },
+          "2026-09": {
+            "return_pct": -9.7,
+            "max_drawdown_pct": -9.71
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.27,
+            "max_drawdown_pct": -2.27
+          }
+        },
+        "months_at_5pct": 3,
+        "completed_months": 10,
+        "candidate_events": 11099,
+        "signal_days": 41,
+        "buys": 43,
+        "closed_trades": 40,
+        "open_positions": 3,
+        "win_rate_pct": 27.5
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -0.5,
+          "max_drawdown_pct": -28.87
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": 26.72,
+            "max_drawdown_pct": -12.74
+          },
+          "jul_oct": {
+            "return_pct": -19.49,
+            "max_drawdown_pct": -20.48
+          },
+          "november": {
+            "return_pct": -2.48,
+            "max_drawdown_pct": -2.48
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": 10.87,
+            "max_drawdown_pct": -10.52
+          },
+          "2026-02": {
+            "return_pct": 17.64,
+            "max_drawdown_pct": -2.46
+          },
+          "2026-03": {
+            "return_pct": -1.41,
+            "max_drawdown_pct": -8.0
+          },
+          "2026-04": {
+            "return_pct": -7.69,
+            "max_drawdown_pct": -11.49
+          },
+          "2026-05": {
+            "return_pct": 6.7,
+            "max_drawdown_pct": -9.45
+          },
+          "2026-06": {
+            "return_pct": 0.05,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": -10.62,
+            "max_drawdown_pct": -13.26
+          },
+          "2026-09": {
+            "return_pct": -9.92,
+            "max_drawdown_pct": -9.92
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.48,
+            "max_drawdown_pct": -2.48
+          }
+        },
+        "months_at_5pct": 3,
+        "completed_months": 10,
+        "candidate_events": 11099,
+        "signal_days": 41,
+        "buys": 43,
+        "closed_trades": 40,
+        "open_positions": 3,
+        "win_rate_pct": 25.0
+      }
+    },
+    "bands_original": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -50.27,
+          "max_drawdown_pct": -52.2
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -27.52,
+            "max_drawdown_pct": -36.56
+          },
+          "jul_oct": {
+            "return_pct": -32.46,
+            "max_drawdown_pct": -33.06
+          },
+          "november": {
+            "return_pct": 1.6,
+            "max_drawdown_pct": -6.39
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -17.92,
+            "max_drawdown_pct": -20.44
+          },
+          "2026-02": {
+            "return_pct": -6.53,
+            "max_drawdown_pct": -10.81
+          },
+          "2026-03": {
+            "return_pct": -13.15,
+            "max_drawdown_pct": -16.06
+          },
+          "2026-04": {
+            "return_pct": 12.36,
+            "max_drawdown_pct": -5.72
+          },
+          "2026-05": {
+            "return_pct": 0.2,
+            "max_drawdown_pct": -9.13
+          },
+          "2026-06": {
+            "return_pct": -3.38,
+            "max_drawdown_pct": -12.43
+          },
+          "2026-07": {
+            "return_pct": -15.56,
+            "max_drawdown_pct": -18.22
+          },
+          "2026-08": {
+            "return_pct": -4.22,
+            "max_drawdown_pct": -15.48
+          },
+          "2026-09": {
+            "return_pct": -12.51,
+            "max_drawdown_pct": -15.77
+          },
+          "2026-10": {
+            "return_pct": -4.55,
+            "max_drawdown_pct": -6.56
+          },
+          "2026-11": {
+            "return_pct": 1.6,
+            "max_drawdown_pct": -6.39
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 23787,
+        "signal_days": 208,
+        "buys": 291,
+        "closed_trades": 286,
+        "open_positions": 5,
+        "win_rate_pct": 26.22
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -58.01,
+          "max_drawdown_pct": -59.4
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -35.03,
+            "max_drawdown_pct": -39.82
+          },
+          "jul_oct": {
+            "return_pct": -36.13,
+            "max_drawdown_pct": -36.66
+          },
+          "november": {
+            "return_pct": 1.18,
+            "max_drawdown_pct": -6.66
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -19.72,
+            "max_drawdown_pct": -22.04
+          },
+          "2026-02": {
+            "return_pct": -7.96,
+            "max_drawdown_pct": -11.87
+          },
+          "2026-03": {
+            "return_pct": -14.95,
+            "max_drawdown_pct": -17.45
+          },
+          "2026-04": {
+            "return_pct": 11.31,
+            "max_drawdown_pct": -5.9
+          },
+          "2026-05": {
+            "return_pct": -1.76,
+            "max_drawdown_pct": -10.29
+          },
+          "2026-06": {
+            "return_pct": -5.46,
+            "max_drawdown_pct": -12.88
+          },
+          "2026-07": {
+            "return_pct": -16.91,
+            "max_drawdown_pct": -19.43
+          },
+          "2026-08": {
+            "return_pct": -5.24,
+            "max_drawdown_pct": -16.02
+          },
+          "2026-09": {
+            "return_pct": -14.36,
+            "max_drawdown_pct": -17.36
+          },
+          "2026-10": {
+            "return_pct": -5.27,
+            "max_drawdown_pct": -7.16
+          },
+          "2026-11": {
+            "return_pct": 1.18,
+            "max_drawdown_pct": -6.66
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 23787,
+        "signal_days": 208,
+        "buys": 291,
+        "closed_trades": 286,
+        "open_positions": 5,
+        "win_rate_pct": 25.17
+      }
+    },
+    "bands_breadth": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -19.44,
+          "max_drawdown_pct": -21.69
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -21.19,
+            "max_drawdown_pct": -21.49
+          },
+          "jul_oct": {
+            "return_pct": 5.02,
+            "max_drawdown_pct": -13.39
+          },
+          "november": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -12.5,
+            "max_drawdown_pct": -13.81
+          },
+          "2026-02": {
+            "return_pct": -2.28,
+            "max_drawdown_pct": -2.28
+          },
+          "2026-03": {
+            "return_pct": -5.51,
+            "max_drawdown_pct": -5.91
+          },
+          "2026-04": {
+            "return_pct": 1.71,
+            "max_drawdown_pct": -3.34
+          },
+          "2026-05": {
+            "return_pct": -4.09,
+            "max_drawdown_pct": -6.15
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 11.24,
+            "max_drawdown_pct": -6.82
+          },
+          "2026-09": {
+            "return_pct": -5.59,
+            "max_drawdown_pct": -7.05
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6573,
+        "signal_days": 41,
+        "buys": 83,
+        "closed_trades": 79,
+        "open_positions": 4,
+        "win_rate_pct": 24.05
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -23.2,
+          "max_drawdown_pct": -24.01
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -23.56,
+            "max_drawdown_pct": -23.69
+          },
+          "jul_oct": {
+            "return_pct": 3.41,
+            "max_drawdown_pct": -14.32
+          },
+          "november": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -13.73,
+            "max_drawdown_pct": -14.74
+          },
+          "2026-02": {
+            "return_pct": -2.52,
+            "max_drawdown_pct": -2.52
+          },
+          "2026-03": {
+            "return_pct": -5.76,
+            "max_drawdown_pct": -6.14
+          },
+          "2026-04": {
+            "return_pct": 1.2,
+            "max_drawdown_pct": -3.46
+          },
+          "2026-05": {
+            "return_pct": -4.69,
+            "max_drawdown_pct": -6.47
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 10.4,
+            "max_drawdown_pct": -7.12
+          },
+          "2026-09": {
+            "return_pct": -6.33,
+            "max_drawdown_pct": -7.76
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6573,
+        "signal_days": 41,
+        "buys": 83,
+        "closed_trades": 79,
+        "open_positions": 4,
+        "win_rate_pct": 24.05
+      }
+    },
+    "bands_lower": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -0.62,
+          "max_drawdown_pct": -8.5
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -6.66,
+            "max_drawdown_pct": -8.5
+          },
+          "jul_oct": {
+            "return_pct": 6.47,
+            "max_drawdown_pct": -2.12
+          },
+          "november": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -0.95,
+            "max_drawdown_pct": -1.4
+          },
+          "2026-02": {
+            "return_pct": 0.05,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-03": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-04": {
+            "return_pct": -0.98,
+            "max_drawdown_pct": -1.53
+          },
+          "2026-05": {
+            "return_pct": -1.44,
+            "max_drawdown_pct": -6.5
+          },
+          "2026-06": {
+            "return_pct": -3.5,
+            "max_drawdown_pct": -3.87
+          },
+          "2026-07": {
+            "return_pct": 0.7,
+            "max_drawdown_pct": -1.14
+          },
+          "2026-08": {
+            "return_pct": 4.6,
+            "max_drawdown_pct": -0.69
+          },
+          "2026-09": {
+            "return_pct": 1.08,
+            "max_drawdown_pct": -2.12
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          }
+        },
+        "months_at_5pct": 0,
+        "completed_months": 10,
+        "candidate_events": 25,
+        "signal_days": 15,
+        "buys": 19,
+        "closed_trades": 19,
+        "open_positions": 0,
+        "win_rate_pct": 52.63
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -1.76,
+          "max_drawdown_pct": -8.61
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -7.37,
+            "max_drawdown_pct": -8.61
+          },
+          "jul_oct": {
+            "return_pct": 6.05,
+            "max_drawdown_pct": -2.21
+          },
+          "november": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -1.22,
+            "max_drawdown_pct": -1.55
+          },
+          "2026-02": {
+            "return_pct": 0.02,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-03": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-04": {
+            "return_pct": -1.19,
+            "max_drawdown_pct": -1.65
+          },
+          "2026-05": {
+            "return_pct": -1.65,
+            "max_drawdown_pct": -6.59
+          },
+          "2026-06": {
+            "return_pct": -3.53,
+            "max_drawdown_pct": -3.9
+          },
+          "2026-07": {
+            "return_pct": 0.68,
+            "max_drawdown_pct": -1.16
+          },
+          "2026-08": {
+            "return_pct": 4.41,
+            "max_drawdown_pct": -0.75
+          },
+          "2026-09": {
+            "return_pct": 0.89,
+            "max_drawdown_pct": -2.21
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          }
+        },
+        "months_at_5pct": 0,
+        "completed_months": 10,
+        "candidate_events": 25,
+        "signal_days": 15,
+        "buys": 19,
+        "closed_trades": 19,
+        "open_positions": 0,
+        "win_rate_pct": 52.63
+      }
+    },
+    "bands_mid": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -19.44,
+          "max_drawdown_pct": -21.69
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -21.19,
+            "max_drawdown_pct": -21.49
+          },
+          "jul_oct": {
+            "return_pct": 5.02,
+            "max_drawdown_pct": -13.39
+          },
+          "november": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -12.5,
+            "max_drawdown_pct": -13.81
+          },
+          "2026-02": {
+            "return_pct": -2.28,
+            "max_drawdown_pct": -2.28
+          },
+          "2026-03": {
+            "return_pct": -5.51,
+            "max_drawdown_pct": -5.91
+          },
+          "2026-04": {
+            "return_pct": 1.71,
+            "max_drawdown_pct": -3.34
+          },
+          "2026-05": {
+            "return_pct": -4.09,
+            "max_drawdown_pct": -6.15
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 11.24,
+            "max_drawdown_pct": -6.82
+          },
+          "2026-09": {
+            "return_pct": -5.59,
+            "max_drawdown_pct": -7.05
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6552,
+        "signal_days": 41,
+        "buys": 83,
+        "closed_trades": 79,
+        "open_positions": 4,
+        "win_rate_pct": 24.05
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -23.2,
+          "max_drawdown_pct": -24.01
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -23.56,
+            "max_drawdown_pct": -23.69
+          },
+          "jul_oct": {
+            "return_pct": 3.41,
+            "max_drawdown_pct": -14.32
+          },
+          "november": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -13.73,
+            "max_drawdown_pct": -14.74
+          },
+          "2026-02": {
+            "return_pct": -2.52,
+            "max_drawdown_pct": -2.52
+          },
+          "2026-03": {
+            "return_pct": -5.76,
+            "max_drawdown_pct": -6.14
+          },
+          "2026-04": {
+            "return_pct": 1.2,
+            "max_drawdown_pct": -3.46
+          },
+          "2026-05": {
+            "return_pct": -4.69,
+            "max_drawdown_pct": -6.47
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 10.4,
+            "max_drawdown_pct": -7.12
+          },
+          "2026-09": {
+            "return_pct": -6.33,
+            "max_drawdown_pct": -7.76
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6552,
+        "signal_days": 41,
+        "buys": 83,
+        "closed_trades": 79,
+        "open_positions": 4,
+        "win_rate_pct": 24.05
+      }
+    },
+    "bands_price_only": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -25.12,
+          "max_drawdown_pct": -30.79
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -24.69,
+            "max_drawdown_pct": -27.36
+          },
+          "jul_oct": {
+            "return_pct": -0.9,
+            "max_drawdown_pct": -15.0
+          },
+          "november": {
+            "return_pct": 0.34,
+            "max_drawdown_pct": -1.3
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -8.46,
+            "max_drawdown_pct": -12.47
+          },
+          "2026-02": {
+            "return_pct": -1.84,
+            "max_drawdown_pct": -1.95
+          },
+          "2026-03": {
+            "return_pct": -5.59,
+            "max_drawdown_pct": -5.63
+          },
+          "2026-04": {
+            "return_pct": -3.65,
+            "max_drawdown_pct": -5.21
+          },
+          "2026-05": {
+            "return_pct": -7.87,
+            "max_drawdown_pct": -8.34
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 1.88,
+            "max_drawdown_pct": -10.15
+          },
+          "2026-09": {
+            "return_pct": -2.74,
+            "max_drawdown_pct": -6.96
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": 0.34,
+            "max_drawdown_pct": -1.3
+          }
+        },
+        "months_at_5pct": 0,
+        "completed_months": 10,
+        "candidate_events": 13393,
+        "signal_days": 41,
+        "buys": 87,
+        "closed_trades": 83,
+        "open_positions": 4,
+        "win_rate_pct": 22.89
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -28.81,
+          "max_drawdown_pct": -33.41
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -26.97,
+            "max_drawdown_pct": -29.31
+          },
+          "jul_oct": {
+            "return_pct": -2.67,
+            "max_drawdown_pct": -15.71
+          },
+          "november": {
+            "return_pct": 0.16,
+            "max_drawdown_pct": -1.33
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -9.59,
+            "max_drawdown_pct": -12.92
+          },
+          "2026-02": {
+            "return_pct": -2.16,
+            "max_drawdown_pct": -2.16
+          },
+          "2026-03": {
+            "return_pct": -5.78,
+            "max_drawdown_pct": -5.8
+          },
+          "2026-04": {
+            "return_pct": -4.27,
+            "max_drawdown_pct": -5.76
+          },
+          "2026-05": {
+            "return_pct": -8.48,
+            "max_drawdown_pct": -8.91
+          },
+          "2026-06": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 0.93,
+            "max_drawdown_pct": -10.65
+          },
+          "2026-09": {
+            "return_pct": -3.57,
+            "max_drawdown_pct": -7.12
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": 0.16,
+            "max_drawdown_pct": -1.33
+          }
+        },
+        "months_at_5pct": 0,
+        "completed_months": 10,
+        "candidate_events": 13393,
+        "signal_days": 41,
+        "buys": 87,
+        "closed_trades": 83,
+        "open_positions": 4,
+        "win_rate_pct": 21.69
+      }
+    },
+    "bands_mid_trend_exit": {
+      "0.0015": {
+        "whole_period": {
+          "return_pct": -12.72,
+          "max_drawdown_pct": -21.14
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -4.64,
+            "max_drawdown_pct": -19.12
+          },
+          "jul_oct": {
+            "return_pct": -5.97,
+            "max_drawdown_pct": -18.98
+          },
+          "november": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -8.56,
+            "max_drawdown_pct": -8.91
+          },
+          "2026-02": {
+            "return_pct": -3.79,
+            "max_drawdown_pct": -3.79
+          },
+          "2026-03": {
+            "return_pct": -5.54,
+            "max_drawdown_pct": -5.94
+          },
+          "2026-04": {
+            "return_pct": 0.64,
+            "max_drawdown_pct": -4.3
+          },
+          "2026-05": {
+            "return_pct": 15.37,
+            "max_drawdown_pct": -5.04
+          },
+          "2026-06": {
+            "return_pct": -1.16,
+            "max_drawdown_pct": -3.28
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 3.25,
+            "max_drawdown_pct": -11.44
+          },
+          "2026-09": {
+            "return_pct": -8.93,
+            "max_drawdown_pct": -8.93
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.66,
+            "max_drawdown_pct": -2.83
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6552,
+        "signal_days": 41,
+        "buys": 62,
+        "closed_trades": 58,
+        "open_positions": 4,
+        "win_rate_pct": 18.97
+      },
+      "0.003": {
+        "whole_period": {
+          "return_pct": -15.66,
+          "max_drawdown_pct": -22.18
+        },
+        "periods": {
+          "jan_jun": {
+            "return_pct": -6.41,
+            "max_drawdown_pct": -20.16
+          },
+          "jul_oct": {
+            "return_pct": -7.25,
+            "max_drawdown_pct": -19.91
+          },
+          "november": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "monthly": {
+          "2026-01": {
+            "return_pct": -9.35,
+            "max_drawdown_pct": -9.51
+          },
+          "2026-02": {
+            "return_pct": -4.05,
+            "max_drawdown_pct": -4.05
+          },
+          "2026-03": {
+            "return_pct": -5.74,
+            "max_drawdown_pct": -6.11
+          },
+          "2026-04": {
+            "return_pct": 0.32,
+            "max_drawdown_pct": -4.32
+          },
+          "2026-05": {
+            "return_pct": 15.22,
+            "max_drawdown_pct": -5.06
+          },
+          "2026-06": {
+            "return_pct": -1.24,
+            "max_drawdown_pct": -3.29
+          },
+          "2026-07": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-08": {
+            "return_pct": 2.66,
+            "max_drawdown_pct": -11.7
+          },
+          "2026-09": {
+            "return_pct": -9.65,
+            "max_drawdown_pct": -9.65
+          },
+          "2026-10": {
+            "return_pct": 0.0,
+            "max_drawdown_pct": 0.0
+          },
+          "2026-11": {
+            "return_pct": -2.84,
+            "max_drawdown_pct": -2.86
+          }
+        },
+        "months_at_5pct": 1,
+        "completed_months": 10,
+        "candidate_events": 6552,
+        "signal_days": 41,
+        "buys": 62,
+        "closed_trades": 58,
+        "open_positions": 4,
+        "win_rate_pct": 18.97
+      }
+    }
+  }
+}

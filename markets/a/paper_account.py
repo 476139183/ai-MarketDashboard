@@ -7,14 +7,19 @@ from trend_exit import assess_exit
 
 
 def update_account(account, histories, metadata, calendar, signals, flows, start_date,
-                   historical_research=False, exit_policy='trend_flow', fee=.0015, breadth=None):
+                   historical_research=False, exit_policy='trend_flow', fee=.0015, breadth=None,
+                   *, research_exit_signals=None):
     mode = 'historical_research' if historical_research else 'forward_simulation'
     if account and account.get('mode', 'forward_simulation') != mode:
         raise ValueError('历史研究账户与前瞻账户不能混用')
-    if exit_policy not in ('trend_flow', 'ma20', 'ma10', 'breadth_trend'):
+    if exit_policy not in ('trend_flow', 'ma20', 'ma10', 'breadth_trend', 'research_signals'):
         raise ValueError('未知退出规则')
     if exit_policy=='breadth_trend' and breadth is None:
         raise ValueError('全市场趋势退出缺少覆盖比例')
+    if (exit_policy == 'research_signals') != (research_exit_signals is not None):
+        raise ValueError('自定义退出规则必须与退出信号一起使用')
+    if exit_policy == 'research_signals' and not historical_research:
+        raise ValueError('自定义退出规则仅支持历史研究')
     state = deepcopy(account) if account else {
         'start_date': start_date, 'cash': 1.0, 'positions': {}, 'pending_sells': {},
         'events': [], 'curve': [], 'last_day': None, 'max_positions': 5,
@@ -87,8 +92,11 @@ def update_account(account, histories, metadata, calendar, signals, flows, start
                 continue
             missing.discard(code)
             p['last_close'] = bar['close']
-            past = [b for b in histories[code] if b['date'] <= day]
-            if exit_policy == 'trend_flow':
+            past = [b for b in histories[code] if b['date'] <= day] if research_exit_signals is None else None
+            if research_exit_signals is not None:
+                reason = research_exit_signals.get(day, {}).get(code)
+                decision = {'action': '退出' if reason else '持有', 'reason': reason or '未触发研究退出'}
+            elif exit_policy == 'trend_flow':
                 decision = assess_exit(past, p['entry_price'], flows.get(code))
                 coverage = state.setdefault('flow_decision_coverage', {}).setdefault(day[:7], {'total': 0, 'known': 0})
                 coverage['total'] += 1

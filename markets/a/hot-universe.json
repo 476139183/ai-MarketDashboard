@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-07T13:13:08+08:00",
+  "generated_at": "2026-11-27T15:10:01+08:00",
   "source": "东方财富股吧当前人气榜及人气飙升榜",
   "stocks": [
     {
-      "code": "603366",
-      "name": "日出东方",
+      "code": "002242",
+      "name": "九阳股份",
       "rank": 1,
-      "source_symbol": "SH603366",
-      "exchange": "SH",
+      "source_symbol": "SZ002242",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 1,
@@ -16,10 +16,10 @@
       }
     },
     {
-      "code": "002086",
-      "name": "东方海洋",
+      "code": "000158",
+      "name": "常山北明",
       "rank": 2,
-      "source_symbol": "SZ002086",
+      "source_symbol": "SZ000158",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -29,10 +29,10 @@
       }
     },
     {
-      "code": "600327",
-      "name": "大东方",
+      "code": "600410",
+      "name": "华胜天成",
       "rank": 3,
-      "source_symbol": "SH600327",
+      "source_symbol": "SH600410",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -42,11 +42,11 @@
       }
     },
     {
-      "code": "601599",
-      "name": "浙文影业",
+      "code": "000530",
+      "name": "冰山冷热",
       "rank": 4,
-      "source_symbol": "SH601599",
-      "exchange": "SH",
+      "source_symbol": "SZ000530",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 4,
@@ -55,10 +55,10 @@
       }
     },
     {
-      "code": "002384",
-      "name": "东山精密",
+      "code": "002261",
+      "name": "拓维信息",
       "rank": 5,
-      "source_symbol": "SZ002384",
+      "source_symbol": "SZ002261",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -68,10 +68,10 @@
       }
     },
     {
-      "code": "002310",
-      "name": "东方新能",
+      "code": "002148",
+      "name": "北纬科技",
       "rank": 6,
-      "source_symbol": "SZ002310",
+      "source_symbol": "SZ002148",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -81,11 +81,11 @@
       }
     },
     {
-      "code": "300118",
-      "name": "东方日升",
+      "code": "600722",
+      "name": "金牛化工",
       "rank": 7,
-      "source_symbol": "SZ300118",
-      "exchange": "SZ",
+      "source_symbol": "SH600722",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 7,
@@ -94,10 +94,10 @@
       }
     },
     {
-      "code": "300308",
-      "name": "中际旭创",
+      "code": "002579",
+      "name": "中京电子",
       "rank": 8,
-      "source_symbol": "SZ300308",
+      "source_symbol": "SZ002579",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -107,10 +107,10 @@
       }
     },
     {
-      "code": "002088",
-      "name": "鲁阳节能",
+      "code": "300308",
+      "name": "中际旭创",
       "rank": 9,
-      "source_symbol": "SZ002088",
+      "source_symbol": "SZ300308",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -120,11 +120,11 @@
       }
     },
     {
-      "code": "600261",
-      "name": "阳光照明",
+      "code": "002197",
+      "name": "证通电子",
       "rank": 10,
-      "source_symbol": "SH600261",
-      "exchange": "SH",
+      "source_symbol": "SZ002197",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 10,
@@ -133,11 +133,11 @@
       }
     },
     {
-      "code": "600278",
-      "name": "东方创业",
+      "code": "300502",
+      "name": "新易盛",
       "rank": 11,
-      "source_symbol": "SH600278",
-      "exchange": "SH",
+      "source_symbol": "SZ300502",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 11,
@@ -146,11 +146,11 @@
       }
     },
     {
-      "code": "600371",
-      "name": "万向德农",
+      "code": "300339",
+      "name": "润和软件",
       "rank": 12,
-      "source_symbol": "SH600371",
-      "exchange": "SH",
+      "source_symbol": "SZ300339",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 12,
@@ -159,11 +159,11 @@
       }
     },
     {
-      "code": "000525",
-      "name": "红太阳",
+      "code": "600103",
+      "name": "XD青山纸",
       "rank": 13,
-      "source_symbol": "SZ000525",
-      "exchange": "SZ",
+      "source_symbol": "SH600103",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 13,
@@ -172,10 +172,10 @@
       }
     },
     {
-      "code": "300059",
-      "name": "东方财富",
+      "code": "002086",
+      "name": "东方海洋",
       "rank": 14,
-      "source_symbol": "SZ300059",
+      "source_symbol": "SZ002086",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -185,10 +185,10 @@
       }
     },
     {
-      "code": "002578",
-      "name": "闽发铝业",
+      "code": "300059",
+      "name": "东方财富",
       "rank": 15,
-      "source_symbol": "SZ002578",
+      "source_symbol": "SZ300059",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -198,11 +198,11 @@
       }
     },
     {
-      "code": "601188",
-      "name": "龙江交通",
+      "code": "002384",
+      "name": "东山精密",
       "rank": 16,
-      "source_symbol": "SH601188",
-      "exchange": "SH",
+      "source_symbol": "SZ002384",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 16,
@@ -211,11 +211,11 @@
       }
     },
     {
-      "code": "600519",
-      "name": "贵州茅台",
+      "code": "300324",
+      "name": "旋极信息",
       "rank": 17,
-      "source_symbol": "SH600519",
-      "exchange": "SH",
+      "source_symbol": "SZ300324",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 17,
@@ -224,10 +224,10 @@
       }
     },
     {
-      "code": "001258",
-      "name": "立新能源",
+      "code": "000678",
+      "name": "襄阳轴承",
       "rank": 18,
-      "source_symbol": "SZ001258",
+      "source_symbol": "SZ000678",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -237,10 +237,10 @@
       }
     },
     {
-      "code": "300413",
-      "name": "芒果超媒",
+      "code": "002081",
+      "name": "金 螳 螂",
       "rank": 19,
-      "source_symbol": "SZ300413",
+      "source_symbol": "SZ002081",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -250,10 +250,10 @@
       }
     },
     {
-      "code": "002889",
-      "name": "东方嘉盛",
+      "code": "002685",
+      "name": "华东重机",
       "rank": 20,
-      "source_symbol": "SZ002889",
+      "source_symbol": "SZ002685",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -263,11 +263,11 @@
       }
     },
     {
-      "code": "002929",
-      "name": "润建股份",
+      "code": "688825",
+      "name": "长鑫科技",
       "rank": 21,
-      "source_symbol": "SZ002929",
-      "exchange": "SZ",
+      "source_symbol": "SH688825",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 21,
@@ -276,10 +276,10 @@
       }
     },
     {
-      "code": "603381",
-      "name": "永臻股份",
+      "code": "600467",
+      "name": "好当家",
       "rank": 22,
-      "source_symbol": "SH603381",
+      "source_symbol": "SH600467",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -289,11 +289,11 @@
       }
     },
     {
-      "code": "300502",
-      "name": "新易盛",
+      "code": "600186",
+      "name": "莲花控股",
       "rank": 23,
-      "source_symbol": "SZ300502",
-      "exchange": "SZ",
+      "source_symbol": "SH600186",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 23,
@@ -302,11 +302,11 @@
       }
     },
     {
-      "code": "002712",
-      "name": "思美传媒",
+      "code": "600839",
+      "name": "四川长虹",
       "rank": 24,
-      "source_symbol": "SZ002712",
-      "exchange": "SZ",
+      "source_symbol": "SH600839",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 24,
@@ -315,10 +315,10 @@
       }
     },
     {
-      "code": "600540",
-      "name": "新赛股份",
+      "code": "603030",
+      "name": "全筑股份",
       "rank": 25,
-      "source_symbol": "SH600540",
+      "source_symbol": "SH603030",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -328,11 +328,11 @@
       }
     },
     {
-      "code": "002388",
-      "name": "新亚制程",
+      "code": "688836",
+      "name": "宇树科技-W",
       "rank": 26,
-      "source_symbol": "SZ002388",
-      "exchange": "SZ",
+      "source_symbol": "SH688836",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 26,
@@ -341,10 +341,10 @@
       }
     },
     {
-      "code": "601595",
-      "name": "上海电影",
+      "code": "600825",
+      "name": "新华传媒",
       "rank": 27,
-      "source_symbol": "SH601595",
+      "source_symbol": "SH600825",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -354,10 +354,10 @@
       }
     },
     {
-      "code": "002242",
-      "name": "九阳股份",
+      "code": "300394",
+      "name": "天孚通信",
       "rank": 28,
-      "source_symbol": "SZ002242",
+      "source_symbol": "SZ300394",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -367,11 +367,11 @@
       }
     },
     {
-      "code": "000595",
-      "name": "新能股份",
+      "code": "603960",
+      "name": "克来机电",
       "rank": 29,
-      "source_symbol": "SZ000595",
-      "exchange": "SZ",
+      "source_symbol": "SH603960",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 29,
@@ -380,11 +380,11 @@
       }
     },
     {
-      "code": "301697",
-      "name": "贝特利",
+      "code": "600715",
+      "name": "文投控股",
       "rank": 30,
-      "source_symbol": "SZ301697",
-      "exchange": "SZ",
+      "source_symbol": "SH600715",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 30,
@@ -393,10 +393,10 @@
       }
     },
     {
-      "code": "600207",
-      "name": "安彩高科",
+      "code": "600584",
+      "name": "长电科技",
       "rank": 31,
-      "source_symbol": "SH600207",
+      "source_symbol": "SH600584",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -406,11 +406,11 @@
       }
     },
     {
-      "code": "600127",
-      "name": "金健米业",
+      "code": "000889",
+      "name": "中嘉博创",
       "rank": 32,
-      "source_symbol": "SH600127",
-      "exchange": "SH",
+      "source_symbol": "SZ000889",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 32,
@@ -419,10 +419,10 @@
       }
     },
     {
-      "code": "300237",
-      "name": "美晨科技",
+      "code": "002771",
+      "name": "真视通",
       "rank": 33,
-      "source_symbol": "SZ300237",
+      "source_symbol": "SZ002771",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -432,11 +432,11 @@
       }
     },
     {
-      "code": "600229",
-      "name": "城市传媒",
+      "code": "000823",
+      "name": "超声电子",
       "rank": 34,
-      "source_symbol": "SH600229",
-      "exchange": "SH",
+      "source_symbol": "SZ000823",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 34,
@@ -445,11 +445,11 @@
       }
     },
     {
-      "code": "002506",
-      "name": "协鑫集成",
+      "code": "601138",
+      "name": "工业富联",
       "rank": 35,
-      "source_symbol": "SZ002506",
-      "exchange": "SZ",
+      "source_symbol": "SH601138",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 35,
@@ -458,11 +458,11 @@
       }
     },
     {
-      "code": "603986",
-      "name": "兆易创新",
+      "code": "301236",
+      "name": "软通动力",
       "rank": 36,
-      "source_symbol": "SH603986",
-      "exchange": "SH",
+      "source_symbol": "SZ301236",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 36,
@@ -471,10 +471,10 @@
       }
     },
     {
-      "code": "600637",
-      "name": "东方明珠",
+      "code": "600127",
+      "name": "金健米业",
       "rank": 37,
-      "source_symbol": "SH600637",
+      "source_symbol": "SH600127",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -484,11 +484,11 @@
       }
     },
     {
-      "code": "688825",
-      "name": "长鑫科技",
+      "code": "002651",
+      "name": "利君股份",
       "rank": 38,
-      "source_symbol": "SH688825",
-      "exchange": "SH",
+      "source_symbol": "SZ002651",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 38,
@@ -497,11 +497,11 @@
       }
     },
     {
-      "code": "600715",
-      "name": "文投控股",
+      "code": "002642",
+      "name": "荣联科技",
       "rank": 39,
-      "source_symbol": "SH600715",
-      "exchange": "SH",
+      "source_symbol": "SZ002642",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 39,
@@ -510,10 +510,10 @@
       }
     },
     {
-      "code": "001308",
-      "name": "康冠科技",
+      "code": "002077",
+      "name": "大港股份",
       "rank": 40,
-      "source_symbol": "SZ001308",
+      "source_symbol": "SZ002077",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -523,10 +523,10 @@
       }
     },
     {
-      "code": "600156",
-      "name": "华升股份",
+      "code": "600814",
+      "name": "杭州解百",
       "rank": 41,
-      "source_symbol": "SH600156",
+      "source_symbol": "SH600814",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -536,10 +536,10 @@
       }
     },
     {
-      "code": "605339",
-      "name": "南侨食品",
+      "code": "600206",
+      "name": "有研新材",
       "rank": 42,
-      "source_symbol": "SH605339",
+      "source_symbol": "SH600206",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -549,10 +549,10 @@
       }
     },
     {
-      "code": "000530",
-      "name": "冰山冷热",
+      "code": "300750",
+      "name": "宁德时代",
       "rank": 43,
-      "source_symbol": "SZ000530",
+      "source_symbol": "SZ300750",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -562,10 +562,10 @@
       }
     },
     {
-      "code": "000678",
-      "name": "襄阳轴承",
+      "code": "300047",
+      "name": "天源迪科",
       "rank": 44,
-      "source_symbol": "SZ000678",
+      "source_symbol": "SZ300047",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -575,10 +575,10 @@
       }
     },
     {
-      "code": "002865",
-      "name": "钧达股份",
+      "code": "002815",
+      "name": "崇达技术",
       "rank": 45,
-      "source_symbol": "SZ002865",
+      "source_symbol": "SZ002815",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -588,10 +588,10 @@
       }
     },
     {
-      "code": "002611",
-      "name": "东方精工",
+      "code": "002122",
+      "name": "汇洲智能",
       "rank": 46,
-      "source_symbol": "SZ002611",
+      "source_symbol": "SZ002122",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -601,11 +601,11 @@
       }
     },
     {
-      "code": "600410",
-      "name": "华胜天成",
+      "code": "002708",
+      "name": "光洋股份",
       "rank": 47,
-      "source_symbol": "SH600410",
-      "exchange": "SH",
+      "source_symbol": "SZ002708",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 47,
@@ -614,10 +614,10 @@
       }
     },
     {
-      "code": "002275",
-      "name": "桂林三金",
+      "code": "300604",
+      "name": "长川科技",
       "rank": 48,
-      "source_symbol": "SZ002275",
+      "source_symbol": "SZ300604",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -627,11 +627,11 @@
       }
     },
     {
-      "code": "002428",
-      "name": "云南锗业",
+      "code": "600487",
+      "name": "亨通光电",
       "rank": 49,
-      "source_symbol": "SZ002428",
-      "exchange": "SZ",
+      "source_symbol": "SH600487",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 49,
@@ -640,11 +640,11 @@
       }
     },
     {
-      "code": "603657",
-      "name": "春光科技",
+      "code": "300085",
+      "name": "银之杰",
       "rank": 50,
-      "source_symbol": "SH603657",
-      "exchange": "SH",
+      "source_symbol": "SZ300085",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 50,
@@ -653,11 +653,11 @@
       }
     },
     {
-      "code": "601138",
-      "name": "工业富联",
+      "code": "003040",
+      "name": "楚天龙",
       "rank": 51,
-      "source_symbol": "SH601138",
-      "exchange": "SH",
+      "source_symbol": "SZ003040",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 51,
@@ -666,11 +666,11 @@
       }
     },
     {
-      "code": "600900",
-      "name": "长江电力",
+      "code": "002185",
+      "name": "华天科技",
       "rank": 52,
-      "source_symbol": "SH600900",
-      "exchange": "SH",
+      "source_symbol": "SZ002185",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 52,
@@ -679,11 +679,11 @@
       }
     },
     {
-      "code": "600641",
-      "name": "先导基电",
+      "code": "002156",
+      "name": "通富微电",
       "rank": 53,
-      "source_symbol": "SH600641",
-      "exchange": "SH",
+      "source_symbol": "SZ002156",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 53,
@@ -692,10 +692,10 @@
       }
     },
     {
-      "code": "603993",
-      "name": "洛阳钼业",
+      "code": "603324",
+      "name": "盛剑科技",
       "rank": 54,
-      "source_symbol": "SH603993",
+      "source_symbol": "SH603324",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -705,11 +705,11 @@
       }
     },
     {
-      "code": "600206",
-      "name": "有研新材",
+      "code": "002298",
+      "name": "中电鑫龙",
       "rank": 55,
-      "source_symbol": "SH600206",
-      "exchange": "SH",
+      "source_symbol": "SZ002298",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 55,
@@ -718,11 +718,11 @@
       }
     },
     {
-      "code": "001316",
-      "name": "润贝航科",
+      "code": "601398",
+      "name": "工商银行",
       "rank": 56,
-      "source_symbol": "SZ001316",
-      "exchange": "SZ",
+      "source_symbol": "SH601398",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 56,
@@ -731,10 +731,10 @@
       }
     },
     {
-      "code": "001381",
-      "name": "C皇冠新材",
+      "code": "002548",
+      "name": "金新农",
       "rank": 57,
-      "source_symbol": "SZ001381",
+      "source_symbol": "SZ002548",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -744,10 +744,10 @@
       }
     },
     {
-      "code": "600986",
-      "name": "浙文互联",
+      "code": "603986",
+      "name": "兆易创新",
       "rank": 58,
-      "source_symbol": "SH600986",
+      "source_symbol": "SH603986",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -757,10 +757,10 @@
       }
     },
     {
-      "code": "002149",
-      "name": "西部材料",
+      "code": "000725",
+      "name": "京东方Ａ",
       "rank": 59,
-      "source_symbol": "SZ002149",
+      "source_symbol": "SZ000725",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -770,10 +770,10 @@
       }
     },
     {
-      "code": "002300",
-      "name": "太阳电缆",
+      "code": "002565",
+      "name": "顺灏股份",
       "rank": 60,
-      "source_symbol": "SZ002300",
+      "source_symbol": "SZ002565",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -783,10 +783,10 @@
       }
     },
     {
-      "code": "002131",
-      "name": "利欧股份",
+      "code": "002164",
+      "name": "宁波东力",
       "rank": 61,
-      "source_symbol": "SZ002131",
+      "source_symbol": "SZ002164",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -796,27 +796,23 @@
       }
     },
     {
-      "code": "688390",
-      "name": "固德威",
+      "code": "002872",
+      "name": "天圣制药",
       "rank": 62,
-      "source_symbol": "SH688390",
-      "exchange": "SH",
+      "source_symbol": "SZ002872",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 62,
-          "popularity_rank": 62
-        },
-        "rising": {
-          "list_rank": 22,
           "popularity_rank": 62
         }
       }
     },
     {
-      "code": "002463",
-      "name": "沪电股份",
+      "code": "002436",
+      "name": "兴森科技",
       "rank": 63,
-      "source_symbol": "SZ002463",
+      "source_symbol": "SZ002436",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -826,11 +822,11 @@
       }
     },
     {
-      "code": "300274",
-      "name": "阳光电源",
+      "code": "601188",
+      "name": "龙江交通",
       "rank": 64,
-      "source_symbol": "SZ300274",
-      "exchange": "SZ",
+      "source_symbol": "SH601188",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 64,
@@ -839,11 +835,11 @@
       }
     },
     {
-      "code": "002973",
-      "name": "侨银股份",
+      "code": "600280",
+      "name": "中央商场",
       "rank": 65,
-      "source_symbol": "SZ002973",
-      "exchange": "SZ",
+      "source_symbol": "SH600280",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 65,
@@ -852,10 +848,10 @@
       }
     },
     {
-      "code": "600487",
-      "name": "亨通光电",
+      "code": "603466",
+      "name": "风语筑",
       "rank": 66,
-      "source_symbol": "SH600487",
+      "source_symbol": "SH603466",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -865,11 +861,11 @@
       }
     },
     {
-      "code": "600089",
-      "name": "特变电工",
+      "code": "000938",
+      "name": "紫光股份",
       "rank": 67,
-      "source_symbol": "SH600089",
-      "exchange": "SH",
+      "source_symbol": "SZ000938",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 67,
@@ -878,10 +874,10 @@
       }
     },
     {
-      "code": "000635",
-      "name": "英 力 特",
+      "code": "000815",
+      "name": "美利云",
       "rank": 68,
-      "source_symbol": "SZ000635",
+      "source_symbol": "SZ000815",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -891,10 +887,10 @@
       }
     },
     {
-      "code": "300750",
-      "name": "宁德时代",
+      "code": "002584",
+      "name": "西陇科学",
       "rank": 69,
-      "source_symbol": "SZ300750",
+      "source_symbol": "SZ002584",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -904,10 +900,10 @@
       }
     },
     {
-      "code": "002081",
-      "name": "金 螳 螂",
+      "code": "301391",
+      "name": "卡莱特",
       "rank": 70,
-      "source_symbol": "SZ002081",
+      "source_symbol": "SZ301391",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -917,10 +913,10 @@
       }
     },
     {
-      "code": "002636",
-      "name": "金安国纪",
+      "code": "002463",
+      "name": "沪电股份",
       "rank": 71,
-      "source_symbol": "SZ002636",
+      "source_symbol": "SZ002463",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -930,11 +926,11 @@
       }
     },
     {
-      "code": "300686",
-      "name": "智动力",
+      "code": "600519",
+      "name": "贵州茅台",
       "rank": 72,
-      "source_symbol": "SZ300686",
-      "exchange": "SZ",
+      "source_symbol": "SH600519",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 72,
@@ -943,10 +939,10 @@
       }
     },
     {
-      "code": "603598",
-      "name": "引力传媒",
+      "code": "688256",
+      "name": "寒武纪",
       "rank": 73,
-      "source_symbol": "SH603598",
+      "source_symbol": "SH688256",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -956,11 +952,11 @@
       }
     },
     {
-      "code": "002696",
-      "name": "百洋股份",
+      "code": "600183",
+      "name": "生益科技",
       "rank": 74,
-      "source_symbol": "SZ002696",
-      "exchange": "SZ",
+      "source_symbol": "SH600183",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 74,
@@ -969,10 +965,10 @@
       }
     },
     {
-      "code": "002343",
-      "name": "慈文传媒",
+      "code": "000988",
+      "name": "华工科技",
       "rank": 75,
-      "source_symbol": "SZ002343",
+      "source_symbol": "SZ000988",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -982,11 +978,11 @@
       }
     },
     {
-      "code": "001219",
-      "name": "青岛食品",
+      "code": "605577",
+      "name": "龙版传媒",
       "rank": 76,
-      "source_symbol": "SZ001219",
-      "exchange": "SZ",
+      "source_symbol": "SH605577",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 76,
@@ -995,10 +991,10 @@
       }
     },
     {
-      "code": "603127",
-      "name": "昭衍新药",
+      "code": "603386",
+      "name": "骏亚科技",
       "rank": 77,
-      "source_symbol": "SH603127",
+      "source_symbol": "SH603386",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1008,11 +1004,11 @@
       }
     },
     {
-      "code": "000995",
-      "name": "皇台酒业",
+      "code": "600520",
+      "name": "三佳科技",
       "rank": 78,
-      "source_symbol": "SZ000995",
-      "exchange": "SZ",
+      "source_symbol": "SH600520",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 78,
@@ -1021,10 +1017,10 @@
       }
     },
     {
-      "code": "002181",
-      "name": "粤 传 媒",
+      "code": "002199",
+      "name": "东晶电子",
       "rank": 79,
-      "source_symbol": "SZ002181",
+      "source_symbol": "SZ002199",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -1034,10 +1030,10 @@
       }
     },
     {
-      "code": "600644",
-      "name": "乐山电力",
+      "code": "600619",
+      "name": "海立股份",
       "rank": 80,
-      "source_symbol": "SH600644",
+      "source_symbol": "SH600619",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1047,10 +1043,10 @@
       }
     },
     {
-      "code": "300394",
-      "name": "天孚通信",
+      "code": "000034",
+      "name": "神州数码",
       "rank": 81,
-      "source_symbol": "SZ300394",
+      "source_symbol": "SZ000034",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -1060,11 +1056,11 @@
       }
     },
     {
-      "code": "600744",
-      "name": "华银电力",
+      "code": "301660",
+      "name": "粤芯半导体-U",
       "rank": 82,
-      "source_symbol": "SH600744",
-      "exchange": "SH",
+      "source_symbol": "SZ301660",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 82,
@@ -1073,11 +1069,11 @@
       }
     },
     {
-      "code": "002172",
-      "name": "澳洋健康",
+      "code": "601086",
+      "name": "国芳集团",
       "rank": 83,
-      "source_symbol": "SZ002172",
-      "exchange": "SZ",
+      "source_symbol": "SH601086",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 83,
@@ -1086,10 +1082,10 @@
       }
     },
     {
-      "code": "002475",
-      "name": "立讯精密",
+      "code": "002639",
+      "name": "雪人集团",
       "rank": 84,
-      "source_symbol": "SZ002475",
+      "source_symbol": "SZ002639",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -1099,10 +1095,10 @@
       }
     },
     {
-      "code": "600537",
-      "name": "*ST亿晶",
+      "code": "600589",
+      "name": "大位科技",
       "rank": 85,
-      "source_symbol": "SH600537",
+      "source_symbol": "SH600589",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1112,11 +1108,11 @@
       }
     },
     {
-      "code": "002724",
-      "name": "海洋王",
+      "code": "600227",
+      "name": "赤天化",
       "rank": 86,
-      "source_symbol": "SZ002724",
-      "exchange": "SZ",
+      "source_symbol": "SH600227",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 86,
@@ -1125,11 +1121,11 @@
       }
     },
     {
-      "code": "300313",
-      "name": "天山生物",
+      "code": "600567",
+      "name": "山鹰国际",
       "rank": 87,
-      "source_symbol": "SZ300313",
-      "exchange": "SZ",
+      "source_symbol": "SH600567",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 87,
@@ -1138,10 +1134,10 @@
       }
     },
     {
-      "code": "601566",
-      "name": "九牧王",
+      "code": "688347",
+      "name": "华虹宏力",
       "rank": 88,
-      "source_symbol": "SH601566",
+      "source_symbol": "SH688347",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1151,10 +1147,10 @@
       }
     },
     {
-      "code": "600892",
-      "name": "大晟文化",
+      "code": "688981",
+      "name": "中芯国际",
       "rank": 89,
-      "source_symbol": "SH600892",
+      "source_symbol": "SH688981",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1164,11 +1160,11 @@
       }
     },
     {
-      "code": "001330",
-      "name": "博纳影业",
+      "code": "600667",
+      "name": "太极实业",
       "rank": 90,
-      "source_symbol": "SZ001330",
-      "exchange": "SZ",
+      "source_symbol": "SH600667",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 90,
@@ -1177,10 +1173,10 @@
       }
     },
     {
-      "code": "300182",
-      "name": "捷成股份",
+      "code": "300666",
+      "name": "江丰电子",
       "rank": 91,
-      "source_symbol": "SZ300182",
+      "source_symbol": "SZ300666",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -1190,10 +1186,10 @@
       }
     },
     {
-      "code": "002565",
-      "name": "顺灏股份",
+      "code": "000062",
+      "name": "深圳华强",
       "rank": 92,
-      "source_symbol": "SZ002565",
+      "source_symbol": "SZ000062",
       "exchange": "SZ",
       "lists": {
         "popularity": {
@@ -1203,11 +1199,11 @@
       }
     },
     {
-      "code": "002354",
-      "name": "天娱数科",
+      "code": "603629",
+      "name": "利通电子",
       "rank": 93,
-      "source_symbol": "SZ002354",
-      "exchange": "SZ",
+      "source_symbol": "SH603629",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 93,
@@ -1216,11 +1212,11 @@
       }
     },
     {
-      "code": "603278",
-      "name": "大业股份",
+      "code": "300413",
+      "name": "芒果超媒",
       "rank": 94,
-      "source_symbol": "SH603278",
-      "exchange": "SH",
+      "source_symbol": "SZ300413",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 94,
@@ -1229,11 +1225,11 @@
       }
     },
     {
-      "code": "301171",
-      "name": "易点天下",
+      "code": "603078",
+      "name": "江化微",
       "rank": 95,
-      "source_symbol": "SZ301171",
-      "exchange": "SZ",
+      "source_symbol": "SH603078",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 95,
@@ -1242,10 +1238,10 @@
       }
     },
     {
-      "code": "603259",
-      "name": "药明康德",
+      "code": "601899",
+      "name": "紫金矿业",
       "rank": 96,
-      "source_symbol": "SH603259",
+      "source_symbol": "SH601899",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1255,11 +1251,11 @@
       }
     },
     {
-      "code": "002045",
-      "name": "国光电器",
+      "code": "603118",
+      "name": "共进股份",
       "rank": 97,
-      "source_symbol": "SZ002045",
-      "exchange": "SZ",
+      "source_symbol": "SH603118",
+      "exchange": "SH",
       "lists": {
         "popularity": {
           "list_rank": 97,
@@ -1268,10 +1264,10 @@
       }
     },
     {
-      "code": "600183",
-      "name": "生益科技",
+      "code": "603220",
+      "name": "中贝通信",
       "rank": 98,
-      "source_symbol": "SH600183",
+      "source_symbol": "SH603220",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1281,23 +1277,27 @@
       }
     },
     {
-      "code": "688836",
-      "name": "宇树科技-W",
+      "code": "300925",
+      "name": "法本信息",
       "rank": 99,
-      "source_symbol": "SH688836",
-      "exchange": "SH",
+      "source_symbol": "SZ300925",
+      "exchange": "SZ",
       "lists": {
         "popularity": {
           "list_rank": 99,
+          "popularity_rank": 99
+        },
+        "rising": {
+          "list_rank": 14,
           "popularity_rank": 99
         }
       }
     },
     {
-      "code": "603706",
-      "name": "东方环宇",
+      "code": "600176",
+      "name": "中国巨石",
       "rank": 100,
-      "source_symbol": "SH603706",
+      "source_symbol": "SH600176",
       "exchange": "SH",
       "lists": {
         "popularity": {
@@ -1307,323 +1307,882 @@
       }
     },
     {
-      "code": "002079",
-      "name": "苏州固锝",
-      "rank": 109,
-      "source_symbol": "SZ002079",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 10,
-          "popularity_rank": 109
-        }
-      }
-    },
-    {
-      "code": "603806",
-      "name": "福斯特",
-      "rank": 131,
-      "source_symbol": "SH603806",
+      "code": "600797",
+      "name": "浙大网新",
+      "rank": 124,
+      "source_symbol": "SH600797",
       "exchange": "SH",
       "lists": {
         "rising": {
-          "list_rank": 62,
-          "popularity_rank": 131
+          "list_rank": 94,
+          "popularity_rank": 124
         }
       }
     },
     {
-      "code": "300827",
-      "name": "上能电气",
-      "rank": 139,
-      "source_symbol": "SZ300827",
+      "code": "002670",
+      "name": "国盛证券",
+      "rank": 125,
+      "source_symbol": "SZ002670",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 100,
-          "popularity_rank": 139
+          "list_rank": 75,
+          "popularity_rank": 125
         }
       }
     },
     {
-      "code": "301266",
-      "name": "宇邦新材",
-      "rank": 145,
-      "source_symbol": "SZ301266",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 24,
-          "popularity_rank": 145
-        }
-      }
-    },
-    {
-      "code": "301278",
-      "name": "快可电子",
-      "rank": 203,
-      "source_symbol": "SZ301278",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 12,
-          "popularity_rank": 203
-        }
-      }
-    },
-    {
-      "code": "003022",
-      "name": "联泓新科",
-      "rank": 204,
-      "source_symbol": "SZ003022",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 3,
-          "popularity_rank": 204
-        }
-      }
-    },
-    {
-      "code": "920167",
-      "name": "同享科技",
-      "rank": 231,
-      "source_symbol": "SZ920167",
+      "code": "920092",
+      "name": "汉鑫科技",
+      "rank": 193,
+      "source_symbol": "SZ920092",
       "exchange": "BJ",
       "lists": {
         "rising": {
-          "list_rank": 2,
-          "popularity_rank": 231
+          "list_rank": 1,
+          "popularity_rank": 193
         }
       }
     },
     {
-      "code": "300842",
-      "name": "帝科股份",
-      "rank": 279,
-      "source_symbol": "SZ300842",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 5,
-          "popularity_rank": 279
-        }
-      }
-    },
-    {
-      "code": "003009",
-      "name": "中天火箭",
-      "rank": 956,
-      "source_symbol": "SZ003009",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 76,
-          "popularity_rank": 956
-        }
-      }
-    },
-    {
-      "code": "600233",
-      "name": "圆通速递",
-      "rank": 1005,
-      "source_symbol": "SH600233",
+      "code": "688195",
+      "name": "腾景科技",
+      "rank": 210,
+      "source_symbol": "SH688195",
       "exchange": "SH",
       "lists": {
         "rising": {
-          "list_rank": 32,
-          "popularity_rank": 1005
+          "list_rank": 73,
+          "popularity_rank": 210
         }
       }
     },
     {
-      "code": "002262",
-      "name": "恩华药业",
-      "rank": 1045,
-      "source_symbol": "SZ002262",
+      "code": "601789",
+      "name": "宁波建工",
+      "rank": 223,
+      "source_symbol": "SH601789",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 71,
+          "popularity_rank": 223
+        }
+      }
+    },
+    {
+      "code": "000409",
+      "name": "云鼎科技",
+      "rank": 272,
+      "source_symbol": "SZ000409",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 40,
-          "popularity_rank": 1045
+          "list_rank": 16,
+          "popularity_rank": 272
         }
       }
     },
     {
-      "code": "001301",
-      "name": "尚太科技",
-      "rank": 1105,
-      "source_symbol": "SZ001301",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 90,
-          "popularity_rank": 1105
-        }
-      }
-    },
-    {
-      "code": "002653",
-      "name": "海思科",
-      "rank": 1185,
-      "source_symbol": "SZ002653",
+      "code": "002344",
+      "name": "海宁皮城",
+      "rank": 294,
+      "source_symbol": "SZ002344",
       "exchange": "SZ",
       "lists": {
         "rising": {
           "list_rank": 47,
-          "popularity_rank": 1185
+          "popularity_rank": 294
         }
       }
     },
     {
-      "code": "603129",
-      "name": "春风动力",
-      "rank": 1199,
-      "source_symbol": "SH603129",
+      "code": "688652",
+      "name": "京仪装备",
+      "rank": 323,
+      "source_symbol": "SH688652",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 36,
+          "popularity_rank": 323
+        }
+      }
+    },
+    {
+      "code": "603912",
+      "name": "佳力图",
+      "rank": 466,
+      "source_symbol": "SH603912",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 46,
+          "popularity_rank": 466
+        }
+      }
+    },
+    {
+      "code": "300820",
+      "name": "英杰电气",
+      "rank": 527,
+      "source_symbol": "SZ300820",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 56,
+          "popularity_rank": 527
+        }
+      }
+    },
+    {
+      "code": "301172",
+      "name": "君逸数码",
+      "rank": 552,
+      "source_symbol": "SZ301172",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 10,
+          "popularity_rank": 552
+        }
+      }
+    },
+    {
+      "code": "688809",
+      "name": "强一股份",
+      "rank": 583,
+      "source_symbol": "SH688809",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 49,
+          "popularity_rank": 583
+        }
+      }
+    },
+    {
+      "code": "688147",
+      "name": "微导纳米",
+      "rank": 586,
+      "source_symbol": "SH688147",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 53,
+          "popularity_rank": 586
+        }
+      }
+    },
+    {
+      "code": "688485",
+      "name": "九州一轨",
+      "rank": 668,
+      "source_symbol": "SH688485",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 11,
+          "popularity_rank": 668
+        }
+      }
+    },
+    {
+      "code": "300348",
+      "name": "长亮科技",
+      "rank": 688,
+      "source_symbol": "SZ300348",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 54,
+          "popularity_rank": 688
+        }
+      }
+    },
+    {
+      "code": "603080",
+      "name": "新疆火炬",
+      "rank": 736,
+      "source_symbol": "SH603080",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 13,
+          "popularity_rank": 736
+        }
+      }
+    },
+    {
+      "code": "600571",
+      "name": "信雅达",
+      "rank": 749,
+      "source_symbol": "SH600571",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 43,
+          "popularity_rank": 749
+        }
+      }
+    },
+    {
+      "code": "603322",
+      "name": "超讯科技",
+      "rank": 761,
+      "source_symbol": "SH603322",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 92,
+          "popularity_rank": 761
+        }
+      }
+    },
+    {
+      "code": "688371",
+      "name": "菲沃泰",
+      "rank": 762,
+      "source_symbol": "SH688371",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 8,
+          "popularity_rank": 762
+        }
+      }
+    },
+    {
+      "code": "603090",
+      "name": "宏盛股份",
+      "rank": 766,
+      "source_symbol": "SH603090",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 42,
+          "popularity_rank": 766
+        }
+      }
+    },
+    {
+      "code": "920207",
+      "name": "众诚科技",
+      "rank": 806,
+      "source_symbol": "SZ920207",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 34,
+          "popularity_rank": 806
+        }
+      }
+    },
+    {
+      "code": "003005",
+      "name": "竞业达",
+      "rank": 811,
+      "source_symbol": "SZ003005",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 89,
+          "popularity_rank": 811
+        }
+      }
+    },
+    {
+      "code": "002649",
+      "name": "博彦科技",
+      "rank": 815,
+      "source_symbol": "SZ002649",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 66,
+          "popularity_rank": 815
+        }
+      }
+    },
+    {
+      "code": "300998",
+      "name": "宁波方正",
+      "rank": 817,
+      "source_symbol": "SZ300998",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 4,
+          "popularity_rank": 817
+        }
+      }
+    },
+    {
+      "code": "002331",
+      "name": "皖通科技",
+      "rank": 825,
+      "source_symbol": "SZ002331",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 48,
+          "popularity_rank": 825
+        }
+      }
+    },
+    {
+      "code": "003043",
+      "name": "华亚智能",
+      "rank": 843,
+      "source_symbol": "SZ003043",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 85,
+          "popularity_rank": 843
+        }
+      }
+    },
+    {
+      "code": "002785",
+      "name": "万里石",
+      "rank": 857,
+      "source_symbol": "SZ002785",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 30,
+          "popularity_rank": 857
+        }
+      }
+    },
+    {
+      "code": "920592",
+      "name": "华信永道",
+      "rank": 943,
+      "source_symbol": "SZ920592",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 3,
+          "popularity_rank": 943
+        }
+      }
+    },
+    {
+      "code": "688636",
+      "name": "智明达",
+      "rank": 974,
+      "source_symbol": "SH688636",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 20,
+          "popularity_rank": 974
+        }
+      }
+    },
+    {
+      "code": "002816",
+      "name": "*ST和科",
+      "rank": 983,
+      "source_symbol": "SZ002816",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 64,
+          "popularity_rank": 983
+        }
+      }
+    },
+    {
+      "code": "300889",
+      "name": "爱克股份",
+      "rank": 1006,
+      "source_symbol": "SZ300889",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 5,
+          "popularity_rank": 1006
+        }
+      }
+    },
+    {
+      "code": "301516",
+      "name": "中远通",
+      "rank": 1020,
+      "source_symbol": "SZ301516",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 26,
+          "popularity_rank": 1020
+        }
+      }
+    },
+    {
+      "code": "920438",
+      "name": "戈碧迦",
+      "rank": 1037,
+      "source_symbol": "SZ920438",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 95,
+          "popularity_rank": 1037
+        }
+      }
+    },
+    {
+      "code": "002723",
+      "name": "小崧股份",
+      "rank": 1054,
+      "source_symbol": "SZ002723",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 80,
+          "popularity_rank": 1054
+        }
+      }
+    },
+    {
+      "code": "688552",
+      "name": "航天南湖",
+      "rank": 1069,
+      "source_symbol": "SH688552",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 18,
+          "popularity_rank": 1069
+        }
+      }
+    },
+    {
+      "code": "603800",
+      "name": "洪田股份",
+      "rank": 1078,
+      "source_symbol": "SH603800",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 68,
+          "popularity_rank": 1078
+        }
+      }
+    },
+    {
+      "code": "300384",
+      "name": "三联虹普",
+      "rank": 1118,
+      "source_symbol": "SZ300384",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 41,
+          "popularity_rank": 1118
+        }
+      }
+    },
+    {
+      "code": "301616",
+      "name": "浙江华业",
+      "rank": 1124,
+      "source_symbol": "SZ301616",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 7,
+          "popularity_rank": 1124
+        }
+      }
+    },
+    {
+      "code": "688530",
+      "name": "欧莱新材",
+      "rank": 1196,
+      "source_symbol": "SH688530",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 77,
+          "popularity_rank": 1196
+        }
+      }
+    },
+    {
+      "code": "688035",
+      "name": "德邦科技",
+      "rank": 1198,
+      "source_symbol": "SH688035",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 33,
+          "popularity_rank": 1198
+        }
+      }
+    },
+    {
+      "code": "688788",
+      "name": "科思科技",
+      "rank": 1218,
+      "source_symbol": "SH688788",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 2,
+          "popularity_rank": 1218
+        }
+      }
+    },
+    {
+      "code": "688605",
+      "name": "先锋精科",
+      "rank": 1264,
+      "source_symbol": "SH688605",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 78,
+          "popularity_rank": 1264
+        }
+      }
+    },
+    {
+      "code": "002857",
+      "name": "三晖电气",
+      "rank": 1270,
+      "source_symbol": "SZ002857",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 6,
+          "popularity_rank": 1270
+        }
+      }
+    },
+    {
+      "code": "603400",
+      "name": "华之杰",
+      "rank": 1274,
+      "source_symbol": "SH603400",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 58,
+          "popularity_rank": 1274
+        }
+      }
+    },
+    {
+      "code": "688545",
+      "name": "兴福电子",
+      "rank": 1336,
+      "source_symbol": "SH688545",
       "exchange": "SH",
       "lists": {
         "rising": {
           "list_rank": 79,
-          "popularity_rank": 1199
-        }
-      }
-    },
-    {
-      "code": "002020",
-      "name": "京新药业",
-      "rank": 1336,
-      "source_symbol": "SZ002020",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 19,
           "popularity_rank": 1336
         }
       }
     },
     {
-      "code": "688726",
-      "name": "拉普拉斯",
-      "rank": 1474,
-      "source_symbol": "SH688726",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 41,
-          "popularity_rank": 1474
-        }
-      }
-    },
-    {
-      "code": "605098",
-      "name": "行动教育",
-      "rank": 1480,
-      "source_symbol": "SH605098",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 39,
-          "popularity_rank": 1480
-        }
-      }
-    },
-    {
-      "code": "603899",
-      "name": "晨光股份",
-      "rank": 1580,
-      "source_symbol": "SH603899",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 20,
-          "popularity_rank": 1580
-        }
-      }
-    },
-    {
-      "code": "603378",
-      "name": "*ST亚士",
-      "rank": 1581,
-      "source_symbol": "SH603378",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 4,
-          "popularity_rank": 1581
-        }
-      }
-    },
-    {
-      "code": "002746",
-      "name": "仙坛股份",
-      "rank": 1597,
-      "source_symbol": "SZ002746",
+      "code": "300698",
+      "name": "万马科技",
+      "rank": 1363,
+      "source_symbol": "SZ300698",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 82,
-          "popularity_rank": 1597
+          "list_rank": 23,
+          "popularity_rank": 1363
         }
       }
     },
     {
-      "code": "601677",
-      "name": "明泰铝业",
-      "rank": 1668,
-      "source_symbol": "SH601677",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 51,
-          "popularity_rank": 1668
-        }
-      }
-    },
-    {
-      "code": "001289",
-      "name": "龙源电力",
-      "rank": 1674,
-      "source_symbol": "SZ001289",
+      "code": "301208",
+      "name": "中亦科技",
+      "rank": 1406,
+      "source_symbol": "SZ301208",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 59,
-          "popularity_rank": 1674
+          "list_rank": 9,
+          "popularity_rank": 1406
         }
       }
     },
     {
-      "code": "605169",
-      "name": "洪通燃气",
-      "rank": 1715,
-      "source_symbol": "SH605169",
+      "code": "688785",
+      "name": "恒运昌",
+      "rank": 1441,
+      "source_symbol": "SH688785",
       "exchange": "SH",
       "lists": {
         "rising": {
-          "list_rank": 94,
-          "popularity_rank": 1715
+          "list_rank": 57,
+          "popularity_rank": 1441
         }
       }
     },
     {
-      "code": "688559",
-      "name": "海目星",
-      "rank": 1731,
-      "source_symbol": "SH688559",
+      "code": "300161",
+      "name": "华中数控",
+      "rank": 1461,
+      "source_symbol": "SZ300161",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 50,
+          "popularity_rank": 1461
+        }
+      }
+    },
+    {
+      "code": "002972",
+      "name": "科安达",
+      "rank": 1478,
+      "source_symbol": "SZ002972",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 83,
+          "popularity_rank": 1478
+        }
+      }
+    },
+    {
+      "code": "300250",
+      "name": "初灵信息",
+      "rank": 1492,
+      "source_symbol": "SZ300250",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 72,
+          "popularity_rank": 1492
+        }
+      }
+    },
+    {
+      "code": "300465",
+      "name": "高伟达",
+      "rank": 1496,
+      "source_symbol": "SZ300465",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 52,
+          "popularity_rank": 1496
+        }
+      }
+    },
+    {
+      "code": "688609",
+      "name": "九联科技",
+      "rank": 1515,
+      "source_symbol": "SH688609",
       "exchange": "SH",
       "lists": {
         "rising": {
-          "list_rank": 8,
-          "popularity_rank": 1731
+          "list_rank": 97,
+          "popularity_rank": 1515
         }
       }
     },
     {
-      "code": "600007",
-      "name": "中国国贸",
+      "code": "002871",
+      "name": "伟隆股份",
+      "rank": 1520,
+      "source_symbol": "SZ002871",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 29,
+          "popularity_rank": 1520
+        }
+      }
+    },
+    {
+      "code": "688401",
+      "name": "路维光电",
+      "rank": 1539,
+      "source_symbol": "SH688401",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 100,
+          "popularity_rank": 1539
+        }
+      }
+    },
+    {
+      "code": "300599",
+      "name": "雄塑科技",
+      "rank": 1552,
+      "source_symbol": "SZ300599",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 12,
+          "popularity_rank": 1552
+        }
+      }
+    },
+    {
+      "code": "603655",
+      "name": "朗博科技",
+      "rank": 1570,
+      "source_symbol": "SH603655",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 28,
+          "popularity_rank": 1570
+        }
+      }
+    },
+    {
+      "code": "603917",
+      "name": "合力科技",
+      "rank": 1647,
+      "source_symbol": "SH603917",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 35,
+          "popularity_rank": 1647
+        }
+      }
+    },
+    {
+      "code": "688152",
+      "name": "麒麟信安",
+      "rank": 1650,
+      "source_symbol": "SH688152",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 19,
+          "popularity_rank": 1650
+        }
+      }
+    },
+    {
+      "code": "300542",
+      "name": "新晨科技",
+      "rank": 1663,
+      "source_symbol": "SZ300542",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 25,
+          "popularity_rank": 1663
+        }
+      }
+    },
+    {
+      "code": "300730",
+      "name": "科创信息",
+      "rank": 1689,
+      "source_symbol": "SZ300730",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 17,
+          "popularity_rank": 1689
+        }
+      }
+    },
+    {
+      "code": "001373",
+      "name": "翔腾新材",
+      "rank": 1718,
+      "source_symbol": "SZ001373",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 37,
+          "popularity_rank": 1718
+        }
+      }
+    },
+    {
+      "code": "002492",
+      "name": "恒基达鑫",
+      "rank": 1721,
+      "source_symbol": "SZ002492",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 63,
+          "popularity_rank": 1721
+        }
+      }
+    },
+    {
+      "code": "600071",
+      "name": "凤凰光学",
+      "rank": 1726,
+      "source_symbol": "SH600071",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 40,
+          "popularity_rank": 1726
+        }
+      }
+    },
+    {
+      "code": "688258",
+      "name": "卓易信息",
+      "rank": 1733,
+      "source_symbol": "SH688258",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 38,
+          "popularity_rank": 1733
+        }
+      }
+    },
+    {
+      "code": "688092",
+      "name": "爱科科技",
+      "rank": 1738,
+      "source_symbol": "SH688092",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 31,
+          "popularity_rank": 1738
+        }
+      }
+    },
+    {
+      "code": "300579",
+      "name": "数字认证",
+      "rank": 1742,
+      "source_symbol": "SZ300579",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 60,
+          "popularity_rank": 1742
+        }
+      }
+    },
+    {
+      "code": "001228",
+      "name": "永泰运",
       "rank": 1747,
-      "source_symbol": "SH600007",
-      "exchange": "SH",
+      "source_symbol": "SZ001228",
+      "exchange": "SZ",
       "lists": {
         "rising": {
           "list_rank": 74,
@@ -1632,964 +2191,405 @@
       }
     },
     {
-      "code": "603367",
-      "name": "辰欣药业",
-      "rank": 1766,
-      "source_symbol": "SH603367",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 9,
-          "popularity_rank": 1766
-        }
-      }
-    },
-    {
-      "code": "603408",
-      "name": "建霖家居",
-      "rank": 1805,
-      "source_symbol": "SH603408",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 45,
-          "popularity_rank": 1805
-        }
-      }
-    },
-    {
-      "code": "603178",
-      "name": "圣龙股份",
-      "rank": 1847,
-      "source_symbol": "SH603178",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 69,
-          "popularity_rank": 1847
-        }
-      }
-    },
-    {
-      "code": "000778",
-      "name": "新兴铸管",
-      "rank": 1876,
-      "source_symbol": "SZ000778",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 46,
-          "popularity_rank": 1876
-        }
-      }
-    },
-    {
-      "code": "600153",
-      "name": "建发股份",
-      "rank": 1880,
-      "source_symbol": "SH600153",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 85,
-          "popularity_rank": 1880
-        }
-      }
-    },
-    {
-      "code": "002014",
-      "name": "永新股份",
-      "rank": 1919,
-      "source_symbol": "SZ002014",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 97,
-          "popularity_rank": 1919
-        }
-      }
-    },
-    {
-      "code": "601038",
-      "name": "一拖股份",
-      "rank": 1937,
-      "source_symbol": "SH601038",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 28,
-          "popularity_rank": 1937
-        }
-      }
-    },
-    {
-      "code": "600335",
-      "name": "国机汽车",
-      "rank": 1963,
-      "source_symbol": "SH600335",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 17,
-          "popularity_rank": 1963
-        }
-      }
-    },
-    {
-      "code": "603855",
-      "name": "华荣股份",
-      "rank": 1966,
-      "source_symbol": "SH603855",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 53,
-          "popularity_rank": 1966
-        }
-      }
-    },
-    {
-      "code": "300453",
-      "name": "三鑫医疗",
-      "rank": 1970,
-      "source_symbol": "SZ300453",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 30,
-          "popularity_rank": 1970
-        }
-      }
-    },
-    {
-      "code": "603170",
-      "name": "宝立食品",
-      "rank": 2035,
-      "source_symbol": "SH603170",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 27,
-          "popularity_rank": 2035
-        }
-      }
-    },
-    {
-      "code": "600496",
-      "name": "精工钢构",
-      "rank": 2055,
-      "source_symbol": "SH600496",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 16,
-          "popularity_rank": 2055
-        }
-      }
-    },
-    {
-      "code": "600557",
-      "name": "康缘药业",
-      "rank": 2070,
-      "source_symbol": "SH600557",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 65,
-          "popularity_rank": 2070
-        }
-      }
-    },
-    {
-      "code": "300562",
-      "name": "乐心股份",
-      "rank": 2081,
-      "source_symbol": "SZ300562",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 7,
-          "popularity_rank": 2081
-        }
-      }
-    },
-    {
-      "code": "603298",
-      "name": "杭叉集团",
-      "rank": 2143,
-      "source_symbol": "SH603298",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 6,
-          "popularity_rank": 2143
-        }
-      }
-    },
-    {
-      "code": "300537",
-      "name": "广信材料",
-      "rank": 2162,
-      "source_symbol": "SZ300537",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 11,
-          "popularity_rank": 2162
-        }
-      }
-    },
-    {
-      "code": "603132",
-      "name": "金徽股份",
-      "rank": 2163,
-      "source_symbol": "SH603132",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 15,
-          "popularity_rank": 2163
-        }
-      }
-    },
-    {
-      "code": "002216",
-      "name": "三全食品",
-      "rank": 2227,
-      "source_symbol": "SZ002216",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 75,
-          "popularity_rank": 2227
-        }
-      }
-    },
-    {
-      "code": "600983",
-      "name": "惠而浦",
-      "rank": 2282,
-      "source_symbol": "SH600983",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 33,
-          "popularity_rank": 2282
-        }
-      }
-    },
-    {
-      "code": "920116",
-      "name": "星图测控",
-      "rank": 2330,
-      "source_symbol": "SZ920116",
-      "exchange": "BJ",
-      "lists": {
-        "rising": {
-          "list_rank": 1,
-          "popularity_rank": 2330
-        }
-      }
-    },
-    {
-      "code": "603100",
-      "name": "川仪股份",
-      "rank": 2331,
-      "source_symbol": "SH603100",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 67,
-          "popularity_rank": 2331
-        }
-      }
-    },
-    {
-      "code": "603231",
-      "name": "索宝蛋白",
-      "rank": 2345,
-      "source_symbol": "SH603231",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 26,
-          "popularity_rank": 2345
-        }
-      }
-    },
-    {
-      "code": "603967",
-      "name": "中创物流",
-      "rank": 2358,
-      "source_symbol": "SH603967",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 29,
-          "popularity_rank": 2358
-        }
-      }
-    },
-    {
-      "code": "000726",
-      "name": "鲁  泰Ａ",
-      "rank": 2362,
-      "source_symbol": "SZ000726",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 38,
-          "popularity_rank": 2362
-        }
-      }
-    },
-    {
-      "code": "600681",
-      "name": "百川能源",
-      "rank": 2387,
-      "source_symbol": "SH600681",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 71,
-          "popularity_rank": 2387
-        }
-      }
-    },
-    {
-      "code": "002831",
-      "name": "裕同科技",
-      "rank": 2425,
-      "source_symbol": "SZ002831",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 83,
-          "popularity_rank": 2425
-        }
-      }
-    },
-    {
-      "code": "000715",
-      "name": "中兴商业",
-      "rank": 2440,
-      "source_symbol": "SZ000715",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 84,
-          "popularity_rank": 2440
-        }
-      }
-    },
-    {
-      "code": "603898",
-      "name": "好莱客",
-      "rank": 2468,
-      "source_symbol": "SH603898",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 93,
-          "popularity_rank": 2468
-        }
-      }
-    },
-    {
-      "code": "603167",
-      "name": "渤海轮渡",
-      "rank": 2474,
-      "source_symbol": "SH603167",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 68,
-          "popularity_rank": 2474
-        }
-      }
-    },
-    {
-      "code": "603949",
-      "name": "雪龙集团",
-      "rank": 2476,
-      "source_symbol": "SH603949",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 31,
-          "popularity_rank": 2476
-        }
-      }
-    },
-    {
-      "code": "603183",
-      "name": "建研院",
-      "rank": 2479,
-      "source_symbol": "SH603183",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 48,
-          "popularity_rank": 2479
-        }
-      }
-    },
-    {
-      "code": "603995",
-      "name": "甬金股份",
-      "rank": 2483,
-      "source_symbol": "SH603995",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 25,
-          "popularity_rank": 2483
-        }
-      }
-    },
-    {
-      "code": "603066",
-      "name": "音飞储存",
-      "rank": 2599,
-      "source_symbol": "SH603066",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 49,
-          "popularity_rank": 2599
-        }
-      }
-    },
-    {
-      "code": "000900",
-      "name": "现代投资",
-      "rank": 2605,
-      "source_symbol": "SZ000900",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 60,
-          "popularity_rank": 2605
-        }
-      }
-    },
-    {
-      "code": "002533",
-      "name": "金杯电工",
-      "rank": 2617,
-      "source_symbol": "SZ002533",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 55,
-          "popularity_rank": 2617
-        }
-      }
-    },
-    {
-      "code": "300959",
-      "name": "线上线下",
-      "rank": 2618,
-      "source_symbol": "SZ300959",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 35,
-          "popularity_rank": 2618
-        }
-      }
-    },
-    {
-      "code": "600356",
-      "name": "恒丰纸业",
-      "rank": 2682,
-      "source_symbol": "SH600356",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 89,
-          "popularity_rank": 2682
-        }
-      }
-    },
-    {
-      "code": "000913",
-      "name": "钱江摩托",
-      "rank": 2746,
-      "source_symbol": "SZ000913",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 73,
-          "popularity_rank": 2746
-        }
-      }
-    },
-    {
-      "code": "002159",
-      "name": "三特索道",
-      "rank": 2754,
-      "source_symbol": "SZ002159",
+      "code": "300380",
+      "name": "安硕信息",
+      "rank": 1788,
+      "source_symbol": "SZ300380",
       "exchange": "SZ",
       "lists": {
         "rising": {
           "list_rank": 44,
-          "popularity_rank": 2754
+          "popularity_rank": 1788
         }
       }
     },
     {
-      "code": "301376",
-      "name": "致欧科技",
-      "rank": 2778,
-      "source_symbol": "SZ301376",
+      "code": "301012",
+      "name": "扬电科技",
+      "rank": 1791,
+      "source_symbol": "SZ301012",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 92,
-          "popularity_rank": 2778
+          "list_rank": 82,
+          "popularity_rank": 1791
         }
       }
     },
     {
-      "code": "688032",
-      "name": "禾迈股份",
-      "rank": 2780,
-      "source_symbol": "SH688032",
+      "code": "688031",
+      "name": "星环科技-U",
+      "rank": 1802,
+      "source_symbol": "SH688031",
       "exchange": "SH",
       "lists": {
         "rising": {
-          "list_rank": 70,
-          "popularity_rank": 2780
+          "list_rank": 39,
+          "popularity_rank": 1802
         }
       }
     },
     {
-      "code": "301120",
-      "name": "新特电气",
-      "rank": 2810,
-      "source_symbol": "SZ301120",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 50,
-          "popularity_rank": 2810
-        }
-      }
-    },
-    {
-      "code": "603351",
-      "name": "威尔药业",
-      "rank": 2834,
-      "source_symbol": "SH603351",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 36,
-          "popularity_rank": 2834
-        }
-      }
-    },
-    {
-      "code": "600662",
-      "name": "外服控股",
-      "rank": 2838,
-      "source_symbol": "SH600662",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 14,
-          "popularity_rank": 2838
-        }
-      }
-    },
-    {
-      "code": "002910",
-      "name": "庄园牧场",
-      "rank": 2880,
-      "source_symbol": "SZ002910",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 52,
-          "popularity_rank": 2880
-        }
-      }
-    },
-    {
-      "code": "688778",
-      "name": "厦钨新能",
-      "rank": 2884,
-      "source_symbol": "SH688778",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 86,
-          "popularity_rank": 2884
-        }
-      }
-    },
-    {
-      "code": "688114",
-      "name": "华大智造",
-      "rank": 2957,
-      "source_symbol": "SH688114",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 34,
-          "popularity_rank": 2957
-        }
-      }
-    },
-    {
-      "code": "688680",
-      "name": "海优新材",
-      "rank": 2971,
-      "source_symbol": "SH688680",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 61,
-          "popularity_rank": 2971
-        }
-      }
-    },
-    {
-      "code": "603020",
-      "name": "爱普股份",
-      "rank": 3004,
-      "source_symbol": "SH603020",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 37,
-          "popularity_rank": 3004
-        }
-      }
-    },
-    {
-      "code": "603558",
-      "name": "健盛集团",
-      "rank": 3039,
-      "source_symbol": "SH603558",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 58,
-          "popularity_rank": 3039
-        }
-      }
-    },
-    {
-      "code": "300439",
-      "name": "美康生物",
-      "rank": 3047,
-      "source_symbol": "SZ300439",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 98,
-          "popularity_rank": 3047
-        }
-      }
-    },
-    {
-      "code": "002114",
-      "name": "罗平锌电",
-      "rank": 3184,
-      "source_symbol": "SZ002114",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 21,
-          "popularity_rank": 3184
-        }
-      }
-    },
-    {
-      "code": "600283",
-      "name": "钱江水利",
-      "rank": 3223,
-      "source_symbol": "SH600283",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 23,
-          "popularity_rank": 3223
-        }
-      }
-    },
-    {
-      "code": "605507",
-      "name": "国邦医药",
-      "rank": 3235,
-      "source_symbol": "SH605507",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 80,
-          "popularity_rank": 3235
-        }
-      }
-    },
-    {
-      "code": "001228",
-      "name": "永泰运",
-      "rank": 3252,
-      "source_symbol": "SZ001228",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 72,
-          "popularity_rank": 3252
-        }
-      }
-    },
-    {
-      "code": "603611",
-      "name": "诺力股份",
-      "rank": 3267,
-      "source_symbol": "SH603611",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 13,
-          "popularity_rank": 3267
-        }
-      }
-    },
-    {
-      "code": "002524",
-      "name": "光正眼科",
-      "rank": 3269,
-      "source_symbol": "SZ002524",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 42,
-          "popularity_rank": 3269
-        }
-      }
-    },
-    {
-      "code": "002399",
-      "name": "海普瑞",
-      "rank": 3287,
-      "source_symbol": "SZ002399",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 18,
-          "popularity_rank": 3287
-        }
-      }
-    },
-    {
-      "code": "301587",
-      "name": "中瑞股份",
-      "rank": 3298,
-      "source_symbol": "SZ301587",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 77,
-          "popularity_rank": 3298
-        }
-      }
-    },
-    {
-      "code": "603271",
-      "name": "永杰新材",
-      "rank": 3345,
-      "source_symbol": "SH603271",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 43,
-          "popularity_rank": 3345
-        }
-      }
-    },
-    {
-      "code": "603373",
-      "name": "安邦护卫",
-      "rank": 3399,
-      "source_symbol": "SH603373",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 99,
-          "popularity_rank": 3399
-        }
-      }
-    },
-    {
-      "code": "603819",
-      "name": "神力股份",
-      "rank": 3414,
-      "source_symbol": "SH603819",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 78,
-          "popularity_rank": 3414
-        }
-      }
-    },
-    {
-      "code": "688410",
-      "name": "山外山",
-      "rank": 3447,
-      "source_symbol": "SH688410",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 95,
-          "popularity_rank": 3447
-        }
-      }
-    },
-    {
-      "code": "002540",
-      "name": "亚太科技",
-      "rank": 3451,
-      "source_symbol": "SZ002540",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 66,
-          "popularity_rank": 3451
-        }
-      }
-    },
-    {
-      "code": "601163",
-      "name": "三角轮胎",
-      "rank": 3512,
-      "source_symbol": "SH601163",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 64,
-          "popularity_rank": 3512
-        }
-      }
-    },
-    {
-      "code": "301517",
-      "name": "陕西华达",
-      "rank": 3559,
-      "source_symbol": "SZ301517",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 88,
-          "popularity_rank": 3559
-        }
-      }
-    },
-    {
-      "code": "301349",
-      "name": "信德新材",
-      "rank": 3562,
-      "source_symbol": "SZ301349",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 57,
-          "popularity_rank": 3562
-        }
-      }
-    },
-    {
-      "code": "000789",
-      "name": "万年青",
-      "rank": 3722,
-      "source_symbol": "SZ000789",
-      "exchange": "SZ",
-      "lists": {
-        "rising": {
-          "list_rank": 54,
-          "popularity_rank": 3722
-        }
-      }
-    },
-    {
-      "code": "603808",
-      "name": "歌力思",
-      "rank": 3739,
-      "source_symbol": "SH603808",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 56,
-          "popularity_rank": 3739
-        }
-      }
-    },
-    {
-      "code": "603075",
-      "name": "热威股份",
-      "rank": 3805,
-      "source_symbol": "SH603075",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 87,
-          "popularity_rank": 3805
-        }
-      }
-    },
-    {
-      "code": "603586",
-      "name": "金麒麟",
-      "rank": 3834,
-      "source_symbol": "SH603586",
-      "exchange": "SH",
-      "lists": {
-        "rising": {
-          "list_rank": 96,
-          "popularity_rank": 3834
-        }
-      }
-    },
-    {
-      "code": "603836",
-      "name": "海程邦达",
-      "rank": 3885,
-      "source_symbol": "SH603836",
+      "code": "688720",
+      "name": "艾森股份",
+      "rank": 1814,
+      "source_symbol": "SH688720",
       "exchange": "SH",
       "lists": {
         "rising": {
           "list_rank": 91,
-          "popularity_rank": 3885
+          "popularity_rank": 1814
         }
       }
     },
     {
-      "code": "301115",
-      "name": "联检科技",
-      "rank": 3944,
-      "source_symbol": "SZ301115",
+      "code": "920179",
+      "name": "凯德石英",
+      "rank": 1828,
+      "source_symbol": "SZ920179",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 15,
+          "popularity_rank": 1828
+        }
+      }
+    },
+    {
+      "code": "300931",
+      "name": "通用电梯",
+      "rank": 1859,
+      "source_symbol": "SZ300931",
       "exchange": "SZ",
       "lists": {
         "rising": {
-          "list_rank": 63,
-          "popularity_rank": 3944
+          "list_rank": 24,
+          "popularity_rank": 1859
         }
       }
     },
     {
-      "code": "600768",
-      "name": "富邦新材",
-      "rank": 4237,
-      "source_symbol": "SH600768",
+      "code": "920139",
+      "name": "华岭股份",
+      "rank": 1918,
+      "source_symbol": "SZ920139",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 67,
+          "popularity_rank": 1918
+        }
+      }
+    },
+    {
+      "code": "300399",
+      "name": "天利科技",
+      "rank": 1964,
+      "source_symbol": "SZ300399",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 61,
+          "popularity_rank": 1964
+        }
+      }
+    },
+    {
+      "code": "300248",
+      "name": "新开普",
+      "rank": 1981,
+      "source_symbol": "SZ300248",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 84,
+          "popularity_rank": 1981
+        }
+      }
+    },
+    {
+      "code": "688380",
+      "name": "中微半导",
+      "rank": 2029,
+      "source_symbol": "SH688380",
       "exchange": "SH",
       "lists": {
         "rising": {
+          "list_rank": 99,
+          "popularity_rank": 2029
+        }
+      }
+    },
+    {
+      "code": "300659",
+      "name": "中孚信息",
+      "rank": 2046,
+      "source_symbol": "SZ300659",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 86,
+          "popularity_rank": 2046
+        }
+      }
+    },
+    {
+      "code": "920025",
+      "name": "凯达重工",
+      "rank": 2048,
+      "source_symbol": "SZ920025",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 22,
+          "popularity_rank": 2048
+        }
+      }
+    },
+    {
+      "code": "300668",
+      "name": "杰恩股份",
+      "rank": 2110,
+      "source_symbol": "SZ300668",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 32,
+          "popularity_rank": 2110
+        }
+      }
+    },
+    {
+      "code": "688531",
+      "name": "日联科技",
+      "rank": 2126,
+      "source_symbol": "SH688531",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 96,
+          "popularity_rank": 2126
+        }
+      }
+    },
+    {
+      "code": "300645",
+      "name": "正元智慧",
+      "rank": 2140,
+      "source_symbol": "SZ300645",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 55,
+          "popularity_rank": 2140
+        }
+      }
+    },
+    {
+      "code": "920953",
+      "name": "国子软件",
+      "rank": 2161,
+      "source_symbol": "SZ920953",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 27,
+          "popularity_rank": 2161
+        }
+      }
+    },
+    {
+      "code": "920125",
+      "name": "鸿仕达",
+      "rank": 2187,
+      "source_symbol": "SZ920125",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 65,
+          "popularity_rank": 2187
+        }
+      }
+    },
+    {
+      "code": "002849",
+      "name": "威星智能",
+      "rank": 2189,
+      "source_symbol": "SZ002849",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 93,
+          "popularity_rank": 2189
+        }
+      }
+    },
+    {
+      "code": "920808",
+      "name": "曙光数创",
+      "rank": 2220,
+      "source_symbol": "SZ920808",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 45,
+          "popularity_rank": 2220
+        }
+      }
+    },
+    {
+      "code": "920790",
+      "name": "联迪信息",
+      "rank": 2234,
+      "source_symbol": "SZ920790",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 21,
+          "popularity_rank": 2234
+        }
+      }
+    },
+    {
+      "code": "300551",
+      "name": "古鳌科技",
+      "rank": 2260,
+      "source_symbol": "SZ300551",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 76,
+          "popularity_rank": 2260
+        }
+      }
+    },
+    {
+      "code": "301287",
+      "name": "康力源",
+      "rank": 2453,
+      "source_symbol": "SZ301287",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 51,
+          "popularity_rank": 2453
+        }
+      }
+    },
+    {
+      "code": "300448",
+      "name": "浩云科技",
+      "rank": 2462,
+      "source_symbol": "SZ300448",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 88,
+          "popularity_rank": 2462
+        }
+      }
+    },
+    {
+      "code": "301185",
+      "name": "鸥玛软件",
+      "rank": 2720,
+      "source_symbol": "SZ301185",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 87,
+          "popularity_rank": 2720
+        }
+      }
+    },
+    {
+      "code": "688619",
+      "name": "罗普特",
+      "rank": 2732,
+      "source_symbol": "SH688619",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 62,
+          "popularity_rank": 2732
+        }
+      }
+    },
+    {
+      "code": "301528",
+      "name": "多浦乐",
+      "rank": 2742,
+      "source_symbol": "SZ301528",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
+          "list_rank": 98,
+          "popularity_rank": 2742
+        }
+      }
+    },
+    {
+      "code": "301024",
+      "name": "霍普股份",
+      "rank": 2758,
+      "source_symbol": "SZ301024",
+      "exchange": "SZ",
+      "lists": {
+        "rising": {
           "list_rank": 81,
-          "popularity_rank": 4237
+          "popularity_rank": 2758
+        }
+      }
+    },
+    {
+      "code": "920509",
+      "name": "同惠电子",
+      "rank": 2781,
+      "source_symbol": "SZ920509",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 70,
+          "popularity_rank": 2781
+        }
+      }
+    },
+    {
+      "code": "920526",
+      "name": "凯华材料",
+      "rank": 2845,
+      "source_symbol": "SZ920526",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 59,
+          "popularity_rank": 2845
+        }
+      }
+    },
+    {
+      "code": "920876",
+      "name": "慧为智能",
+      "rank": 2915,
+      "source_symbol": "SZ920876",
+      "exchange": "BJ",
+      "lists": {
+        "rising": {
+          "list_rank": 69,
+          "popularity_rank": 2915
+        }
+      }
+    },
+    {
+      "code": "688693",
+      "name": "锴威特",
+      "rank": 2939,
+      "source_symbol": "SH688693",
+      "exchange": "SH",
+      "lists": {
+        "rising": {
+          "list_rank": 90,
+          "popularity_rank": 2939
         }
       }
     }
