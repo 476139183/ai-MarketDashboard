@@ -34,7 +34,9 @@
     const diagnostic=state.source_diagnostics;
     const marketBlocked=state.source_data_ready===true&&state.source_candidate_count===0&&diagnostic?.market_blocked>0;
     const marketMessage=marketBlocked?'合格计划均被大盘过滤 · ':'';
-    el('ap-plan-status').textContent=marketMessage+'盘后名单 '+(state.source_plan_date||state.plan_date||'未生成')+' · 策略候选 '+(state.source_candidate_count||0)+' 个 · '+(state.market_label||'')+(state.plan_error?' · '+state.plan_error:'');
+    const planSummary=marketMessage+'盘后名单 '+(state.source_plan_date||state.plan_date||'未生成')+' · 策略候选 '+(state.source_candidate_count||0)+' 个';
+    el('ap-plan-summary').textContent=planSummary+(state.plan_error?' · '+state.plan_error:'');
+    el('ap-plan-status').textContent=planSummary+' · '+(state.market_label||'')+(state.plan_error?' · '+state.plan_error:'');
     if(Number.isFinite(state.focus_price)&&state.plans?.length){
       const focused=state.plans.filter(p=>Number.isFinite(p.signal_close)&&p.signal_close<state.focus_price);
       el('ap-plan-status').textContent+=' · 前收低于 '+num(state.focus_price)+' 元 '+focused.length+' 只优先';
@@ -50,8 +52,9 @@
     const exclusions=Object.entries(state.source_exclusion_summary||{}).map(([reason,count])=>reason+' '+count+'只');
     if(exclusions.length)el('ap-plan-status').textContent+=' · 排除：'+exclusions.join('；');
     if(diagnostic){
-      const coverage=diagnostic.scope==='sh_sz_a'
-        ? '沪深股票 '+diagnostic.universe+'只，市值初筛后日线 '+diagnostic.scanned+'/'+diagnostic.daily_requested+'只'
+      const scopeLabel={sh_sz_main_chinext_no_banks_insurers:'沪深主板及创业板（剔除银行与保险）',sh_sz_main_chinext:'沪深主板及创业板（旧范围）',sh_sz_a:'沪深股票（旧范围）'}[diagnostic.scope];
+      const coverage=scopeLabel
+        ? scopeLabel+' '+diagnostic.universe+'只，市值初筛后日线 '+diagnostic.scanned+'/'+diagnostic.daily_requested+'只'
         : '热榜池 '+(diagnostic.universe??'未知')+'只';
       el('ap-plan-status').textContent+=' · 最新盘后扫描：'+coverage+' · 量价确认 '+diagnostic.confirmed+'只 · 计划合格 '+diagnostic.ready_before_market+'只 · 大盘拦截 '+diagnostic.market_blocked+'只';
       const rejected=Object.entries(diagnostic.plan_rejections||{}).map(([reason,count])=>reason+' '+count+'只');
@@ -67,7 +70,7 @@
       return `<span>${esc(p.name)} ${esc(p.code)} · ${label}${renewal}${budget}${status?' · '+esc(status):''}</span>`;
     }).join('');
     el('ap-position-note').textContent=state.valuation_fresh?'上次报价估值；新买持仓T+1解锁后仍需符合策略才卖出':'报价过期或口径待核对，保留上次估值，未假定可卖出';
-    el('ap-positions').innerHTML=state.positions.map(p=>`<tr><td>${esc(p.name)} ${esc(p.code)}<small>候选 ${esc(p.signal_date)} · ${modeName(p.plan)}</small></td><td>${num(p.shares)} / ${num(p.sellable_shares)}<small>${p.sellable_shares?'满足T+1，仍须策略触发':'T+1锁定'}</small></td><td>${num(p.entry_price)}<small>${num(p.last_price)}</small></td><td>${num(p.stop)}<small>${p.plan?.entry_mode==='continuation'?'结构跟随退出':num(p.target)}</small></td><td>${num(p.unrealized_pnl)}</td><td>${stamp(p.entry_at)}</td><td>${stamp(p.quote_at)}</td></tr>`).join('');
+    el('ap-positions').innerHTML=state.positions.map(p=>`<tr><td>${esc(p.name)} ${esc(p.code)}<small>候选 ${esc(p.signal_date)} · ${modeName(p.plan)}</small>${p.entry_exclusion?`<small>${esc(p.entry_exclusion)} · 原持仓按策略退出</small>`:''}</td><td>${num(p.shares)} / ${num(p.sellable_shares)}<small>${p.sellable_shares?'满足T+1，仍须策略触发':'T+1锁定'}</small></td><td>${num(p.entry_price)}<small>${num(p.last_price)}</small></td><td>${num(p.stop)}<small>${p.plan?.entry_mode==='continuation'?'结构跟随退出':num(p.target)}</small></td><td>${num(p.unrealized_pnl)}</td><td>${stamp(p.entry_at)}</td><td>${stamp(p.quote_at)}</td></tr>`).join('');
     el('ap-positions-empty').hidden=state.positions.length>0;
     el('ap-trades').innerHTML=[...state.trades].reverse().map(t=>`<tr><td>${esc(t.name)} ${esc(t.code)}<small>${num(t.shares)} 股 · 候选 ${esc(t.signal_date)}</small></td><td>${num(t.entry_price)}<small>${num(t.exit_price)}</small></td><td>${stamp(t.entry_at)}</td><td>${stamp(t.exit_at)}</td><td>${esc(reasons[t.reason]||t.reason)}</td><td>${num(t.fees)}</td><td>${num(t.net_pnl)}<small>${num(t.return_pct)}%</small></td></tr>`).join('');
     el('ap-trades-empty').hidden=state.trades.length>0;
@@ -103,6 +106,7 @@
   });
   el('ap-toggle').addEventListener('click',()=>{if(state&&(!dirty||state.enabled))request('control',{enabled:!state.enabled});});
   el('ap-refresh').addEventListener('click',()=>request());
+  el('ap-open-rules').addEventListener('click',()=>el('ap-rule-dialog').showModal());
   el('ap-market').addEventListener('change',()=>{location.href=el('ap-market').value;});
   request();
 })();

@@ -2,7 +2,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 import json,tempfile
-from unittest.mock import patch
+from unittest.mock import Mock,patch
 from datetime import date,timedelta
 import strength_radar as S
 
@@ -14,6 +14,44 @@ def bars(kind='trend'):
         rows.append(dict(date=(start+timedelta(days=i)).isoformat(),open=previous,high=p*1.005,low=previous*.995,close=p,volume=8e6))
     return rows
 class StrengthTests(unittest.TestCase):
+    def test_snapshot_projection_is_reused_until_publish_and_progress_stays_current(self):
+        def report(day):
+            return dict(signal_date=day, rule_version=S.VERSION, items=[])
+        with tempfile.TemporaryDirectory() as directory:
+            cache=Path(directory)
+            with patch.object(S,'CACHE',cache), patch.object(S,'LATEST',cache/'latest.json'):
+                service=S.StrengthService()
+                project=Mock(side_effect=lambda raw:dict(raw,shortlist_limit=20))
+                S.publish(report('2026-11-30'))
+                self.assertEqual(service.snapshot(project=project)['completed'],0)
+                service.progress(11,20)
+                self.assertEqual(service.snapshot(project=project)['completed'],11)
+                project.assert_called_once()
+                S.publish(report('2026-12-01'))
+                self.assertEqual(service.snapshot(project=project)['signal_date'],'2026-12-01')
+                self.assertEqual(project.call_count,2)
+                with self.assertRaisesRegex(ValueError,'保留 2026-12-01'):
+                    S.publish(report('2026-11-30'))
+                self.assertEqual(service.snapshot()['signal_date'],'2026-12-01')
+
+    def test_manual_trend_requires_volume_and_uses_only_signal_day_prefix(self):
+        rows = bars()
+        for row in rows:
+            row['volume'] = 10_000_000
+        day = rows[-1]['date']
+        calendar = [row['date'] for row in rows]
+        stock = dict(code='600519', name='趋势样例', board='主板')
+        self.assertIsNone(S.manual_trend_watch(stock, rows, day, calendar))
+        rows[-1]['volume'] = 12_000_000
+        self.assertIsNone(S.manual_trend_watch(stock, rows, day, calendar))
+        rows[-1]['high'] = rows[-1]['low'] + rows[-2]['close'] * .05
+        result = S.manual_trend_watch(stock, rows, day, calendar)
+        self.assertEqual(result['amplitude_pct'], 5)
+        self.assertEqual(result['volume_ratio'], 1.2)
+        self.assertGreater(result['close'], result['ma10'])
+        future = dict(rows[-1], date=(date.fromisoformat(day) + timedelta(days=1)).isoformat(), close=1)
+        self.assertEqual(S.manual_trend_watch(stock, rows + [future], day, calendar), result)
+
     def test_weekly_candidate_requires_completed_monthly_uptrend(self):
         from test_stock_setups import rising
         rows=rising()

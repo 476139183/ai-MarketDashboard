@@ -52,7 +52,7 @@ def run_stock(cfg,sample_override=None):
         r=A.setups_radar(s,calendar[-2]) if cfg['strategy']=='setups_v2' else A.reconstructed_radar(s,calendar[-2],candidate_rule='expanded' if cfg['strategy']=='expanded' else 'trend')
         counts['market_pass_days']+=r['market_pass'];counts['candidate_signals']+=len(r['strategy_candidates']);counts['ready_plans']+=sum(x['plan_ready'] for x in r['strategy_candidates'])
         stamp=int(ctx.now.replace(tzinfo=A.P.BJ).timestamp()*1000)
-        ctx.plans={stock_id(x['code']):x for x in A.P.approved_plans(r,calendar[-2],stamp)};ctx.pending={}
+        ctx.plans={stock_id(x['code']):x for x in A.P.approved_plans(r,calendar[-2],stamp,historical_research=True)};ctx.pending={}
     def handle(ctx,bars):
         env=L.Environment.get_instance();dt=ctx.now;d=dt.date().isoformat()
         for symbol,posplan in list(ctx.owned.items()):

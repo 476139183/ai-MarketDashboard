@@ -14,6 +14,20 @@ class AShareRoutes(unittest.TestCase):
         self.assertNotIn('strategy_version',value)
         self.assertEqual(old,dict(signal_date='2026-11-09',strategy_count=0))
         scan.assert_not_called()
+    def test_tomorrow_payload_excludes_restricted_stocks_from_old_lists_and_research(self):
+        rows = [dict(code=code, name=name) for code, name in (
+            ('688475', '萤石网络'), ('601077', '渝农商行'), ('601318', '中国平安'), ('002226', '江南化工'),
+        )]
+        old = dict(strategy_candidates=rows, watch_pool=rows, renewed_candidates=rows, strategy_count=4)
+        research = dict(candidates=rows, candidate_count=4)
+        with patch('app.a_radar.load_cached', return_value=old), patch('app.a_selection.load', return_value=research):
+            payload = json.loads(self.get('/api/a-radar')[1])
+        for key in ('strategy_candidates', 'watch_pool', 'renewed_candidates'):
+            self.assertEqual([row['code'] for row in payload[key]], ['002226'])
+        self.assertEqual(payload['strategy_count'], 1)
+        self.assertEqual(payload['selection_research']['candidates'], rows[-1:])
+        self.assertEqual(payload['selection_research']['visible_candidate_count'], 1)
+        self.assertEqual(len(research['candidates']), 4)
     def post(self,path,body,origin=None):
         h=object.__new__(Handler);h.path=path;raw=json.dumps(body).encode();h.rfile=io.BytesIO(raw)
         h.headers={'Host':'127.0.0.1:8766','Content-Length':str(len(raw))}

@@ -4,7 +4,7 @@ function page(extraTracking=[],extraReport={}){const nodes=new Map(),requests=[]
  const context={document:{getElementById:id=>nodes.get(id),querySelectorAll:()=>[]},URLSearchParams,AbortController,Number,Date,Intl,setTimeout:()=>1,clearTimeout(){},fetch:async(url,options={})=>{requests.push({url,options});return{ok:true,json:async()=>({items,tracking_items:[{code:'301209',name:'联合化学',stage:'extended',tracking:true,patterns:[],tracking_patterns:['base_recovery'],first_signal_date:'2026-11-12',metrics:{},score:0},{code:'002685',name:'华东重机',stage:'locked',tracking:true,patterns:[],tracking_patterns:['base_recovery'],first_signal_date:'2026-11-09',close:6.7,metrics:{},score:0},...extraTracking],signal_date:'2026-11-17',status:'idle',execution_enabled:false,coverage:{total:5382,ready:5300,missing:82},stages:{data:82},limitations:['研究'],...extraReport})};}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'static/strength-radar.js'),'utf8'),context);return{nodes,requests,settle:()=>new Promise(r=>setImmediate(r))};}
 test('初始只读、披露日期和覆盖，研究名单不控制模拟账户',async()=>{const p=page();await p.settle();assert.equal(p.requests.length,1);assert.equal(p.requests[0].options.method,undefined);assert.match(p.nodes.get('strength-coverage').textContent,/5,300.*5,382/);assert.match(p.nodes.get('strength-date').textContent,/2026-11-17/);});
 test('形态筛选与搜索重置分页，不只显示前五，标题和风险安全渲染',async()=>{const p=page();await p.settle();assert.ok(!p.nodes.get('strength-list').innerHTML.includes('<img'));assert.ok(!p.nodes.get('strength-list').innerHTML.includes('<script>'));await p.nodes.get('strength-next').handlers.click();assert.match(p.nodes.get('strength-page').textContent,/2/);await p.nodes.get('strength-filters').handlers.click({target:{closest:()=>({dataset:{pattern:'early_turn'}})}});assert.match(p.nodes.get('strength-page').textContent,/1/);assert.match(p.nodes.get('strength-filter-note').textContent,/1/);});
-test('只有点击扫描才POST，不能发送账户控制参数',async()=>{const p=page();await p.settle();await p.nodes.get('strength-refresh').handlers.click();const r=p.requests.find(r=>r.options.method==='POST');assert.equal(r.url,'/api/a-strength');assert.deepEqual(JSON.parse(r.options.body),{});});
+test('只有点击扫描才POST，不能发送账户控制参数',async()=>{const p=page();await p.settle();await p.nodes.get('strength-refresh').handlers.click();const r=p.requests.find(r=>r.options.method==='POST');assert.equal(r.url,'/api/a-strength?view=tomorrow');assert.deepEqual(JSON.parse(r.options.body),{});});
 
 test('历史信号与今日命中分开，搜索可以找到过热跟踪样例',async()=>{const p=page();await p.settle();assert.equal(p.nodes.get('strength-total').textContent,'25');await p.nodes.get('strength-filters').handlers.click({target:{closest:()=>({dataset:{pattern:'tracking'}})}});assert.match(p.nodes.get('strength-list').innerHTML,/联合化学.*301209/);assert.match(p.nodes.get('strength-list').innerHTML,/过热跟踪/);await p.nodes.get('strength-filters').handlers.click({target:{closest:()=>({dataset:{pattern:'all'}})}});p.nodes.get('strength-search').value='301209';p.nodes.get('strength-search').handlers.input();assert.match(p.nodes.get('strength-list').innerHTML,/联合化学/);assert.equal(p.nodes.get('strength-total').textContent,'25');});
 
@@ -67,4 +67,34 @@ test('MACD 研究单独展示等待、突破和零轴状态',async()=>{
  assert.match(html,/再启动确认.*盘中跌破支撑后收回/);
  assert.match(html,/突破时双线站上零轴/);
  assert.doesNotMatch(html,/匹配度/);
+});
+
+test('整体名单先排序再限量，保留符合总数',async()=>{
+ const p=page([],{shortlist_limit:20});await p.settle();
+ assert.equal(p.nodes.get('strength-total').textContent,'20 / 25');
+ assert.equal((p.nodes.get('strength-list').innerHTML.match(/<article/g)||[]).length,20);
+ assert.match(p.nodes.get('strength-filter-note').textContent,/25 只.*展示 20 只/);
+ assert.equal(p.nodes.get('strength-pages').hidden,true);
+});
+
+test('本次入选的北京时间与历史回看首现分别显示',async()=>{
+ const p=page([],{generated_at:'2026-11-17T07:55:22Z',items:[
+  {code:'002241',name:'歌尔股份',patterns:['early_turn'],signal_state:'returning',first_signal_date:'2026-11-06',close:23.96}
+ ]});
+ await p.settle();
+ const html=p.nodes.get('strength-list').innerHTML;
+ assert.match(html,/本次入选 <time datetime="2026-11-17T07:55:22Z">2026-11-17 15:55<\/time>（北京）/);
+ assert.match(html,/历史|近20根日线回看首现 2026-11-06/);
+ p.nodes.get('strength-filters').handlers.click({target:{closest:()=>({dataset:{pattern:'tracking'}})}});
+ const tracking=p.nodes.get('strength-list').innerHTML;
+ assert.match(tracking,/本次跟踪记录 <time/);
+ assert.doesNotMatch(tracking,/本次入选/);
+});
+
+test('扫描时将旧信号日明确标为上次快照',async()=>{
+ const p=page([],{signal_date:'2026-11-30',status:'running',completed:189,total:5386});
+ await p.settle();
+ assert.equal(p.nodes.get('strength-date').textContent,'上次快照 · 2026-11-30');
+ assert.equal(p.nodes.get('strength-refresh').textContent,'扫描中…');
+ assert.match(p.nodes.get('strength-status').textContent,/189 \/ 5,386.*完成后自动更新/);
 });

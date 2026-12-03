@@ -41,6 +41,7 @@ import radar as a_radar
 import selection_snapshot as a_selection
 import strength_radar as a_strength
 import market_review as a_review
+from stock_setups import BANK_CODES, INSURER_CODES, paper_entry_exclusion
 STATIC = ROOT / "static"
 WATCHLIST = ROOT / "watchlist.txt"
 ALERTS = ROOT / "cache" / "alerts.json"
@@ -113,6 +114,39 @@ def _load_watchlist() -> list:
     return uniq or ["SNDK", "SKHY", "MU", "NVDA"]
 
 
+def _tomorrow_rows(rows):
+    return [row for row in rows or () if not paper_entry_exclusion(row['code'], row.get('name'))]
+
+
+def _tomorrow_strength():
+    return a_strength.SERVICE.snapshot(project=_project_tomorrow_strength)
+
+
+def _project_tomorrow_strength(report):
+    keys = ('items', 'tracking_items', 'monthly_items', 'weekly_items', 'macd_items')
+    lookup = {code: row for code, row in (report.get('lookup') or {}).items()
+              if not paper_entry_exclusion(code, row.get('name'))}
+    amplitude_by_code = {}
+    threshold = a_strength.TOMORROW_MIN_AMPLITUDE_PCT
+    lists = {}
+    for key in keys:
+        rows = []
+        for row in _tomorrow_rows(report.get(key)):
+            code = row['code']
+            metrics = row.get('metrics') or {}
+            if code not in amplitude_by_code:
+                amplitude = metrics.get('amplitude_pct')
+                if amplitude is None:
+                    amplitude = a_strength.cached_day_amplitude(code, report.get('signal_date'))
+                amplitude_by_code[code] = amplitude
+            amplitude = amplitude_by_code[code]
+            current_metrics = dict(metrics, amplitude_pct=amplitude)
+            if a_strength.passes_tomorrow_quality(row.get('close'), current_metrics):
+                rows.append(dict(row, metrics=current_metrics))
+        lists[key] = rows
+    return {**report, **lists, 'lookup': lookup, 'min_amplitude_pct': threshold, 'shortlist_limit': 20}
+
+
 def _radar_payload():
     cached = a_radar.load_cached(max_age_hours=18)
     if cached is None:
@@ -122,8 +156,20 @@ def _radar_payload():
                   'limitations': ['点击「刷新扫描」生成最近交易日雷达']}
     with _RADAR_LOCK:
         state = dict(_RADAR_STATE)
+    candidates = _tomorrow_rows(cached.get('strategy_candidates'))
+    watch = _tomorrow_rows(cached.get('watch_pool'))
+    manual = cached.get('manual_trend_watch') if cached.get('manual_trend_min_amplitude_pct') == a_strength.TOMORROW_MIN_AMPLITUDE_PCT else None
+    research = a_selection.load()
+    if research is not None:
+        shown = _tomorrow_rows(research.get('candidates'))
+        research = {**research, 'candidates': shown, 'visible_candidate_count': len(shown)}
     return {**cached, 'configured_strategy_version': a_radar.STRATEGY_VERSION,
-            'status': state['status'], 'error': state['error'],'selection_research':a_selection.load()}
+            'strategy_candidates': candidates, 'strategy_count': len(candidates),
+            'watch_pool': watch, 'watch_count': len(watch),
+            'renewed_candidates': _tomorrow_rows(cached.get('renewed_candidates')),
+            'manual_trend_watch': _tomorrow_rows(manual) if manual is not None else None,
+            'excluded_industry_codes': sorted(BANK_CODES | INSURER_CODES),
+            'status': state['status'], 'error': state['error'], 'selection_research': research}
 
 
 def _start_radar_refresh():
@@ -233,7 +279,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/a-strength':
                 if body:raise ValueError('走强研究扫描不接受账户或策略控制参数')
                 a_strength.SERVICE.start()
-                self._json(202,a_strength.SERVICE.snapshot())
+                tomorrow = parse_qs(urlparse(self.path).query).get('view') == ['tomorrow']
+                self._json(202,_tomorrow_strength() if tomorrow else a_strength.SERVICE.snapshot())
                 return
             if path == '/api/quant-research':
                 self._json(202,quant_jobs.start(body))
@@ -296,7 +343,8 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == '/api/a-strength':
-            self._json(200,a_strength.SERVICE.snapshot())
+            tomorrow = parse_qs(parsed.query).get('view') == ['tomorrow']
+            self._json(200,_tomorrow_strength() if tomorrow else a_strength.SERVICE.snapshot())
             return
 
         if path in ('/quant-research','/quant-research/'):

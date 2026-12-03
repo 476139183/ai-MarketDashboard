@@ -1,14 +1,14 @@
 """全市场选股研究的只读摘要，不作为自动交易候选来源。"""
 from datetime import date
-import json
 from pathlib import Path
+from published_json import read_published_json
 
 LATEST=Path(__file__).with_name('selection-latest.json')
 
 
 def load(path=LATEST):
     try:
-        result=json.loads(path.read_text())
+        result=read_published_json(path)
         date.fromisoformat(result['signal_date'])
         if result.get('kind')!='a_share_selection_research' or result.get('execution_enabled') is not False:return None
         if not isinstance(result.get('total'),int) or result['total']<=0:return None

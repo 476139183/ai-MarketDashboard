@@ -10,6 +10,7 @@ from pathlib import Path
 import threading
 from zoneinfo import ZoneInfo
 import weekly_strategy as W
+from published_json import read_published_json
 from macd_pullback import classify as classify_macd_pullback
 
 BJ=ZoneInfo('Asia/Shanghai')
@@ -18,7 +19,44 @@ CACHE=ROOT/'.cache/a-strength-radar'
 LATEST=CACHE/'latest.json'
 VERSION='a-strength-research-v4.3'
 TREND_VERSION='a-trend-structure-v1'
+TOMORROW_MIN_AMPLITUDE_PCT = 5
+TOMORROW_MIN_TURNOVER = 100_000_000
+TOMORROW_MIN_VOLUME_RATIO = 1.2
 LABELS={'base_recovery':'底部修复（高风险）','early_ma20_reclaim':'放量站回MA20（早期观察）','early_turn':'初步转强','steady_rise':'连续走强','volume_breakout':'温和放量突破','pullback_restart':'回踩再启动'}
+
+
+def day_amplitude_pct(row, previous_close):
+    return round((float(row['high'])-float(row['low']))/float(previous_close)*100, 8)
+
+
+def cached_day_amplitude(code, signal_date):
+    """用信号日留存日线兼容未记录振幅的旧走强快照。"""
+    if not code.isascii() or len(code) != 6 or not code.isdigit():
+        return None
+    try:
+        session = datetime.fromisoformat(signal_date).date().isoformat()
+        rows = json.loads((CACHE/session/(code+'.json')).read_text())
+        previous, last = rows[-2:]
+        if last['date'] != session or previous['date'] >= session:
+            return None
+        amplitude = day_amplitude_pct(last, previous['close'])
+        return amplitude if isfinite(amplitude) and amplitude >= 0 else None
+    except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError):
+        return None
+
+
+def passes_tomorrow_quality(close, metrics):
+    ma10 = metrics.get('ma10')
+    amplitude = metrics.get('amplitude_pct')
+    turnover = metrics.get('avg_turnover20')
+    volume_ratio = metrics.get('volume_ratio')
+    return (all(_finite_number(x) for x in (close, ma10, amplitude, turnover, volume_ratio))
+            and close > ma10 and amplitude >= TOMORROW_MIN_AMPLITUDE_PCT
+            and turnover >= TOMORROW_MIN_TURNOVER and volume_ratio >= TOMORROW_MIN_VOLUME_RATIO)
+
+
+def _finite_number(value):
+    return isinstance(value, (int, float)) and isfinite(value)
 
 
 def trend_context(rows,metrics,limit):
@@ -52,7 +90,7 @@ def trend_context(rows,metrics,limit):
     return result
 
 
-def _evaluate_daily(stock, rows, signal_date, *, calendar=None):
+def _evaluate_daily(stock, rows, signal_date, *, calendar=None, checked_history=False):
     def reject(stage, reason):return dict(stage=stage,reason=reason,patterns=[],metrics={},execution_enabled=False)
     name=stock.get('name','')
     if not name or 'ST' in name.upper() or '退' in name:return reject('security','风险警示、退市名称或名称缺失')
@@ -64,10 +102,11 @@ def _evaluate_daily(stock, rows, signal_date, *, calendar=None):
                 and [r['date'] for r in rows[-25:]]!=list(calendar[index-24:index+1])):
             return reject('data','最近25个市场交易日日线不完整')
     try:
-        if any(a['date']>=b['date'] for a,b in zip(rows,rows[1:])):return reject('data','日线重复或乱序')
-        for r in rows:
-            o,h,l,c,v=[float(r[k]) for k in ('open','high','low','close','volume')]
-            if not all(isfinite(x) for x in (o,h,l,c,v)) or not 0<l<=min(o,c)<=max(o,c)<=h or v<0:return reject('data','OHLCV非法或缺失')
+        if not checked_history:
+            if any(a['date']>=b['date'] for a,b in zip(rows,rows[1:])):return reject('data','日线重复或乱序')
+            for r in rows:
+                o,h,l,c,v=[float(r[k]) for k in ('open','high','low','close','volume')]
+                if not all(isfinite(x) for x in (o,h,l,c,v)) or not 0<l<=min(o,c)<=max(o,c)<=h or v<0:return reject('data','OHLCV非法或缺失')
         closes=[float(r['close']) for r in rows];volumes=[float(r['volume']) for r in rows]
     except (KeyError,ValueError,TypeError):return reject('data','OHLCV不可用')
     if volumes[-1]<=0:return reject('suspended','信号日没有有效成交量')
@@ -107,7 +146,8 @@ def _evaluate_daily(stock, rows, signal_date, *, calendar=None):
         patterns.append('volume_breakout')
     if base and ret20>2 and touch and price>ma5 and price>closes[-2] and price>=float(last['open']) and 1.05<=vr<=2.5 and strength>=.55:
         patterns.append('pullback_restart')
-    metrics=dict(change_pct=round(change,3),return3=round(ret3,3),return5=round(ret5,3),return20=round(ret20,3),
+    metrics=dict(change_pct=round(change,3),amplitude_pct=day_amplitude_pct(last,closes[-2]),
+        return3=round(ret3,3),return5=round(ret5,3),return20=round(ret20,3),
         up_days5=up,volume_ratio=round(vr,3),bias20=round(bias,3),ma5=round(ma5,4),ma10=round(ma10,4),ma20=round(ma20,4),ma60=round(ma60,4),
         ma20_slope=round(ma20_slope,3),avg_turnover20=round(amount20),distance_high10=round((price/high10-1)*100,3))
     context=trend_context(rows,metrics,limit)
@@ -119,6 +159,24 @@ def _evaluate_daily(stock, rows, signal_date, *, calendar=None):
         risk_note=('MA20尚未转升，放量收复仅作早期观察' if 'early_ma20_reclaim' in patterns
                    else '底部修复：MA20仍向下，不能当作已成趋势，回落风险较高' if 'base_recovery' in patterns
                    else '近5日上涨偏快，留意回踩' if ret5>8 else '与市场指数及事件分别核对，不代表后续必涨'))
+
+
+def manual_trend_watch(stock, rows, signal_date, calendar):
+    rows = [row for row in rows if row['date'] <= signal_date]
+    result = _evaluate_daily(stock, rows, signal_date, calendar=calendar)
+    if result['stage'] not in ('matched', 'shape') or not result['trend_context']['active']:
+        return None
+    metrics = result['metrics']
+    close = result['close']
+    ma10 = sum(row['close'] for row in rows[-10:]) / 10
+    volume_ratio = rows[-1]['volume'] / (sum(row['volume'] for row in rows[-21:-1]) / 20)
+    if (ma10 <= sum(row['close'] for row in rows[-15:-5]) / 10
+            or not passes_tomorrow_quality(close, dict(metrics, ma10=ma10, volume_ratio=volume_ratio))):
+        return None
+    return dict(code=stock['code'], name=stock['name'], close=close, ma10=metrics['ma10'],
+                ma20=metrics['ma20'], distance_ma10_pct=round((close/ma10-1)*100, 2),
+                volume_ratio=metrics['volume_ratio'], amplitude_pct=metrics['amplitude_pct'], return20=metrics['return20'],
+                turnover20=metrics['avg_turnover20'])
 
 
 def evaluate(stock,rows,signal_date,monthly_rows=None,calendar=None):
@@ -138,28 +196,50 @@ def screen(stocks,histories,signal_date,monthly_histories=None,calendar=None):
     for stock in stocks:
         result=evaluate(stock,histories.get(stock['code'],[]),signal_date,monthly_rows=(monthly_histories or {}).get(stock['code']),calendar=calendar)
         results.append(dict(**stock,**result))
-    counts=Counter(r['stage'] for r in results);items=[r for r in results if r['stage']=='matched']
-    tracking=[]
+    counts=Counter(r['stage'] for r in results)
+    items, tracking = [], []
     for result in results:
-        if result['stage'] not in ('shape','extended','locked'):continue
-        rows=[r for r in histories[result['code']] if r['date']<=signal_date]
-        # 仅回看最近5个完整日线，历史信号不能冒充今日命中。
-        if (result.get('trend_context') or {}).get('active'):
-            tracking.append(dict(result,tracking=True,tracking_basis='trend_structure'))
-        elif any(_evaluate_daily(result,rows[:i+1],rows[i]['date'],calendar=calendar)['stage']=='matched' for i in range(max(59,len(rows)-6),len(rows)-1)):
-            tracking.append(dict(result,tracking=True,tracking_basis='prior_pattern'))
-    for item in items+tracking:
-        rows=[r for r in histories[item['code']] if r['date']<=signal_date]
-        recent=rows[-20:];window=recent[0]['date'];events=replay_stock(item,rows,start=window,calendar=calendar)
-        dates={e['date'] for e in events};continuous=0
+        stage = result['stage']
+        if stage not in ('matched', 'shape', 'extended', 'locked'):
+            continue
+        rows = [r for r in histories[result['code']] if r['date'] <= signal_date]
+        last = len(rows) - 1
+        daily = {last: result}
+
+        def at(index):
+            if index not in daily:
+                # 当日通过了完整数据检查。回看仍逐日核对交易日与价格跳变。
+                daily[index] = _evaluate_daily(result, rows[:index+1], rows[index]['date'],
+                                               calendar=calendar, checked_history=True)
+            return daily[index]
+
+        if stage == 'matched':
+            item = result
+            items.append(item)
+        else:
+            if result['trend_context']['active']:
+                basis = 'trend_structure'
+            elif any(at(i)['stage']=='matched' for i in range(last-1, max(58, last-6), -1)):
+                basis = 'prior_pattern'
+            else:
+                continue
+            item = dict(result, tracking=True, tracking_basis=basis)
+            tracking.append(item)
+
+        recent = [at(i) for i in range(max(59, last-19), last+1)]
+        dates = [row['date'] for row in rows[max(59, last-19):]]
+        events = [(date, day['patterns']) for date, day in zip(dates, recent) if day['patterns']]
+        continuous = 0
         for row in reversed(recent):
-            if row['date'] not in dates:break
+            if not row['patterns']:break
             continuous+=1
-        item.update(first_signal_date=events[0]['date'] if events else None,latest_signal_date=events[-1]['date'] if events else None,tracking_patterns=events[-1]['patterns'] if events else [],matched_sessions_last20=len(events),continuing_sessions=continuous,first_signal_scope='最近20根日线内首现')
+        item.update(first_signal_date=events[0][0] if events else None,latest_signal_date=events[-1][0] if events else None,
+                    tracking_patterns=events[-1][1] if events else [],matched_sessions_last20=len(events),
+                    continuing_sessions=continuous,first_signal_scope='最近20根日线内首现')
         if item['stage']=='matched':
             item['signal_state']='continuing' if continuous>1 else 'returning' if len(events)>1 else 'new'
         if item.get('tracking_basis')=='trend_structure':
-            structures=[rows[i]['date'] for i in range(max(59,len(rows)-20),len(rows)) if _evaluate_daily(item,rows[:i+1],rows[i]['date'],calendar=calendar).get('trend_context',{}).get('active')]
+            structures=[date for date, day in zip(dates, recent) if day.get('trend_context',{}).get('active')]
             item['first_structure_date']=structures[0] if structures else None
             item['latest_structure_date']=structures[-1] if structures else None
     items.sort(key=lambda r:(-r['score'],r['code']))
@@ -186,7 +266,8 @@ def screen(stocks,histories,signal_date,monthly_histories=None,calendar=None):
 def replay_stock(stock,rows,start=None,*,calendar=None):
     """逐日截断回放：命中发生日与后续涨跌分开，不改规则或账户。"""
     events=[];previous=set()
-    for i in range(59,len(rows)):
+    first = next((i for i in range(59, len(rows)) if not start or rows[i]['date']>=start), len(rows))
+    for i in range(max(59, first-1),len(rows)):
         day=rows[i]['date'];result=_evaluate_daily(stock,rows[:i+1],day,calendar=calendar);current=set(result['patterns'])
         if start and day<start:previous=current;continue
         if current:
@@ -201,19 +282,25 @@ def replay_stock(stock,rows,start=None,*,calendar=None):
 class StrengthService:
     def __init__(self):
         self.lock=threading.Lock();self.state=dict(status='idle',completed=0,total=0,error=None)
-    def snapshot(self):
-        try:report=json.loads(LATEST.read_text())
-        except (OSError,ValueError):report=dict(items=[],coverage={},signal_date=None,execution_enabled=False)
+    def snapshot(self, *, project=None):
+        with self.lock:
+            state = dict(self.state)
+            try:
+                report = dict(read_published_json(LATEST, project=project))
+            except (OSError, ValueError):
+                report = dict(items=[], coverage={}, signal_date=None, execution_enabled=False)
+                if project is not None:
+                    report = project(report)
         from hot_backtest import as_of_date
         from datetime import timedelta
         now=datetime.now(BJ);expected=datetime.fromisoformat(as_of_date(now)).date()
         while expected.weekday()>4:expected-=timedelta(days=1)
         report['stale']=report.get('signal_date')!=expected.isoformat()
         try:
-            validation=json.loads((CACHE/'validation.json').read_text())
+            validation=read_published_json(CACHE/'validation.json')
             if validation.get('rule_version')==report.get('rule_version'):report['validation']=validation
         except (OSError,ValueError):pass
-        with self.lock:return dict(report,**self.state)
+        return dict(report,**state)
     def start(self):
         with self.lock:
             if self.state['status']=='running':return False
@@ -233,6 +320,12 @@ class StrengthService:
 
 def publish(report):
     CACHE.mkdir(parents=True,exist_ok=True);reports=CACHE/'reports';reports.mkdir(exist_ok=True)
+    try:
+        current = read_published_json(LATEST)
+    except (OSError, ValueError):
+        current = {}
+    if isinstance(current, dict) and (current.get('signal_date') or '') > report['signal_date']:
+        raise ValueError(f"行情最近仅到 {report['signal_date']}，已保留 {current['signal_date']} 快照")
     payload=json.dumps(report,ensure_ascii=False,allow_nan=False)
     daily=reports/(report['signal_date']+'-'+report['rule_version']+'.json');tmp=daily.with_suffix('.tmp');tmp.write_text(payload);tmp.replace(daily)
     tmp=LATEST.with_suffix('.tmp');tmp.write_text(payload);tmp.replace(LATEST)
@@ -260,13 +353,24 @@ def collect(progress=lambda done,total:None):
         except (OSError,ValueError):pass
     def one(stock):
         cache=path/(stock['code']+'.json')
+        def reusable(rows):
+            return (isinstance(rows,list) and len(rows)>=60
+                    and isinstance(rows[-1],dict) and rows[-1].get('date')==day)
         try:
             rows=histories.get(stock['code'])
-            if not rows and cache.exists():rows=json.loads(cache.read_text())
-            if not rows or rows[-1]['date']!=day or len(rows)<60:rows=fetch_recent(stock,day,count=120)
-            rows=[r for r in rows if r['date']<=day]
+            if not reusable(rows):
+                try:
+                    rows=json.loads(cache.read_text())
+                except (OSError,ValueError):
+                    rows=[]
+            if not reusable(rows):
+                rows=fetch_recent(stock,day,count=120)
+                rows=[r for r in rows if r['date']<=day]
+                if rows and rows[-1]['date']==day:
+                    temporary=cache.with_suffix('.tmp')
+                    temporary.write_text(json.dumps(rows))
+                    temporary.replace(cache)
             if not rows or rows[-1]['date']!=day:raise ValueError('信号日日线未就绪')
-            cache.write_text(json.dumps(rows))
             try:monthly=W.fetch_monthly(stock['code'],month_cache,month_end);month_error=None
             except Exception as exc:monthly=[];month_error=str(exc)[:140]
             return rows,None,monthly,month_error

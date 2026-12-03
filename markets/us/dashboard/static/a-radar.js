@@ -22,7 +22,14 @@
   }
 
   function pinCodes() {
-    return new Set((pins.items || []).map((x) => x.code));
+    return new Set(visiblePins().map((x) => x.code));
+  }
+
+  function visiblePins() {
+    if (!radar) return [];
+    const excludedCodes = new Set(radar.excluded_industry_codes || []);
+    return pins.items.filter(({code, name}) => !/^(688|689)/.test(code)
+      && !excludedCodes.has(code) && !/银行|农商行|保险/.test(name || ''));
   }
 
   function syncResearchWatch(code) {
@@ -67,9 +74,8 @@
 
   function renderPins() {
     const box = el('pin-list');
-    const items = pins.items || [];
+    const items = visiblePins();
     el('pin-count').textContent = String(items.length);
-    el('pinned-stat').textContent = String(items.length);
     if (!items.length) {
       box.innerHTML = '<p class="sidebar-hint" style="padding:8px 12px">还没有盯住的票。<br>在右侧点「盯住」。</p>';
       return;
@@ -119,6 +125,7 @@
   }
 
   function renderBoard() {
+    if (!el('setup-board').open) return;
     const list = el('board-list');
     const rows = filteredRows();
     if (!rows.length) {
@@ -157,8 +164,6 @@
 
   function paint(data) {
     radar = data;
-    el('signal-date').textContent = data.signal_date || '—';
-    el('observe-headline').textContent = (data.signal_date ? `基于 ${data.signal_date} 收盘` : '下一交易日') + ' · 明天盯这些';
     el('market-label').textContent = data.market_label || '—';
     el('strategy-count').textContent = String(data.strategy_count ?? 0);
     el('watch-count').textContent = String(data.watch_count ?? 0);
@@ -171,8 +176,9 @@
     const versionNote = data.configured_strategy_version === 'a-setups-v2' && data.strategy_version !== 'a-setups-v2'
       ? ' · 分型v2已就绪，下次盘后名单生效；当前显示旧名单' : '';
     const busy = data.status === 'running' ? '正在扫描沪深股票，请稍候…' : '';
-    const coverage = data.universe_scope === 'sh_sz_a'
-      ? `沪深股票 ${data.universe_size} 只 · 日线就绪 ${data.scanned} / ${data.daily_requested_count} 只`
+    const scopeLabel = {sh_sz_main_chinext_no_banks_insurers: '沪深主板及创业板（剔除银行与保险）', sh_sz_main_chinext: '沪深主板及创业板（旧范围）', sh_sz_a: '沪深股票（旧范围）'}[data.universe_scope];
+    const coverage = scopeLabel
+      ? `${scopeLabel} ${data.universe_size} 只 · 日线就绪 ${data.scanned} / ${data.daily_requested_count} 只`
       : `热榜日线 ${data.scanned ?? '—'} / ${data.universe_size ?? '—'} 只`;
     el('radar-status').textContent = busy
       || `更新于 ${data.generated_at || '—'} · ${coverage}${data.strategy_version === 'a-setups-v2' ? ` · 分型确认 ${data.confirmed_count ?? 0} 只` : ''}${versionNote}${stale}`;
@@ -181,14 +187,38 @@
     el('service-label').textContent = data.status === 'running' ? '扫描中' : '名单就绪';
     renderPins();
     renderBoard();
+    renderManualTrend(data.manual_trend_watch, data.signal_date, data.status, data.error);
     renderSelection(data.selection_research);
+  }
+
+  function renderManualTrend(rows, date, scanStatus, error) {
+    el('manual-trend-count').textContent = rows == null ? '—' : String(rows.length);
+    el('btn-pin-all').disabled = !(rows || []).length;
+    let status = rows == null ? '等待盘后名单' : `${date || '最近交易日'}收盘`;
+    if (scanStatus === 'running') status += ' · 正在刷新';
+    if (error) status += ' · 刷新失败';
+    if (rows && rows.length === 0) status += ' · 本次暂无符合个股';
+    el('manual-trend-status').textContent = status;
+    el('manual-trend-list').replaceChildren(...(rows || []).map(row => {
+      const item = document.createElement('article');
+      item.className = 'radar-row radar-row-rich';
+      const link = document.createElement('a');
+      link.href = '/research?symbol=' + encodeURIComponent(row.code);
+      link.textContent = `${row.name} ${row.code}`;
+      const metrics = document.createElement('p');
+      metrics.className = 'radar-plan-note';
+      metrics.textContent = `收盘 ${row.close} · MA10 ${row.ma10} · 量比 ${row.volume_ratio} 倍 · 振幅 ${Number(row.amplitude_pct).toFixed(2)}%`;
+      item.appendChild(link);
+      item.appendChild(metrics);
+      return item;
+    }));
   }
 
   function renderSelection(screen) {
     el('selection-panel').hidden=!screen;
     if(!screen)return;
     const stages={candidate:'盘后候选',security:'风险证券',suspended:'停牌',data:'数据未就绪',liquidity:'流动性不足',market:'指数急跌防守',range:'价格区间不足',oversold:'未达超跌条件',recovery:'收复不足',plan:'计划空间不足'};
-    el('selection-status').textContent=`信号日 ${screen.signal_date} · 沪深名单 ${screen.total} 只 · 候选 ${screen.candidate_count} 只 · `+Object.entries(screen.stages||{}).map(([k,v])=>`${stages[k]||k} ${v}`).join('；');
+    el('selection-status').textContent=`信号日 ${screen.signal_date} · 沪深名单 ${screen.total} 只 · 本页展示 ${screen.visible_candidate_count ?? screen.candidate_count} 只 · `+Object.entries(screen.stages||{}).map(([k,v])=>`${stages[k]||k} ${v}`).join('；');
     const rows=(screen.candidates||[]).map(row=>{
       const box=document.createElement('article');box.className='radar-row radar-row-rich';
       const link=document.createElement('a');link.href='/research?symbol='+encodeURIComponent(row.code);link.textContent=row.name+' '+row.code;box.appendChild(link);
@@ -211,6 +241,9 @@
       if (data.status === 'running') setTimeout(() => load(false), 4000);
     } catch (err) {
       el('radar-status').textContent = err.message || String(err);
+      el('manual-trend-status').textContent = radar?.signal_date
+        ? `${radar.signal_date}收盘 · 读取失败，显示上次名单`
+        : '名单读取失败，请刷新重试';
       el('service-dot').classList.remove('connected');
       el('service-label').textContent = '读取失败';
     } finally {
@@ -231,8 +264,21 @@
   });
 
   el('btn-refresh').addEventListener('click', () => load(true));
+  function showResearch(show) {
+    el('featured-view').hidden = show;
+    el('research-view').hidden = !show;
+    for (const [id, active] of [['radar-view-featured', !show], ['radar-view-research', show]]) {
+      const button = el(id);
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+  }
+  el('radar-view-featured').addEventListener('click', () => showResearch(false));
+  el('radar-view-research').addEventListener('click', () => showResearch(true));
+  el('setup-board').addEventListener('toggle', renderBoard);
   el('btn-pin-all').addEventListener('click', () => {
-    allRows().forEach((row) => togglePin(row, true));
+    (radar?.manual_trend_watch || []).forEach((row) => togglePin(row, true));
+    el('saved-watch').open = true;
   });
   el('btn-clear-pins').addEventListener('click', () => {
     pins = {signal_date: radar?.signal_date || null, items: []};

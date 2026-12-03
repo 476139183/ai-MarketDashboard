@@ -30,9 +30,10 @@ if str(RADAR_PATH.parent) not in sys.path:sys.path.append(str(RADAR_PATH.parent)
 import continuation as C
 import trend_reclaim as T
 import oversold_reversal as M
+from published_json import read_published_json
 from radar import FULL_MARKET_SCOPE
 from stock_setups import EXECUTION_PLAN_REVISION as SETUP_PLAN_REVISION
-from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, WEAK_MARKET_BUDGET_FACTOR, buy_interval_has_room, estimated_next_limits
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, WEAK_MARKET_BUDGET_FACTOR, buy_interval_has_room, estimated_next_limits, paper_entry_exclusion
 CARRY_POLICY='a-paper-pullback-renew-once-v1'
 FOCUS_PRICE=50.
 FOCUS_DISTANCE_PCT=2.
@@ -51,6 +52,12 @@ def day(stamp):return datetime.fromtimestamp(stamp/1000,BJ).date().isoformat()
 def finite(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
 def money(x):return float(Decimal(str(x)).quantize(Decimal('.01'),rounding=ROUND_HALF_UP))
 def session(stamp):return market_session(datetime.fromtimestamp(stamp/1000,BJ),'cn')['is_rth']
+
+
+def previous_session(calendar, now):
+    if calendar and len(calendar)>=2 and calendar[-1]==day(now) and calendar==sorted(set(calendar)):
+        return calendar[-2]
+    return None
 
 
 def stock_code(value):
@@ -77,7 +84,10 @@ def normalize_config(params):
 
 
 def load_radar():
-    data=json.loads(RADAR_PATH.read_text()) if RADAR_PATH.exists() else {}
+    try:
+        data=read_published_json(RADAR_PATH)
+    except FileNotFoundError:
+        data={}
     if not isinstance(data,dict):raise ValueError('候选名单结构无效')
     return data
 
@@ -187,7 +197,7 @@ def historical_check(pack,q,now):
     return previous
 
 
-def approved_plans(radar,previous_day,now):
+def approved_plans(radar,previous_day,now,*,historical_research=False):
     if radar.get('data_ready') is False:raise ValueError('信号日日线未就绪，不能归档为有效空名单')
     generated=datetime.fromisoformat(radar['generated_at'])
     if generated.tzinfo is None:raise ValueError('名单缺少时区')
@@ -201,6 +211,7 @@ def approved_plans(radar,previous_day,now):
     for row in (radar.get('strategy_candidates') or [])+(radar.get('renewed_candidates') or []):
         try:
             code=stock_code(row['code']);plan=row['trade_plan'];s=plan['sniper']
+            if not historical_research and paper_entry_exclusion(code,row.get('name')):continue
             mode=plan.get('entry_mode');module=ENTRY_RULES.get(mode)
             if mode not in (None,'legacy') and module is None:continue
             if module:
@@ -303,18 +314,27 @@ def prioritize_live_plans(plans):
 
 class ASharePaperAccount:
     def __init__(self,path,source=SOURCE):self.path=Path(path);self.source=source
+    def _decode_state(self, saved):
+        state=json.loads(saved[0]) if saved else dict(version=VERSION,source=self.source,market='a_share',currency='CNY',enabled=False,
+            cash=INITIAL_BALANCE,config=dict(DEFAULTS),positions=[],trades=[],pending={},used_keys=[],
+            plans=[],candidate_snapshot={},plan_date=None,plan_error=None,scan_attempt_day=None,scan_error=None,activated_at=0,
+            updated_at=None,error=None,note='尚未启用A股自动模拟',fees=0.,realized_pnl=0.,total_trades=0,winning_trades=0)
+        if not isinstance(state,dict) or state.get('version')!=VERSION or state.get('market')!='a_share' or state.get('currency')!='CNY' or state.get('source')!=self.source:
+            raise ValueError('A股账本身份不一致，拒绝迁移或重置')
+        if not finite(state.get('cash')):
+            raise ValueError('A股账本资金无效')
+        return state
+
+    def _read_connection(self):
+        return closing(sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro', uri=True, timeout=5))
+
     @contextmanager
     def transaction(self,*,radar_archive=None):
         self.path.parent.mkdir(parents=True,exist_ok=True);db=sqlite3.connect(self.path,timeout=5)
         try:
             db.execute('CREATE TABLE IF NOT EXISTS a_paper_state (id INTEGER PRIMARY KEY,body TEXT NOT NULL)');db.execute('BEGIN IMMEDIATE')
             saved=db.execute('SELECT body FROM a_paper_state WHERE id=1').fetchone()
-            s=json.loads(saved[0]) if saved else dict(version=VERSION,source=self.source,market='a_share',currency='CNY',enabled=False,
-                cash=INITIAL_BALANCE,config=dict(DEFAULTS),positions=[],trades=[],pending={},used_keys=[],
-                plans=[],candidate_snapshot={},plan_date=None,plan_error=None,scan_attempt_day=None,scan_error=None,activated_at=0,
-                updated_at=None,error=None,note='尚未启用A股自动模拟',fees=0.,realized_pnl=0.,total_trades=0,winning_trades=0)
-            if not isinstance(s,dict) or s.get('version')!=VERSION or s.get('market')!='a_share' or s.get('currency')!='CNY' or s.get('source')!=self.source:raise ValueError('A股账本身份不一致，拒绝迁移或重置')
-            if not finite(s.get('cash')):raise ValueError('A股账本资金无效')
+            s=self._decode_state(saved)
             yield s
             text=json.dumps(s,ensure_ascii=False,allow_nan=False)
             if not saved or saved[0]!=text:db.execute('INSERT OR REPLACE INTO a_paper_state VALUES (1,?)',(text,))
@@ -327,7 +347,9 @@ class ASharePaperAccount:
             db.commit()
         finally:db.close()
     def candidate_archives(self):
-        with closing(sqlite3.connect(self.path,timeout=5)) as db:
+        if not self.path.exists():
+            return []
+        with self._read_connection() as db:
             exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='a_paper_candidate_archive'").fetchone()
             if not exists:return []
             return [json.loads(row[0]) for row in db.execute(
@@ -347,13 +369,25 @@ class ASharePaperAccount:
     def recover(self,now=None):
         with self.transaction() as s:
             s['pending']={};s['activated_at']=milliseconds() if now is None else now
+            if self.source==SOURCE:
+                s['plans']=[p for p in s['plans'] if not paper_entry_exclusion(p['code'],p.get('name'))]
+                active_codes={p['code'] for p in s['plans']}
+                s['plan_status']={code:status for code,status in (s.get('plan_status') or {}).items() if code in active_codes}
             s['note']='服务已恢复，等待新的报价；不补造离线期间成交'
     def snapshot(self,now=None,include_all_trades=False):
         now=milliseconds() if now is None else now
-        with self.transaction() as s:out=deepcopy(s)
+        saved=None
+        if self.path.exists():
+            with self._read_connection() as db:
+                exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='a_paper_state'").fetchone()
+                if exists:
+                    saved=db.execute('SELECT body FROM a_paper_state WHERE id=1').fetchone()
+        out=self._decode_state(saved)
         if not include_all_trades:out['trades']=out['trades'][-100:]
         market_value=0.;unrealized=0.
         for p in out['positions']:
+            if self.source==SOURCE:
+                p['entry_exclusion']=paper_entry_exclusion(p['code'],p.get('name'))
             value=p['last_price']*p['shares'];market_value+=value
             p['unrealized_pnl']=money(value-p['entry_price']*p['shares']-p['entry_fee']);unrealized+=p['unrealized_pnl']
             p['sellable_shares']=p['shares'] if day(p['quote_at'])>p['entry_day'] else 0
@@ -385,10 +419,9 @@ class ASharePaperAccount:
         with self.transaction() as s:
             radar=radar if isinstance(radar,dict) else {}
             s['updated_at']=now;s['error']=None;cfg=s['config'];issues=[]
-            prev=None
-            if calendar and calendar==sorted(set(calendar)) and calendar[-1]==day(now) and len(calendar)>=2:prev=calendar[-2]
+            prev=previous_session(calendar,now)
             try:
-                plans=approved_plans(radar,prev,now) if prev else []
+                plans=approved_plans(radar,prev,now,historical_research=self.source!=SOURCE) if prev else []
                 if prev:s['candidate_snapshot']={k:deepcopy(radar.get(k)) for k in RADAR_ARCHIVE_FIELDS}
                 s['plan_error']=None if prev else '交易日序列未更新到今天，暂停新买入'
             except (ValueError,KeyError,TypeError) as exc:plans=[];s['plan_error']=str(exc)
@@ -468,6 +501,11 @@ class ASharePaperAccount:
                     plan_status[code]=quote_issues.get(code,'等待有效报价')
                     continue
                 q,rows=checked[code];ask=q.get('ask');name=q.get('name','')
+                excluded_group=paper_entry_exclusion(code,name) if self.source==SOURCE else None
+                if excluded_group:
+                    plan_status[code]='新买入范围排除'+excluded_group
+                    s['pending'].pop(code,None)
+                    continue
                 if 'ST' in name.upper() or '退' in name or rows[-1]['date']!=prev or abs(rows[-1]['close']-plan['signal_close'])>.011:
                     plan_status[code]='股票风险标记或信号日日线口径不符'
                     continue
@@ -577,17 +615,18 @@ class ASharePaperRunner:
             self.error=None;return
         try:calendar=self.calendar(day(now))
         except Exception as exc:calendar=[];self.error=str(exc)[:180]
-        if calendar:
+        prev=previous_session(calendar,now)
+        if prev:
             archived=s.get('candidate_snapshot') or {}
-            if archived.get('signal_date')==calendar[-2] and archived.get('renewed_candidates'):
+            if archived.get('signal_date')==prev and archived.get('renewed_candidates'):
                 radar=archived
-            try:approved_plans(radar,calendar[-2],now)
+            try:approved_plans(radar,prev,now)
             except (ValueError,TypeError,KeyError):radar=s.get('candidate_snapshot') or radar
         codes={p['code'] for p in s['positions']}
         minute_codes={p['code'] for p in s['positions'] if (p.get('plan') or {}).get('entry_mode')=='continuation'}
-        if s['enabled'] and calendar:
+        if s['enabled'] and prev:
             try:
-                plans=approved_plans(radar,calendar[-2],now)
+                plans=approved_plans(radar,prev,now)
                 codes.update(p['code'] for p in plans)
                 minute_codes.update(p['code'] for p in plans if p.get('entry_mode') in ('continuation','oversold_reversal'))
             except (ValueError,TypeError,KeyError):pass

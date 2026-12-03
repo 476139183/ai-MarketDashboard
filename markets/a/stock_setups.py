@@ -14,6 +14,27 @@ LABELS={'ma20_reclaim':'重返MA20确认','trend_pullback':'持续趋势回踩',
 PRIORITY=('trend_pullback','ma20_reclaim','volume_breakout')
 
 
+# 中证银行（399986）与中证全指保险行业（932136）成分，2026-12-03 核对。
+BANK_CODES = frozenset((
+    '000001', '001227', '002142', '002807', '002839', '002936', '002948', '002958', '002966',
+    '600000', '600015', '600016', '600036', '600908', '600919', '600926', '600928',
+    '601009', '601077', '601128', '601166', '601169', '601187', '601229', '601288', '601328',
+    '601398', '601528', '601577', '601658', '601665', '601818', '601825', '601838', '601860',
+    '601916', '601939', '601963', '601988', '601997', '601998', '603323',
+))
+INSURER_CODES = frozenset(('601318', '601319', '601336', '601601', '601628'))
+
+
+def paper_entry_exclusion(code, name=''):
+    if code.startswith(('688', '689')):
+        return '科创板'
+    if code in BANK_CODES or '银行' in (name or '') or '农商行' in (name or ''):
+        return '银行'
+    if code in INSURER_CODES or '保险' in (name or ''):
+        return '保险'
+    return None
+
+
 def ma(values,n):return sum(values[-n:])/n
 
 

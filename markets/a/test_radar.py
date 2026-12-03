@@ -17,21 +17,25 @@ class RadarTests(unittest.TestCase):
         signal_date=rows[-1]['date']
         calendar=[dict(date=row['date'],close=100+i) for i,row in enumerate(rows)]
         stocks=[dict(code=code,name=name,exchange=exchange,board=board) for code,name,exchange,board in
-                [('600000','样本甲','SH','主板'),('301107','样本乙','SZ','创业板'),('920001','样本丙','BJ','北交所')]]
+                [('600519','样本甲','SH','主板'),('301107','样本乙','SZ','创业板'),('920001','样本丙','BJ','北交所'),
+                 ('688001','样本科创','SH','科创板'),('689009','样本凭证','SH','科创板'),
+                 ('601077','渝农商行','SH','主板'),('601318','中国平安','SH','主板')]]
         with tempfile.TemporaryDirectory() as tmp, \
              mock.patch.object(radar,'OUT',Path(tmp)/'radar.json'), \
              mock.patch.object(radar,'_load_hot',side_effect=AssertionError('不应读取热榜')), \
-             mock.patch('market_scan.fetch_universe',return_value=(3,stocks,{})), \
-             mock.patch.object(radar,'quotes',return_value={'600000':dict(float_cap_yi=60),'301107':dict(float_cap_yi=110)}), \
+             mock.patch('market_scan.fetch_universe',return_value=(len(stocks),stocks,{})), \
+             mock.patch.object(radar,'quotes',return_value={'600519':dict(float_cap_yi=60),'301107':dict(float_cap_yi=110)}) as quotes, \
              mock.patch.object(radar,'_hs300',return_value=calendar), \
              mock.patch.object(radar,'_current_history',return_value=(rows,'fixture')) as history, \
              mock.patch.object(radar,'as_of_date',return_value=signal_date):
             report=radar.scan(full_market=True)
-        self.assertEqual(report['universe_scope'],'sh_sz_a')
+        self.assertEqual(report['universe_scope'],'sh_sz_main_chinext_no_banks_insurers')
         self.assertEqual(report['universe_size'],2)
         self.assertEqual(report['daily_requested_count'],1)
         self.assertEqual([row['code'] for row in report['strategy_candidates']],['301107'])
-        self.assertEqual(report['exclusion_summary'],{'当前流通市值低于100亿元':1})
+        self.assertEqual(report['exclusion_summary'],{'当前流通市值低于100亿元':1, '新买入范围排除科创板':2,
+                                                     '新买入范围排除银行':1, '新买入范围排除保险':1})
+        quotes.assert_called_once_with(stocks[:2])
         history.assert_called_once_with(stocks[1],signal_date,recent=True)
 
     def test_index_falls_back_to_sina_and_truncates_future_dates(self):

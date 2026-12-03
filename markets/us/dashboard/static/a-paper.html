@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="light" /><title>观市 · A股策略模拟</title>
   <link rel="stylesheet" href="/static/research.css?v=4" />
   <link rel="stylesheet" href="/static/contracts.css?v=4" />
-  <link rel="stylesheet" href="/static/paper.css?v=4" />
+  <link rel="stylesheet" href="/static/paper.css?v=5" />
 <link rel="stylesheet" href="/static/futures.css?v=4"></head>
 <body class="contracts-workspace">
 <div class="workspace">
@@ -30,9 +30,8 @@
   <div class="main-shell">
     <header class="topbar"><div class="breadcrumb">工作空间 <span>/</span> <strong>模拟交易</strong></div><span id="paper-exchange-label" class="paper-mode">PAPER ACCOUNT / A股现货</span></header>
     <main class="main-content contracts-page">
-      <div class="page-heading"><div><p class="eyebrow">A-SHARE · CANDIDATE PLAN PAPER TRADING</p><h1>让计划，留下可复盘的交易。</h1><p class="heading-note">盘后选股 → 下一交易日到价买入 → T+1后符合策略才卖出</p></div><div class="refresh-controls"><label for="ap-market">模拟市场</label><select id="ap-market"><option value="/a-paper" selected>A股普通现货</option><option value="/paper">加密货币</option><option value="/paper?market=stock">美股合约（OKX）</option><option value="/futures-paper">国内商品期货</option></select><button id="ap-refresh" type="button">刷新账户 ↻</button><button id="ap-toggle" type="button" disabled>读取账户中…</button></div></div>
+      <div class="page-heading"><h1>A 股模拟交易</h1><div class="refresh-controls"><label for="ap-market">模拟市场</label><select id="ap-market"><option value="/a-paper" selected>A股普通现货</option><option value="/paper">加密货币</option><option value="/paper?market=stock">美股合约（OKX）</option><option value="/futures-paper">国内商品期货</option></select><button id="ap-open-rules" type="button" aria-haspopup="dialog" aria-controls="ap-rule-dialog">交易规则</button><button id="ap-refresh" type="button">刷新账户 ↻</button><button id="ap-toggle" type="button" disabled>读取账户中…</button></div></div>
       <div class="paper-run-state"><span id="ap-running">正在读取运行状态</span><p id="ap-status" role="status">连接独立人民币模拟账户…</p></div>
-      <p class="heading-note"><a href="/quant-research">独立引擎回测：RQAlpha / TqSdk ↗</a></p>
       <section class="contract-stats" aria-label="A股模拟摘要">
         <article class="contract-panel"><span id="ap-equity-label">估算权益 / CNY</span><strong id="ap-equity">—</strong><small>现金 + 股票市值</small></article>
         <article class="contract-panel"><span>可用现金 / CNY</span><strong id="ap-cash">—</strong><small id="ap-value">股票市值 —</small></article>
@@ -41,17 +40,15 @@
       </section>
       <section class="contract-panel paper-rules">
         <div class="section-title"><h2>候选与执行计划</h2><a href="/a-radar">查看明日盯盘 ↗</a></div>
-        <p>回踩计划使用账户设定的单票预算。沪深300收盘方向供观察。强势延续只有在账户明确启用时才用于新买入。</p>
-        <p id="ap-plan-status">读取上一交易日盘后策略候选…</p>
-        <div id="ap-plans" class="paper-rule-tags"></div>
-        <p>两条入场通道分别确认：回踩计划到区间才买；强势延续先看昨日相对强度、趋势和流动性，盘中放量突破开盘区间和均价后，等待后续完整K线回踩守住或再次确认。两者都要等待更新报价、核验盘口、整手与成本，不直接买观察池。</p>
-        <p>延续仓每票最多使用原预算一半，按止损距离和双边成本将计划风险限制在权益的0.25%；指数急跌或追价过远时不买。T+1、隔夜跳空和跌停仍可能令实际损失超过计划风险。</p>
-        <p>当日买入不能卖出。回踩旧仓沿用入场计划；延续新仓不挂固定小目标，按原结构止损、已确认支撑跟随、两根完整15分钟线失守突破位与均价，或完整日线跌破退出均线来管理。T+1解锁后也须符合条件才卖，名单更新不改写旧仓。</p>
-        <div class="paper-cost-note">仅连续竞价09:30–11:30、13:00–14:57采样；停牌、涨跌停或盘口缺失会等待，不保证触价成交。除权除息或前收口径不符时暂停该票撮合，保留旧估值，需另行核对。</div>
+        <p id="ap-plan-summary">正在读取盘后名单…</p>
+        <details>
+          <summary>查看候选详情与扫描结果</summary>
+          <p id="ap-plan-status"></p>
+          <div id="ap-plans" class="paper-rule-tags"></div>
+        </details>
       </section>
-      <section class="contract-panel paper-rules" aria-labelledby="ap-config-title">
-        <div class="section-title"><h2 id="ap-config-title">资金、成本与退出参数</h2><a href="#a-research">历史样本复盘 ↓</a></div>
-        <p>独立虚拟本金100,000 CNY，默认暂停。暂停且空仓时可调整参数，保存不重置资金和历史，也不自动启用。</p>
+      <details id="ap-config-panel" class="contract-panel paper-rules">
+        <summary>资金、成本与退出参数</summary>
         <form id="ap-form" class="bt-form">
           <label>每票预算（含买入费用）/ CNY<input id="ap-per_stock_budget" type="number" min="100" max="100000" step="100" required></label>
           <label>最大持仓票数<input id="ap-max_positions" type="number" min="1" max="10" step="1" required></label>
@@ -63,29 +60,45 @@
           <label>卖出印花税率 %<input id="ap-stamp_rate" type="number" min="0" max="1" step="any" required></label>
           <div class="bt-actions"><button id="ap-save" type="submit" disabled>保存模拟参数</button><span id="ap-config-status" class="paper-small" role="status">读取参数后可编辑</span></div>
         </form>
-        <p>普通沪深A股按100股整数倍买入，科创板至少200股；首版排除北交所、ETF、CDR、ST和退市证券。无杠杆、不做空。启用后盘后自动准备候选，关闭网页仍由本地服务维护；重启不补造离线成交。</p>
-        <div class="paper-cost-note">佣金、过户费、印花税与滑点均为可核对和调整的模拟输入，不等同于账户实际收费。该策略仍待独立验证。</div>
-      </section>
+      </details>
       <section class="contract-panel contract-board">
         <div class="board-heading"><div><h2>当前持仓 <span class="live-badge">A股 · CNY · PAPER</span></h2><p id="ap-position-note">等待持仓数据</p></div><span id="ap-pending" class="paper-small">—</span></div>
         <div class="contract-table-wrap"><table class="contract-table"><thead><tr><th>股票 / 候选日期</th><th>持仓 / 可卖股数</th><th>买入价 / 上次报价</th><th>结构止损 / 退出方式</th><th>浮盈亏 / CNY</th><th>买入时间 / 北京</th><th>源报价时间 / 北京</th></tr></thead><tbody id="ap-positions"></tbody></table></div>
         <p id="ap-positions-empty" class="paper-empty">尚无持仓，等待合格候选与盘中计划到价。</p>
       </section>
-      <section class="contract-panel contract-board paper-history">
-        <div class="board-heading"><div><h2>已平仓复盘</h2><p id="ap-trade-summary">尚无平仓记录</p></div><div><span id="ap-fees" class="paper-small">累计费税 —</span> <button id="ap-export" class="outline-button" type="button">导出完整前向记录</button></div></div>
+      <details id="ap-trade-history" class="contract-panel contract-board paper-history">
+        <summary>已平仓记录 <span id="ap-trade-summary" class="paper-small">尚无平仓记录</span></summary>
+        <div class="board-heading"><div><span id="ap-fees" class="paper-small">累计费税 —</span> <button id="ap-export" class="outline-button" type="button">导出完整前向记录</button></div></div>
         <div class="contract-table-wrap"><table class="contract-table"><thead><tr><th>股票 / 数量</th><th>买入 / 卖出价</th><th>买入时间 / 北京</th><th>卖出时间 / 北京</th><th>退出条件</th><th>费税 / CNY</th><th>净盈亏 / 收益率</th></tr></thead><tbody id="ap-trades"></tbody></table></div>
         <p id="ap-trades-empty" class="paper-empty">真实前向模拟成交后，逐笔记录对应计划、价格、费用和退出原因。</p>
-      </section>
-      <section id="a-research" class="contract-panel paper-rules paper-history">
-        <div class="section-title"><h2>最近数月历史样本复盘</h2><button id="ar-run" class="outline-button" type="button">运行历史参数对照</button></div>
+      </details>
+      <details id="a-research" class="contract-panel paper-rules paper-history">
+        <summary>历史样本复盘</summary>
+        <div class="section-title"><a href="/quant-research">独立引擎回测 ↗</a><button id="ar-run" class="outline-button" type="button">运行历史参数对照</button></div>
         <p>逐日重建当时可见的候选与计划，完整K线收盘只观察，后续开盘才尝试撮合；包含强势延续与日线趋势回踩收复研究，以及成本翻倍对照。研究不会自动改账户。当前股票池回看有选择偏差，历史盘口及实际涨跌停价不完整。</p>
         <div class="bt-form"><label>复盘每票预算 / CNY<input id="ar-budget" type="number" value="20000" min="100" max="100000" step="100"></label><label>复盘最大持仓数<input id="ar-positions" type="number" value="3" min="1" max="10" step="1"></label><label>复盘基准退出均线<select id="ar-exit-ma"><option value="10">MA10</option><option value="20">MA20</option></select></label></div><p>这三项仅用于本次复盘，费税沿用账户已保存参数；不会改动运行配置或持仓。</p><p id="ar-status" role="status">点击后开始读取样本与复盘；不会启用模拟账户。</p>
         <div id="ar-results"></div><button id="ar-export" class="outline-button" type="button" disabled>导出复盘JSON</button>
-      </section>
+      </details>
       <footer class="contract-footer"><span>策略候选计划模拟 · 独立人民币账户 · 历史保存在账本，页面展示最近100笔平仓</span><a href="/a-radar">返回明日盯盘 ↗</a></footer>
     </main>
   </div>
 </div>
-<script src="/static/a-paper.js?v=9"></script><script src="/static/a-paper-research.js?v=4"></script>
+<dialog id="ap-rule-dialog" class="a-paper-rule-dialog" aria-labelledby="ap-rule-title">
+  <header class="section-title">
+    <h2 id="ap-rule-title">A 股模拟交易规则</h2>
+    <form method="dialog"><button class="outline-button" type="submit" autofocus>关闭</button></form>
+  </header>
+  <h3>选股与买入</h3>
+  <p>盘后按回踩策略归档候选。次日卖一价与计入滑点的模拟成交价都须进入原区间，再等待一笔更新报价确认。使用账户设置的单票预算，同时检查可用资金、整手和涨跌停。</p>
+  <p>新开仓限沪深主板和创业板普通 A 股，按 100 股整数倍买入。排除科创板、银行、保险、北交所、ETF、CDR、ST 和退市证券。账户只做多，不使用杠杆。</p>
+  <h3>持仓与卖出</h3>
+  <p>买入当日受 T+1 限制。解锁后，回踩持仓触及原止损或目标，或完整日线收盘跌破账户设定的 MA10／MA20 时，才尝试卖出。已有持仓按各自入场计划管理。</p>
+  <p>历史参与对照的强势延续规则单独核验昨日相对强度、流动性和盘中放量突破、后续 K 线确认。该规则每票最多使用原预算一半，计划风险上限为权益的 0.25%，按结构止损和均线退出。</p>
+  <h3>报价与撮合</h3>
+  <p>只在连续竞价 09:30–11:30、13:00–14:57 采样。停牌、涨跌停或盘口缺失时等待有效报价。除权除息或前收口径不符时保留上次估值，暂停该股撮合。</p>
+  <h3>账户与费用</h3>
+  <p>虚拟本金 100,000 元。账户暂停且空仓时可调整预算、仓位、费税、滑点和退出均线。启用后由本地服务维护，重启后只消耗新报价。成交、费用和持仓保存在本机账本。</p>
+</dialog>
+<script src="/static/a-paper.js?v=10"></script><script src="/static/a-paper-research.js?v=4"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function page(){
  const html=fs.readFileSync(path.join(__dirname,'static/a-paper.html'),'utf8'),nodes=new Map(),requests=[],pending=[];
- const element=()=>({value:'',textContent:'',innerHTML:'',disabled:false,hidden:false,handlers:{},addEventListener(n,f){this.handlers[n]=f;}});
+ const element=()=>({value:'',textContent:'',innerHTML:'',disabled:false,hidden:false,open:false,showModal(){this.open=true;},handlers:{},addEventListener(n,f){this.handlers[n]=f;}});
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))nodes.set(id,element());
  const context=vm.createContext({document:{getElementById:id=>nodes.get(id)},Date,Number,JSON,URLSearchParams,AbortController,Object,setTimeout:()=>1,clearTimeout(){},
  fetch:(url,options)=>new Promise(resolve=>{requests.push({url,options});pending.push(resolve);})});
@@ -47,4 +47,18 @@ test('延续候选显示等待确认，持仓显示结构退出而非固定小�
  s.plans=[{name:'测试',code:'600000',entry_mode:'continuation'}];
  s.positions=[{name:'测试',code:'600000',shares:100,sellable_shares:0,entry_price:10,last_price:10.1,stop:9.8,target:null,plan:{entry_mode:'continuation'}}];
  p.reply(0,s);await p.settle();assert.match(p.nodes.get('ap-plans').innerHTML,/等待放量突破后确认/);assert.match(p.nodes.get('ap-positions').innerHTML,/结构跟随退出/);assert.match(p.nodes.get('ap-plan-status').textContent,/待盘中确认 2只/);
+});
+
+test('交易规则按需弹出，平仓记录和复盘默认折叠',async()=>{
+ const p=page();p.reply(0,state());await p.settle();
+ assert.equal(p.nodes.get('ap-rule-dialog').open,false);
+ p.nodes.get('ap-open-rules').handlers.click();
+ assert.equal(p.nodes.get('ap-rule-dialog').open,true);
+ assert.equal(p.requests.length,1);
+ const html=fs.readFileSync(path.join(__dirname,'static/a-paper.html'),'utf8');
+ assert.match(html,/<form method="dialog">/);
+ for(const id of ['ap-trade-history','ap-config-panel','a-research']){
+  const tag=html.match(new RegExp('<details id="'+id+'"[^>]*>'))[0];
+  assert.doesNotMatch(tag,/\bopen\b/);
+ }
 });

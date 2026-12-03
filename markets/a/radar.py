@@ -18,16 +18,19 @@ from hot_backtest import as_of_date, load, prepare_symbols
 from hot_source import fetch_names, fetch_rank, now as hot_now
 from large_evaluate import market_above_ma20
 from large_universe import MIN_FLOAT_CAP_YI, exclusion_reason, quotes
+from published_json import read_published_json
 from trade_plan import build_trade_plan
 from stock_setups import VERSION as STRATEGY_VERSION, EXECUTION_PLAN_REVISION as PLAN_REVISION, LABELS as SETUP_LABELS, evaluate_setups, selected_setup, review_next_session_setups
-from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, paper_entry_exclusion
+from strength_radar import TOMORROW_MIN_AMPLITUDE_PCT, manual_trend_watch
 import continuation as C
 import oversold_reversal as M
 
 OUT = Path(__file__).resolve().parent / 'radar-latest.json'
 HOT = Path(__file__).resolve().parent / 'hot-universe.json'
 BJ = ZoneInfo('Asia/Shanghai')
-FULL_MARKET_SCOPE = 'sh_sz_a'
+FULL_MARKET_SCOPE = 'sh_sz_main_chinext_no_banks_insurers'
+MANUAL_TREND_LIMIT = 5
 _FULL_SCAN_LOCK = Lock()
 RULE_LABEL = {'trend': '重返MA20（原信号）', 'reclaim': '收复均线（原信号）', 'breakout': '突破前高（原信号）', **SETUP_LABELS}
 
@@ -183,8 +186,15 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
     if full_market:
         from market_scan import fetch_universe
         _, stocks, _ = fetch_universe()
-        accepted = [stock for stock in stocks if stock['exchange'] in ('SH','SZ') and not stock['code'].startswith('689')]
-        rejected = []
+        accepted, rejected = [], []
+        for stock in stocks:
+            if stock['exchange'] not in ('SH', 'SZ'):
+                continue
+            excluded_group = paper_entry_exclusion(stock['code'], stock['name'])
+            if excluded_group:
+                rejected.append(dict(stock, reason='新买入范围排除'+excluded_group))
+            else:
+                accepted.append(stock)
         if not accepted or not calendar:
             raise ValueError('沪深股票列表或交易日历不可用')
     else:
@@ -230,6 +240,7 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
                 histories[code] = {'bars': bars, 'source': source}
 
     strategy, watch, excluded, continuations, reversals = [], [], [], [], []
+    manual_trends = []
     for stock in daily_stocks:
         code = stock['code']
         quote = quote_map.get(code)
@@ -270,6 +281,10 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
         if issue:
             excluded.append({'code': code, 'name': name, 'reason': issue})
             continue
+        if full_market and not paper_entry_exclusion(code, name):
+            trend = manual_trend_watch(dict(stock, name=name), bars, signal_date, calendar)
+            if trend:
+                manual_trends.append(trend)
         legacy_signals = [rule for rule in ('trend', 'reclaim', 'breakout') if entry_signal(bars, rule)]
         close = float(bars[-1]['close'])
         setups = evaluate_setups(bars)
@@ -323,6 +338,7 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
     excluded=[r for r in excluded if r['code'] not in added]
     strategy.sort(key=lambda x: (x['trade_plan'].get('entry_mode')=='continuation',x['code']))
     watch.sort(key=lambda x: x['code'])
+    manual_trends.sort(key=lambda row: (row['close']>=50, row['distance_ma10_pct'], -row['turnover20'], row['code']))
     payload = {
         'title': 'A股盘后雷达',
         'signal_date': signal_date,
@@ -357,10 +373,13 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
         'watch_count': len(watch),
         'strategy_candidates': strategy,
         'watch_pool': watch,
+        'manual_trend_watch': manual_trends[:MANUAL_TREND_LIMIT] if full_market else None,
+        'manual_trend_matched_count': len(manual_trends) if full_market else None,
+        'manual_trend_min_amplitude_pct': TOMORROW_MIN_AMPLITUDE_PCT if full_market else None,
         'excluded_count': len(excluded) + len(rejected),
         'exclusion_summary': dict(Counter(r['reason'] for r in excluded + rejected)),
         'limitations': [
-            ('覆盖沪深主板、创业板与科创板普通A股；按风险标记、流通市值和成交额筛选'
+            ('覆盖沪深主板和创业板普通A股，排除银行与保险；按风险标记、流通市值和成交额筛选'
              if full_market else '热榜股票池有幸存者/人气偏差，不是全市场扫描'),
             '收盘后判断、次日观察；点位为回踩预案，不等于自动下单或保证开盘可买',
             '分型v2：重返MA20确认、持续趋势回踩、放量突破；各自检查量价与计划，仍属待验证研究规则',
@@ -390,16 +409,12 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
 
 
 def load_cached(*, max_age_hours=12):
-    if not OUT.exists():
+    try:
+        data = read_published_json(OUT)
+    except FileNotFoundError:
         return None
-    data = json.loads(OUT.read_text(encoding='utf-8'))
     generated = datetime.fromisoformat(data['generated_at'])
-    if _now() - generated > timedelta(hours=max_age_hours):
-        data = dict(data)
-        data['stale'] = True
-    else:
-        data['stale'] = False
-    return data
+    return dict(data, stale=_now() - generated > timedelta(hours=max_age_hours))
 
 
 def get_radar(*, refresh=False):

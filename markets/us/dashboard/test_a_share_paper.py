@@ -12,13 +12,13 @@ import a_share_paper as P
 
 def clock(day=9,hour=10,second=0):return int(datetime(2026,11,day,hour,0,second,tzinfo=P.BJ).timestamp()*1000)
 
-def radar(signal='2026-11-06',code='600000'):
+def radar(signal='2026-11-06',code='600519'):
     return dict(signal_date=signal,generated_at=signal+'T16:00:00+08:00',market_pass=True,
       strategy_candidates=[dict(code=code,name='测试股票',category='策略候选',market_pass=True,close=10.2,plan_ready=True,
       trade_plan=dict(plan_ready=True,sniper=dict(ideal_buy=10,secondary_buy=9.5,stop_loss=9,take_profit=12)))],watch_pool=[])
 
 
-def observation(now=None,price=9.99,symbol='600000',**updates):
+def observation(now=None,price=9.99,symbol='600519',**updates):
     now=clock() if now is None else now
     prev='2026-11-06' if P.day(now)=='2026-11-09' else '2026-11-09'
     rows=[dict(date=(datetime.fromisoformat(prev)-timedelta(days=19-i)).date().isoformat(),close=10.2) for i in range(20)]
@@ -47,7 +47,7 @@ class ASharePaperTests(unittest.TestCase):
         for sec,price in [(0,14.1),(5,14.1),(10,plan['sniper']['ideal_buy']-.01),(15,plan['sniper']['ideal_buy']-.01)]:
             pack=observation(clock(second=sec),price=price,previous_close=14.1,upper_limit=20.,lower_limit=5.)
             pack['daily'][-1]['close']=14.1
-            self.account.step(r,self.calendar,{'600000':pack},now=clock(second=sec))
+            self.account.step(r,self.calendar,{'600519':pack},now=clock(second=sec))
             if sec<15:self.assertEqual(self.account.snapshot()['positions'],[])
         position=self.account.snapshot()['positions'][0]
         self.assertEqual(position['plan']['plan_revision'],S.PLAN_REVISION)
@@ -88,15 +88,15 @@ class ASharePaperTests(unittest.TestCase):
         pack['minutes']=[dict(b,time='2026-11-09'+b['time'][10:]) for b in minutes()]
         self.account.set_enabled(True,now=t-10000)
         with patch.object(P.M,'RELEASED',False),patch.object(P.M,'PAPER_TRIAL',False):
-            self.account.step(r,self.calendar,{'600000':pack},now=t)
+            self.account.step(r,self.calendar,{'600519':pack},now=t)
             self.assertEqual(self.account.snapshot()['plans'],[])
         stale=deepcopy(r);stale['strategy_candidates'][0]['trade_plan']['strategy_version']='a-oversold-reversal-v1'
         with patch.object(P.M,'RELEASED',False),patch.object(P.M,'PAPER_TRIAL',True):
-            self.account.step(stale,self.calendar,{'600000':pack},now=t)
+            self.account.step(stale,self.calendar,{'600519':pack},now=t)
             self.assertEqual(self.account.snapshot()['plans'],[])
         with patch.object(P.M,'RELEASED',False),patch.object(P.M,'PAPER_TRIAL',True):
             for offset in (5000,10000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
             self.assertEqual(len(self.account.snapshot()['positions']),1)
 
     def test_reversal_uses_its_mean_target_after_t_plus_one_and_not_legacy_ma10(self):
@@ -111,22 +111,22 @@ class ASharePaperTests(unittest.TestCase):
         self.account.set_enabled(True,now=t-10000)
         with patch.object(P.M,'RELEASED',True):
             for offset in (0,5000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
             p=self.account.snapshot()['positions'][0]
             self.assertEqual(p['target'],12.55)
             self.assertLessEqual(p['plan']['estimated_stop_risk'],500.)
             pack['quote'].update(price=12.6,bid=12.59,quote_at=t+10000)
-            self.account.step(r,self.calendar,{'600000':pack},now=t+10000)
+            self.account.step(r,self.calendar,{'600519':pack},now=t+10000)
             self.assertEqual(self.account.snapshot()['trades'],[])
             tomorrow=int(datetime.fromisoformat('2026-11-10T10:00:05+08:00').timestamp()*1000)
             newer=observation(tomorrow,price=12.4,previous_close=12.2,bid=12.39,upper_limit=14.,lower_limit=10.)
             for row in newer['daily']:row['close']=13.
             newer['daily'][-1]['close']=12.2
             # Last close is below MA10, but the reversal's own target/failure has not occurred.
-            self.account.step({},self.calendar+['2026-11-10'],{'600000':newer},now=tomorrow)
+            self.account.step({},self.calendar+['2026-11-10'],{'600519':newer},now=tomorrow)
             self.assertEqual(self.account.snapshot()['trades'],[])
             newer['quote'].update(price=12.6,bid=12.59,quote_at=tomorrow+5000)
-            self.account.step({},self.calendar+['2026-11-10'],{'600000':newer},now=tomorrow+5000)
+            self.account.step({},self.calendar+['2026-11-10'],{'600519':newer},now=tomorrow+5000)
             self.assertEqual(self.account.snapshot()['trades'][0]['reason'],'target')
 
     def test_reversal_rejects_in_band_quote_when_net_mean_reward_cannot_cover_stop_risk(self):
@@ -140,7 +140,7 @@ class ASharePaperTests(unittest.TestCase):
         self.account.set_enabled(True,now=t-10000)
         with patch.object(P.M,'RELEASED',True),patch.object(P.M,'active_version',return_value='a-oversold-reversal-v2'):
             for offset in (0,5000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
         s=self.account.snapshot();self.assertEqual(s['positions'],[])
         self.assertIn('净目标空间',s['error'])
 
@@ -156,7 +156,7 @@ class ASharePaperTests(unittest.TestCase):
         self.account.set_enabled(True,now=t-10000)
         with patch.object(P.M,'RELEASED',True):
             for offset in (0,5000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
         self.assertEqual(self.account.snapshot()['positions'],[])
 
     def test_historical_prepare_only_cannot_fill_close_or_run_on_live_account(self):
@@ -165,12 +165,12 @@ class ASharePaperTests(unittest.TestCase):
         historical=P.ASharePaperAccount(Path(self.tmp.name)/'research.sqlite3',source='sina_historical_15m_open')
         historical.set_enabled(True,now=clock(second=0)-10000)
         pack=observation(clock(second=0));pack['quote']['source']='sina_historical_15m_open'
-        historical.step(radar(),self.calendar,{'600000':pack},now=clock(second=0),prepare_only=True)
+        historical.step(radar(),self.calendar,{'600519':pack},now=clock(second=0),prepare_only=True)
         pack['quote']['quote_at']=clock(second=5)
-        historical.step(radar(),self.calendar,{'600000':pack},now=clock(second=5),prepare_only=True)
+        historical.step(radar(),self.calendar,{'600519':pack},now=clock(second=5),prepare_only=True)
         self.assertEqual(historical.snapshot()['positions'],[])
         pack['quote']['quote_at']=clock(second=10)
-        historical.step(radar(),self.calendar,{'600000':pack},now=clock(second=10))
+        historical.step(radar(),self.calendar,{'600519':pack},now=clock(second=10))
         self.assertEqual(len(historical.snapshot()['positions']),1)
 
     def continuation_case(self):
@@ -200,11 +200,11 @@ class ASharePaperTests(unittest.TestCase):
         self.assertEqual(len(P.approved_plans(r,'2026-11-06',t)),1)
         with patch.object(P.T,'RELEASED',False):
             for offset in (0,5000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
         self.assertEqual(self.account.snapshot()['positions'],[])
         with patch.object(P.T,'RELEASED',True):
             for offset in (10000,15000):
-                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600000':pack},now=t+offset)
+                pack['quote']['quote_at']=t+offset;self.account.step(r,self.calendar,{'600519':pack},now=t+offset)
         p=self.account.snapshot()['positions'][0]
         self.assertEqual(p['costs']['exit_ma'],20);self.assertIsNone(p['target'])
 
@@ -217,7 +217,7 @@ class ASharePaperTests(unittest.TestCase):
         r,t,pack=self.continuation_case();source=[r]
         self.account.set_enabled(True,now=clock(day=6,hour=16))
         runner=P.ASharePaperRunner(self.account,load_radar=lambda:source[0],refresh=lambda:r,
-            fetch=lambda codes:{'600000':pack},calendar=lambda day:self.calendar)
+            fetch=lambda codes:{'600519':pack},calendar=lambda day:self.calendar)
         runner.tick(now=clock(day=6,hour=16))
         self.assertTrue(self.account.snapshot()['candidate_snapshot']['continuation_enabled'])
         source[0]=radar('2026-11-09')
@@ -229,25 +229,25 @@ class ASharePaperTests(unittest.TestCase):
         r,t,pack=self.continuation_case()
         self.account.configure(dict(per_stock_budget=100000))
         self.account.set_enabled(True,now=t-10000)
-        self.account.step(r,self.calendar,{'600000':pack},now=t)
+        self.account.step(r,self.calendar,{'600519':pack},now=t)
         self.assertEqual(self.account.snapshot()['positions'],[])
         pack['quote']['quote_at']=t+5000
-        self.account.step(r,self.calendar,{'600000':pack},now=t+5000)
+        self.account.step(r,self.calendar,{'600519':pack},now=t+5000)
         p=self.account.snapshot()['positions'][0]
         self.assertEqual(p['plan']['entry_mode'],'continuation')
         self.assertIsNone(p['target'])
         self.assertLessEqual(p['plan']['estimated_stop_risk'],250.)
         self.assertLessEqual(p['entry_price']*p['shares']+p['entry_fee'],50000.)
         pack['quote'].update(price=13.8,bid=13.79,quote_at=t+10000)
-        self.account.step(r,self.calendar,{'600000':pack},now=t+10000)
+        self.account.step(r,self.calendar,{'600519':pack},now=t+10000)
         self.assertEqual(self.account.snapshot()['trades'],[])
 
     def test_continuation_cannot_buy_on_breakout_alone_or_bad_market_context(self):
         r,t,pack=self.continuation_case();self.account.set_enabled(True,now=t-10000)
         pack['minutes']=pack['minutes'][:2]
-        self.account.step(r,self.calendar,{'600000':pack},now=t)
+        self.account.step(r,self.calendar,{'600519':pack},now=t)
         pack['quote']['quote_at']=t+5000
-        self.account.step(r,self.calendar,{'600000':pack},now=t+5000)
+        self.account.step(r,self.calendar,{'600519':pack},now=t+5000)
         self.assertEqual(self.account.snapshot()['positions'],[])
         r['continuation_market_pass']=False
         self.assertEqual(P.approved_plans(r,'2026-11-06',t),[])
@@ -255,29 +255,29 @@ class ASharePaperTests(unittest.TestCase):
     @patch.object(P.C,'RELEASED',True)
     def test_continuation_t_plus_one_then_small_profit_holds_until_structure_or_stop(self):
         r,t,pack=self.continuation_case();self.account.set_enabled(True,now=t-10000)
-        self.account.step(r,self.calendar,{'600000':pack},now=t)
+        self.account.step(r,self.calendar,{'600519':pack},now=t)
         pack['quote']['quote_at']=t+5000
-        self.account.step(r,self.calendar,{'600000':pack},now=t+5000)
+        self.account.step(r,self.calendar,{'600519':pack},now=t+5000)
         p=self.account.snapshot()['positions'][0]
         pack['quote'].update(price=13.,bid=12.99,quote_at=t+10000)
-        self.account.step(r,self.calendar,{'600000':pack},now=t+10000)
+        self.account.step(r,self.calendar,{'600519':pack},now=t+10000)
         self.assertEqual(self.account.snapshot()['trades'],[])
         tomorrow=int(datetime.fromisoformat('2026-11-10T10:15:05+08:00').timestamp()*1000)
         newer=observation(tomorrow,price=p['entry_price']+.03,previous_close=13.2,bid=p['entry_price']+.02,upper_limit=15.,lower_limit=11.)
         for row in newer['daily']:row['close']=13.2
         newer['minutes']=[]
-        self.account.step({},self.calendar+['2026-11-10'],{'600000':newer},now=tomorrow)
+        self.account.step({},self.calendar+['2026-11-10'],{'600519':newer},now=tomorrow)
         self.assertEqual(self.account.snapshot()['trades'],[])
         newer['quote'].update(price=13.,bid=12.99,quote_at=tomorrow+5000)
-        self.account.step({},self.calendar+['2026-11-10'],{'600000':newer},now=tomorrow+5000)
+        self.account.step({},self.calendar+['2026-11-10'],{'600519':newer},now=tomorrow+5000)
         self.assertEqual(self.account.snapshot()['trades'][0]['reason'],'stop')
 
     def test_unreleased_channel_never_buys_in_live_account_even_if_snapshot_contains_it(self):
         r,t,pack=self.continuation_case();self.account.set_enabled(True,now=t-10000)
         with patch.object(P.C,'RELEASED',False):
-            self.account.step(r,self.calendar,{'600000':pack},now=t)
+            self.account.step(r,self.calendar,{'600519':pack},now=t)
             pack['quote']['quote_at']=t+5000
-            self.account.step(r,self.calendar,{'600000':pack},now=t+5000)
+            self.account.step(r,self.calendar,{'600519':pack},now=t+5000)
         self.assertEqual(self.account.snapshot()['positions'],[])
 
     def test_stale_execution_daily_is_not_cached_as_success_and_can_retry(self):
@@ -290,9 +290,9 @@ class ASharePaperTests(unittest.TestCase):
             with patch('feeds.cn.from_sina',return_value=(stale,'stale')), \
                  patch.object(P,'market_calendar',return_value=self.calendar), \
                  patch.dict(sys.modules,radar=SimpleNamespace(_current_history=fallback)):
-                with self.assertRaises(ValueError):P.daily_rows('600000','2026-11-09')
-                self.assertEqual(P.daily_rows('600000','2026-11-09'),fresh)
-                self.assertEqual(P.daily_rows('600000','2026-11-09'),fresh)
+                with self.assertRaises(ValueError):P.daily_rows('600519','2026-11-09')
+                self.assertEqual(P.daily_rows('600519','2026-11-09'),fresh)
+                self.assertEqual(P.daily_rows('600519','2026-11-09'),fresh)
                 self.assertEqual(fallback.call_count,2)
         finally:P.daily_rows.cache_clear()
 
@@ -322,11 +322,24 @@ class ASharePaperTests(unittest.TestCase):
     def setUp(self):
         self.tmp=TemporaryDirectory();self.account=P.ASharePaperAccount(Path(self.tmp.name)/'a.sqlite3')
         self.calendar=['2026-11-05','2026-11-06','2026-11-09']
+
+    def test_snapshot_is_read_only_and_reads_committed_state_while_writer_is_pending(self):
+        self.assertEqual(self.account.snapshot()['cash'],P.INITIAL_BALANCE)
+        self.assertFalse(self.account.path.exists())
+        self.account.set_enabled(False)
+        with closing(P.sqlite3.connect(self.account.path)) as db:
+            db.execute('BEGIN IMMEDIATE')
+            state=P.json.loads(db.execute('SELECT body FROM a_paper_state').fetchone()[0])
+            state['cash']=500
+            db.execute('UPDATE a_paper_state SET body=? WHERE id=1',(P.json.dumps(state),))
+            self.assertEqual(self.account.snapshot()['cash'],P.INITIAL_BALANCE)
+            db.commit()
+        self.assertEqual(self.account.snapshot()['cash'],500)
     def tearDown(self):self.tmp.cleanup()
     def step(self,now=None,data=None,plans=None,calendar=None):
         now=clock() if now is None else now
         self.account.step(radar() if plans is None else plans,(self.calendar+(['2026-11-10'] if P.day(now)=='2026-11-10' else [])) if calendar is None else calendar,
-                          {'600000':observation(now) if data is None else data},now=now)
+                          {'600519':observation(now) if data is None else data},now=now)
     def buy(self):
         self.account.set_enabled(True,now=clock());self.step();self.step(clock(second=5))
         return self.account.snapshot(now=clock(second=5))
@@ -355,7 +368,7 @@ class ASharePaperTests(unittest.TestCase):
                     sniper=dict(secondary_buy=48.,ideal_buy=49.,stop_loss=45.,take_profit=56.)))
         low=radar(code='600001')['strategy_candidates'][0]
         r['strategy_candidates'].append(low)
-        for low_at_price,expected in [(True,'600001'),(False,'600000')]:
+        for low_at_price,expected in [(True,'600001'),(False,'600519')]:
             with self.subTest(low_at_price=low_at_price):
                 account=P.ASharePaperAccount(Path(self.tmp.name)/f'focus-{low_at_price}.sqlite3')
                 account.configure(dict(max_positions=1))
@@ -365,9 +378,9 @@ class ASharePaperTests(unittest.TestCase):
                     high_obs=observation(now,price=48.5,previous_close=50.,lower_limit=45.,upper_limit=55.)
                     high_obs['daily'][-1]['close']=50.
                     low_obs=observation(now,price=9.99 if low_at_price else 10.5,symbol='600001')
-                    account.step(r,self.calendar,{'600000':high_obs,'600001':low_obs},now=now)
+                    account.step(r,self.calendar,{'600519':high_obs,'600001':low_obs},now=now)
                 result=account.snapshot()
-                self.assertEqual([p['code'] for p in result['plans']],['600001','600000'])
+                self.assertEqual([p['code'] for p in result['plans']],['600001','600519'])
                 self.assertEqual([p['code'] for p in result['positions']],[expected])
 
     def test_lower_priced_candidate_near_original_buy_band_ranks_first(self):
@@ -377,7 +390,7 @@ class ASharePaperTests(unittest.TestCase):
         self.account.set_enabled(True,now=clock())
         self.step(plans=r)
         plans=self.account.snapshot()['plans']
-        self.assertEqual([p['code'] for p in plans],['600001','600000'])
+        self.assertEqual([p['code'] for p in plans],['600001','600519'])
         self.assertEqual([p['entry_band_distance_pct'] for p in plans],[2.,7.5])
     def test_weak_market_plan_uses_half_budget_including_fees(self):
         self.account=P.ASharePaperAccount(Path(self.tmp.name)/'history.sqlite3',source='historical')
@@ -395,7 +408,7 @@ class ASharePaperTests(unittest.TestCase):
         self.assertLessEqual(p['shares']*p['entry_price']+p['entry_fee'],10000)
 
     def test_live_weak_market_existing_plan_can_buy_200_shares_under_regular_budget(self):
-        code='688820'
+        code='600020'
         r=dict(radar(code=code),market_pass=False,market_policy='hs300-ma20-budget-v1')
         row=r['strategy_candidates'][0]
         row.update(close=92.)
@@ -415,6 +428,53 @@ class ASharePaperTests(unittest.TestCase):
         self.assertEqual(position['plan']['market_policy'],'a-paper-fixed-budget-v1')
         self.assertEqual(state['candidate_snapshot']['market_policy'],'hs300-ma20-budget-v1')
         self.assertLessEqual(position['shares']*position['entry_price']+position['entry_fee'],20000.)
+
+    def test_live_blocks_banks_and_insurers_in_old_and_renewed_candidates(self):
+        for code in ('000001','601825','601318','601628','601319'):
+            with self.subTest(code=code):
+                old=radar(code=code)
+                self.assertTrue(P.approved_plans(old,'2026-11-06',clock(),historical_research=True))
+                self.assertEqual(P.approved_plans(old,'2026-11-06',clock()),[])
+                renewed=dict(old,strategy_candidates=[],renewed_candidates=old['strategy_candidates'])
+                self.assertEqual(P.approved_plans(renewed,'2026-11-06',clock()),[])
+        self.assertEqual(len(P.approved_plans(radar(),'2026-11-06',clock())),1)
+
+    def test_live_blocks_old_star_plans_and_can_sell_existing_star_position(self):
+        code='688820'
+        old=radar(code=code)
+        when=clock()
+        self.assertEqual(P.approved_plans(old,'2026-11-06',when),[])
+        renewed=dict(old,strategy_candidates=[],renewed_candidates=old['strategy_candidates'])
+        self.assertEqual(P.approved_plans(renewed,'2026-11-06',when),[])
+
+        historical=P.ASharePaperAccount(Path(self.tmp.name)/'legacy-star.sqlite3',source='historical')
+        historical.set_enabled(True,now=when-1000)
+        for second in (0,5):
+            stamp=clock(second=second)
+            historical.step(old,self.calendar,{code:observation(stamp,symbol=code,source='historical')},now=stamp)
+        legacy=historical.snapshot()
+        self.assertEqual(legacy['positions'][0]['code'],code)
+        with self.account.transaction() as state:
+            for key in ('enabled','positions','cash','fees','plans','plan_status','used_keys'):
+                state[key]=legacy[key]
+        self.account.recover(now=clock(second=7))
+        self.assertEqual(self.account.snapshot()['plans'],[])
+        self.assertEqual(self.account.snapshot()['positions'][0]['entry_exclusion'],'科创板')
+
+        next_day=clock(day=10)
+        source=radar('2026-11-09',code=code)
+        requested=[]
+        def fetch(codes):
+            requested.extend(codes)
+            return {code:observation(next_day,symbol=code,price=12.1)}
+        runner=P.ASharePaperRunner(self.account,load_radar=lambda:source,fetch=fetch,
+                                   calendar=lambda _:self.calendar+['2026-11-10'])
+        runner.tick(now=next_day)
+        final=self.account.snapshot()
+        self.assertEqual(requested,[code])
+        self.assertEqual(final['plans'],[])
+        self.assertEqual(final['positions'],[])
+        self.assertEqual(final['trades'][0]['code'],code)
 
     def test_archive_preserves_budget_policy_for_next_day(self):
         self.account.set_enabled(True,now=clock(hour=16))
@@ -440,10 +500,10 @@ class ASharePaperTests(unittest.TestCase):
         with self.account.transaction() as s:s['candidate_snapshot']=old
         now=[clock(hour=16)]
         def fetch(codes):
-            self.assertEqual(codes,['600000'])
+            self.assertEqual(codes,['600519'])
             pack=observation(now[0],previous_close=10.21)
             pack['daily'][-1]['close']=10.21
-            return {'600000':pack}
+            return {'600519':pack}
         runner=P.ASharePaperRunner(self.account,load_radar=lambda:fresh,refresh=lambda:fresh,fetch=fetch,
                                    calendar=lambda _:days+['2026-11-10'],renew=renew)
         runner.tick(now=now[0])
@@ -454,7 +514,7 @@ class ASharePaperTests(unittest.TestCase):
         self.assertEqual(self.account.snapshot()['positions'],[])
         now[0]=clock(day=10,second=5);runner.tick(now=now[0])
         state=self.account.snapshot()
-        self.assertEqual(state['used_keys'],['2026-11-06:600000'])
+        self.assertEqual(state['used_keys'],['2026-11-06:600519'])
         self.assertEqual(state['positions'][0]['plan']['revalidated_on'],'2026-11-09')
         self.assertEqual(state['positions'][0]['entry_price'],10)
         later=dict(fresh,signal_date='2026-11-10')
@@ -466,7 +526,7 @@ class ASharePaperTests(unittest.TestCase):
         days=[(datetime(2026,10,1)+timedelta(days=i)).date().isoformat() for i in range(25)]+self.calendar
         rows=[dict(date=d,close=9.75+i*.02,low=9.3,high=10.5) for i,d in enumerate(days)]
         rows[-2]['close']=10.2
-        state=dict(candidate_snapshot=old,positions=[],used_keys=['2026-11-06:600000'],config=P.DEFAULTS)
+        state=dict(candidate_snapshot=old,positions=[],used_keys=['2026-11-06:600519'],config=P.DEFAULTS)
         self.assertEqual(P.renew_pullbacks(state,fresh,days,lambda *_:rows,clock(hour=16)),[])
         state['used_keys']=[]
         rows[-1]['low']=9.
@@ -506,14 +566,14 @@ class ASharePaperTests(unittest.TestCase):
             now=clock(second=second)
             self.step(now,data=observation(now,price=price))
             s=self.account.snapshot(now=now)
-            self.assertEqual(s.get('plan_status',{}).get('600000'),reason)
+            self.assertEqual(s.get('plan_status',{}).get('600519'),reason)
         self.assertEqual(len(s['positions']),1)
 
     def test_frozen_plan_outside_actual_limits_has_specific_status(self):
         self.account.set_enabled(True,now=clock())
         self.step(data=observation(price=10.1,lower_limit=10.05))
         s=self.account.snapshot()
-        self.assertEqual(s['plan_status']['600000'],'当日涨跌停范围内无可执行买价')
+        self.assertEqual(s['plan_status']['600519'],'当日涨跌停范围内无可执行买价')
         self.assertEqual(s['positions'],[])
     def test_t_plus_one_blocks_stop_or_profit_and_next_day_rechecks(self):
         self.buy();self.step(clock(second=10),data=observation(clock(second=10),price=8.9))
@@ -587,9 +647,9 @@ class ASharePaperTests(unittest.TestCase):
 
     def test_real_runner_checks_quote_against_time_after_network_fetch(self):
         self.account.set_enabled(True,now=clock())
-        runner=P.ASharePaperRunner(self.account,load_radar=radar,fetch=lambda symbols:{'600000':observation(clock(second=5))},calendar=lambda today:self.calendar)
+        runner=P.ASharePaperRunner(self.account,load_radar=radar,fetch=lambda symbols:{'600519':observation(clock(second=5))},calendar=lambda today:self.calendar)
         with patch.object(P,'milliseconds',side_effect=[clock(),clock(second=5)]):runner.tick()
-        self.assertIn('600000',self.account.snapshot()['pending'])
+        self.assertIn('600519',self.account.snapshot()['pending'])
 
     def test_runner_no_fetch_while_paused_and_nightly_scan_once(self):
         calls=[]

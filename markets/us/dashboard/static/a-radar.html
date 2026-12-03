@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="light" /><title>观市 · 明日盯盘</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23167960'/%3E%3Ctext x='20' y='28' text-anchor='middle' font-size='25' fill='white'%3E观%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/research.css?v=4" />
-  <link rel="stylesheet" href="/static/a-radar.css?v=4" />
+  <link rel="stylesheet" href="/static/a-radar.css?v=6" />
 </head>
 <body>
 <div class="workspace">
@@ -24,9 +24,11 @@
       <a href="/futures" target="_top"><span>▥</span>期货分析</a>
       <a href="/news" target="_top"><span>▤</span>资讯与事件</a>
     </nav>
-    <div class="watch-heading"><span class="sidebar-label">明日观察</span><span id="pin-count" class="count">0</span></div>
-    <div id="pin-list" class="watchlist tomorrow-pins" aria-label="明日观察列表"></div>
-    <p class="sidebar-hint">盘后选出信号股，盯住后第二天开盘直接点开看盘。<br>不会自动下单。</p>
+    <details id="saved-watch">
+      <summary class="sidebar-label">已盯股票 <span id="pin-count" class="count">0</span></summary>
+      <div id="pin-list" class="watchlist tomorrow-pins" aria-label="明日观察列表"></div>
+      <button id="btn-clear-pins" class="outline-button" type="button">清空已盯</button>
+    </details>
     <div class="sidebar-bottom"><span class="status-dot" id="service-dot"></span><div><strong id="service-label">本地雷达</strong><small>A 股次日观察</small></div><span class="local-tag">LOCAL</span></div>
   </aside>
   <div class="main-shell">
@@ -36,42 +38,45 @@
     </header>
     <main class="main-content radar-page">
       <div class="page-heading">
-        <div>
-          <p class="eyebrow">TOMORROW WATCH</p>
-          <h1>明天先看这些票。</h1>
-          <p class="heading-note">按最近收盘信号排序；点「盯住」加入侧栏，点名称进研究页看盘。</p>
-        </div>
-        <div class="radar-actions"><a class="outline-button" href="/a-paper">A股模拟 ↗</a>
-          <button id="btn-pin-all" class="outline-button" type="button">全部盯住</button>
-          <button id="btn-clear-pins" class="outline-button" type="button">清空明日观察</button>
+        <h1>明日盯盘</h1>
+        <div class="radar-actions">
           <button id="btn-refresh" class="primary-button" type="button">刷新名单 <span>↻</span></button>
         </div>
       </div>
 
-      <section class="panel radar-hero" aria-label="明日观察摘要">
-        <div class="radar-hero-main">
-          <p class="radar-kicker">信号日 <strong id="signal-date">—</strong></p>
-          <h2 id="observe-headline">下一交易日观察</h2>
-          <p id="market-label" class="radar-market">—</p>
+      <nav class="radar-views" aria-label="盯盘视图">
+        <button id="radar-view-featured" class="outline-button selected" type="button" aria-controls="featured-view" aria-pressed="true">明日精选</button>
+        <button id="radar-view-research" class="outline-button" type="button" aria-controls="research-view" aria-pressed="false">研究与回踩</button>
+      </nav>
+
+      <section id="featured-view" class="panel radar-board" aria-labelledby="manual-trend-title">
+        <div class="section-title">
+          <h2 id="manual-trend-title">手动观察 <span id="manual-trend-count" class="count">—</span></h2>
+          <button id="btn-pin-all" class="outline-button" type="button" disabled>盯住这几只</button>
         </div>
-        <div class="radar-hero-stats">
-          <div><span>优先</span><strong id="strategy-count">0</strong></div>
-          <div><span>观察</span><strong id="watch-count">0</strong></div>
-          <div><span>已盯</span><strong id="pinned-stat">0</strong></div>
-        </div>
+        <p id="manual-trend-status" class="connection-status" role="status">正在读取名单…</p>
+        <div id="manual-trend-list" class="radar-board-list"></div>
       </section>
 
+      <div id="research-view" hidden>
       <p id="radar-status" class="connection-status" role="status">正在读取名单…</p>
+      <p id="market-label" class="connection-status"></p>
+      <p class="heading-note">手动精选要求收盘守住上行 MA10、振幅至少 5%、日量至少为此前 20 日均量的 1.2 倍。最多 5 只，优先展示 50 元以下且靠近 MA10 的股票。</p>
+      <a class="outline-button" href="/a-paper">A 股模拟 ↗</a>
 
-      <section class="panel strength-panel" aria-labelledby="strength-title"><div class="strength-heading"><div><p class="eyebrow">EARLY STRENGTH · A SHARE</p><h2 id="strength-title">全市场走强雷达</h2><p>从初步转强到趋势延续，按形态发现个股。形态发现工具，持续上涨优势尚未验证；不触发模拟买入。</p></div><button id="strength-refresh" class="primary-button" type="button">扫描全市场 ↻</button></div><p id="strength-status" class="connection-status" role="status">正在读取走强名单…</p><div class="strength-summary"><div><span>信号日</span><strong id="strength-date">—</strong></div><div><span>有效日线 / 扫描范围</span><strong id="strength-coverage">—</strong></div><div><span>匹配个股</span><strong id="strength-total">—</strong></div><div><span>未就绪</span><strong id="strength-missing">—</strong></div></div><div id="strength-filters" class="strength-tabs" aria-label="走强形态筛选"><button data-pattern="all" class="selected">全部</button><button data-pattern="under50">50 元以下</button><button data-pattern="fresh">新入选</button><button data-pattern="macd">MACD 水上回踩</button><button data-pattern="base_recovery">底部修复 · 高风险</button><button data-pattern="early_ma20_reclaim">放量站回 MA20</button><button data-pattern="early_turn">初步转强</button><button data-pattern="steady_rise">连续走强</button><button data-pattern="volume_breakout">温和放量突破</button><button data-pattern="pullback_restart">回踩再启动</button><button data-pattern="monthly">月线向上</button><button data-pattern="weekly">一周研究候选</button><button data-pattern="tracking">趋势与历史跟踪 <span id="strength-tracking-count">0</span></button></div><div class="strength-tools"><label class="strength-search-label">查找个股<input id="strength-search" placeholder="名称或六位代码，可查未入选原因" maxlength="60"></label><label>排序<select id="strength-sort"><option value="score">形态匹配度</option><option value="early">最近首次命中</option><option value="return5">近5日涨幅</option><option value="volume">相对成交量</option></select></label></div><p id="strength-validation" class="radar-plan-note"></p><p id="strength-filter-note" class="radar-plan-note"></p><div id="strength-list" class="strength-list" aria-live="polite"></div><div class="strength-pages"><button id="strength-prev" class="outline-button">上一页</button><span id="strength-page">—</span><button id="strength-next" class="outline-button">下一页</button></div><details class="strength-method"><summary>筛选口径、覆盖和排除原因</summary><p>底部修复在MA20尚向下时检查近期短均线交叉，单独提示反转失败风险；放量站回 MA20 观察 50 元以下、前一日未站上 MA20、当日收复且成交量达到此前 20 日均量 1.2 倍的个股；初步转强关注近3日涨幅、短均线拐头与10日平台；连续走强关注近5日上涨家数、均线和量能；放量突破与回踩启动分别检查价格结构。只展示命中形态的股票，不以无信号个股凑数。</p><p>连续涨幅超过15%、MA20乖离超过12%或接近估算涨停时不作为新机会展示。评分表示固定规则匹配，不能当作上涨概率。首现是当前规则逐日截断的历史回看日期，不代表当时已发出提醒；仅限最近20根日线窗口。“信号后跟踪”只收录最近5根日线曾命中、当前不再符合的股票，与今日命中分开统计。</p><p id="strength-exclusions"></p><p id="strength-limitations"></p></details></section>
-      <section id="selection-panel" class="panel radar-board" hidden aria-labelledby="selection-title">
-        <div class="section-title"><h2 id="selection-title">沪深全市场反转观察候选</h2></div>
+      <details class="panel radar-board">
+        <summary>展开全市场形态研究</summary>
+      <section class="panel strength-panel" aria-labelledby="strength-title"><div class="strength-heading"><div><p class="eyebrow">EARLY STRENGTH · A SHARE</p><h2 id="strength-title">全市场走强雷达</h2><p>从初步转强到趋势延续，按形态发现个股。统一筛选收盘在 MA10 上方、振幅至少 5%、近 20 日估算日均成交额至少 1 亿元、当日量达到此前 20 日均量 1.2 倍的个股。每个标签优先展示最多 20 只。</p></div><button id="strength-refresh" class="primary-button" type="button">扫描全市场 ↻</button></div><p id="strength-status" class="connection-status" role="status">正在读取走强名单…</p><div class="strength-summary"><div><span>信号日</span><strong id="strength-date">—</strong></div><div><span>有效日线 / 扫描范围</span><strong id="strength-coverage">—</strong></div><div><span>优先展示 / 符合</span><strong id="strength-total">—</strong></div><div><span>未就绪</span><strong id="strength-missing">—</strong></div></div><div id="strength-filters" class="strength-tabs" aria-label="走强形态筛选"><button data-pattern="all" class="selected">全部</button><button data-pattern="under50">50 元以下</button><button data-pattern="fresh">新入选</button><button data-pattern="macd">MACD 水上回踩</button><button data-pattern="base_recovery">底部修复 · 高风险</button><button data-pattern="early_ma20_reclaim">放量站回 MA20</button><button data-pattern="early_turn">初步转强</button><button data-pattern="steady_rise">连续走强</button><button data-pattern="volume_breakout">温和放量突破</button><button data-pattern="pullback_restart">回踩再启动</button><button data-pattern="monthly">月线向上</button><button data-pattern="weekly">一周研究候选</button><button data-pattern="tracking">趋势与历史跟踪 <span id="strength-tracking-count">0</span></button></div><div class="strength-tools"><label class="strength-search-label">查找个股<input id="strength-search" placeholder="名称或六位代码，可查未入选原因" maxlength="60"></label><label>排序<select id="strength-sort"><option value="score">形态匹配度</option><option value="early">最近首次命中</option><option value="return5">近5日涨幅</option><option value="volume">相对成交量</option></select></label></div><p id="strength-validation" class="radar-plan-note"></p><p id="strength-filter-note" class="radar-plan-note"></p><div id="strength-list" class="strength-list" aria-live="polite"></div><div id="strength-pages" class="strength-pages"><button id="strength-prev" class="outline-button">上一页</button><span id="strength-page">—</span><button id="strength-next" class="outline-button">下一页</button></div><details class="strength-method"><summary>筛选口径、覆盖和排除原因</summary><p>底部修复在MA20尚向下时检查近期短均线交叉，单独提示反转失败风险；放量站回 MA20 观察 50 元以下、前一日未站上 MA20、当日收复且成交量达到此前 20 日均量 1.2 倍的个股；初步转强关注近3日涨幅、短均线拐头与10日平台；连续走强关注近5日上涨家数、均线和量能；放量突破与回踩启动分别检查价格结构。只展示命中形态的股票，不以无信号个股凑数。</p><p>连续涨幅超过15%、MA20乖离超过12%或接近估算涨停时不作为新机会展示。评分表示固定规则匹配，不能当作上涨概率。首现是当前规则逐日截断的历史回看日期，不代表当时已发出提醒；仅限最近20根日线窗口。“信号后跟踪”只收录最近5根日线曾命中、当前不再符合的股票，与今日命中分开统计。</p><p id="strength-exclusions"></p><p id="strength-limitations"></p></details></section>
+      </details>
+      <details id="selection-panel" class="panel radar-board" hidden>
+        <summary>展开反转研究候选</summary>
         <p id="selection-status" class="connection-status"></p>
         <p class="heading-note">研究候选尚未通过收益验证，不会触发模拟买入。盘中确认反转、后续报价仍在计划区且成本与风险检查通过，才有入场条件。</p>
         <div id="selection-list" class="radar-board-list"></div>
-      </section>
+      </details>
 
-      <section class="panel radar-board" aria-labelledby="board-title">
+      <details id="setup-board" class="panel radar-board">
+        <summary>展开回踩名单（<span id="strategy-count">0</span> 只策略候选，<span id="watch-count">0</span> 只观察）</summary>
         <div class="section-title">
           <h2 id="board-title">明日观察板</h2>
           <div class="radar-filter" role="tablist" aria-label="名单筛选">
@@ -85,12 +90,13 @@
           <span>#</span><span>股票</span><span>信号</span><span>收盘</span><span>操作</span>
         </div>
         <div id="board-list" class="radar-board-list"></div>
-      </section>
+      </details>
 
-      <div class="data-note"><span>ⓘ</span><p id="radar-limits">沪深主板、创业板与科创板普通 A 股 · 收盘判断、次日观察</p></div>
+      <div class="data-note"><span>ⓘ</span><p id="radar-limits">明日盯盘排除科创板、银行和保险 · 收盘判断、次日观察</p></div>
+      </div>
     </main>
   </div>
 </div>
-<script src="/static/strength-radar.js?v=4-3"></script><script src="/static/a-radar.js?v=5"></script>
+<script src="/static/strength-radar.js?v=4-8"></script><script src="/static/a-radar.js?v=10"></script>
 </body>
 </html>
