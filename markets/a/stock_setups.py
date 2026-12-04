@@ -10,6 +10,7 @@ EXECUTION_PLAN_REVISION='a-pullback-reachable-v1'
 MARKET_BUDGET_POLICY='hs300-ma20-budget-v1'
 FIXED_BUDGET_POLICY='a-paper-fixed-budget-v1'
 WEAK_MARKET_BUDGET_FACTOR=.5
+SELECTION_PRICE_CEILING = 60
 LABELS={'ma20_reclaim':'重返MA20确认','trend_pullback':'持续趋势回踩','volume_breakout':'放量突破确认'}
 PRIORITY=('trend_pullback','ma20_reclaim','volume_breakout')
 

@@ -33,7 +33,7 @@ import oversold_reversal as M
 from published_json import read_published_json
 from radar import FULL_MARKET_SCOPE
 from stock_setups import EXECUTION_PLAN_REVISION as SETUP_PLAN_REVISION
-from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, WEAK_MARKET_BUDGET_FACTOR, buy_interval_has_room, estimated_next_limits, paper_entry_exclusion
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, SELECTION_PRICE_CEILING, WEAK_MARKET_BUDGET_FACTOR, buy_interval_has_room, estimated_next_limits, paper_entry_exclusion
 CARRY_POLICY='a-paper-pullback-renew-once-v1'
 FOCUS_PRICE=50.
 FOCUS_DISTANCE_PCT=2.
@@ -187,6 +187,17 @@ def valid_quote(q,code,now,source=SOURCE):
             and finite(q.get('volume')) and q['volume']>0)
 
 
+def limit_up_book(quote):
+    upper = quote['upper_limit']
+    if not (quote['price'] == quote.get('bid') == upper and quote.get('ask') == 0):
+        return None
+    bid_lots = quote.get('bid_lots')
+    known = finite(bid_lots) and bid_lots >= 0
+    return dict(quote_at=quote['quote_at'], bid_lots=bid_lots if known else None,
+                amount=money(bid_lots*100*upper) if known else None,
+                volume_ratio=bid_lots/quote['volume'] if known else None)
+
+
 def historical_check(pack,q,now):
     rows=pack.get('daily') or []
     previous=[r for r in rows if r['date']<day(now)]
@@ -212,6 +223,7 @@ def approved_plans(radar,previous_day,now,*,historical_research=False):
         try:
             code=stock_code(row['code']);plan=row['trade_plan'];s=plan['sniper']
             if not historical_research and paper_entry_exclusion(code,row.get('name')):continue
+            if not historical_research and row['close'] >= SELECTION_PRICE_CEILING:continue
             mode=plan.get('entry_mode');module=ENTRY_RULES.get(mode)
             if mode not in (None,'legacy') and module is None:continue
             if module:
@@ -270,6 +282,8 @@ def renew_pullbacks(state, radar, calendar, load_history, now):
         closes=[b['close'] for b in history]
         average=sum(closes[-20:])/20
         last=history[-1]
+        if last['close'] >= SELECTION_PRICE_CEILING:
+            continue
         if not (abs(closes[-2]-plan['signal_close'])<=.011 and
                 last['close']>average>sum(closes[:20])/20 and
                 last['low']>plan['stop'] and last['high']<plan['target']):
@@ -366,11 +380,47 @@ class ASharePaperAccount:
         with self.transaction() as s:
             if s['enabled'] or s['positions']:raise ValueError('请先暂停且空仓，再修改参数')
             s.update(config=cfg,pending={},error=None,note='配置已保存；本金和历史保留，账户仍暂停')
+    def review_limit_up_exits(self,quotes,now):
+        current_day=day(now)
+        with self.transaction() as s:
+            for p in s['positions']:
+                if p.get('limit_up_checked_date')==current_day:
+                    continue
+                raw=quotes.get(p['code'])
+                if not raw:
+                    continue
+                stamp=raw.get('time')
+                if (not isinstance(stamp,datetime) or stamp.tzinfo is None
+                        or stamp.astimezone(BJ).date().isoformat()!=current_day
+                        or stamp.astimezone(BJ).hour<15 or stamp.timestamp()*1000>now):
+                    continue
+                price,volume=raw.get('price'),raw.get('volume')
+                upper,lower=raw.get('limits',(None,None))
+                if not (all(finite(x) for x in (price,volume,upper,lower)) and 0<lower<=price<=upper and volume>0):
+                    continue
+                book=limit_up_book(dict(raw,upper_limit=upper,quote_at=stamp.timestamp()*1000))
+                ask=raw.get('ask')
+                if price==upper and (not finite(ask) or (ask==0 and book is None)):
+                    continue
+                if (book is not None and raw.get('day_high')==raw.get('day_low')==upper
+                        and finite(p.get('target')) and price>=p['target']):
+                    p['limit_up_take_profit']=True
+                if not p.get('limit_up_take_profit'):
+                    p['limit_up_checked_date']=current_day
+                    continue
+                if book and book['volume_ratio'] is None:
+                    continue
+                hold=book is not None and book['volume_ratio']>=1
+                p['limit_up_checked_date']=current_day
+                p['limit_up_review']=dict(date=current_day,action='hold' if hold else 'sell',
+                                          close=price,quote_at=stamp.timestamp()*1000,book=book)
+                p['exit_status']='收盘封单充足，下一交易日继续持有' if hold else '收盘复核通过，下一交易日按报价卖出'
     def recover(self,now=None):
         with self.transaction() as s:
             s['pending']={};s['activated_at']=milliseconds() if now is None else now
             if self.source==SOURCE:
-                s['plans']=[p for p in s['plans'] if not paper_entry_exclusion(p['code'],p.get('name'))]
+                s['plans']=[p for p in s['plans'] if not paper_entry_exclusion(p['code'],p.get('name'))
+                            and p.get('signal_close',0) < SELECTION_PRICE_CEILING]
                 active_codes={p['code'] for p in s['plans']}
                 s['plan_status']={code:status for code,status in (s.get('plan_status') or {}).items() if code in active_codes}
             s['note']='服务已恢复，等待新的报价；不补造离线期间成交'
@@ -473,8 +523,26 @@ class ASharePaperAccount:
                         daily_position=dict(p,target=float('inf'))
                         reason=self.exit_reason(daily_position,q,rows)
                 else:reason=self.exit_reason(p,q,rows)
-                if prepare_only or not reason:continue
-                if day(ts)<=p['entry_day']:s['note']='T+1锁定：当前触发退出条件，当日新买不能卖出；后续重新核验策略';continue
+                if prepare_only:continue
+                if (self.source==SOURCE and reason=='target'
+                        and q.get('day_low')==q.get('day_high')==q['upper_limit']):
+                    book=limit_up_book(q)
+                    if book is not None:
+                        p['last_limit_up_book']=book
+                        p['limit_up_take_profit']=True
+                if self.source==SOURCE and p.get('limit_up_take_profit'):
+                    review=p.get('limit_up_review',{})
+                    valid_review=review.get('date')==prev
+                    if reason in (None,'target'):
+                        if valid_review and review.get('action')=='sell':
+                            reason='target_after_limit_up'
+                        else:
+                            p['exit_status']=('上一交易日复核继续持有，等今天收盘' if valid_review else '等收盘复核涨停封单')
+                            continue
+                if day(ts)<=p['entry_day']:
+                    if reason:s['note']='T+1锁定：当前触发退出条件，当日新买不能卖出；后续重新核验策略'
+                    continue
+                if not reason:continue
                 bid=q.get('bid')
                 if not finite(bid) or bid<=q['lower_limit']:issues.append(p['code']+'：跌停或买一缺失，无法模拟卖出');continue
                 price=self.fill(bid,False,p['costs'])
@@ -484,6 +552,10 @@ class ASharePaperAccount:
                     entry_price=p['entry_price'],exit_price=price,signal_date=p['signal_date'],stop=p['stop'],target=p['target'],
                     entry_costs=p['entry_costs'],exit_costs=fees,fees=money(p['entry_fee']+fees['total']),net_pnl=net,
                     return_pct=net/(p['entry_price']*p['shares']+p['entry_fee'])*100,reason=reason,plan=p['plan'],config=p['costs'])
+                if 'last_limit_up_book' in p:
+                    trade['last_limit_up_book']=p['last_limit_up_book']
+                if p.get('limit_up_review'):
+                    trade['limit_up_review']=p['limit_up_review']
                 s['cash']=money(s['cash']+notional-fees['total']);s['fees']=money(s['fees']+fees['total']);s['realized_pnl']=money(s['realized_pnl']+net)
                 s['total_trades']+=1;s['winning_trades']+=net>0;s['trades'].append(trade);s['positions'].remove(p)
                 s['note']='已按T+1与策略条件模拟卖出：'+p['code']
@@ -501,9 +573,19 @@ class ASharePaperAccount:
                     plan_status[code]=quote_issues.get(code,'等待有效报价')
                     continue
                 q,rows=checked[code];ask=q.get('ask');name=q.get('name','')
+                if self.source==SOURCE and plan['strategy_rule']=='volume_breakout':
+                    quote_time=datetime.fromtimestamp(q['quote_at']/1000,BJ)
+                    if quote_time.hour*60+quote_time.minute<9*60+35:
+                        plan_status[code]='放量突破计划等待首根5分钟K线结束'
+                        s['pending'].pop(code,None)
+                        continue
                 excluded_group=paper_entry_exclusion(code,name) if self.source==SOURCE else None
                 if excluded_group:
                     plan_status[code]='新买入范围排除'+excluded_group
+                    s['pending'].pop(code,None)
+                    continue
+                if self.source==SOURCE and rows[-1]['close'] >= SELECTION_PRICE_CEILING:
+                    plan_status[code]=f'信号日收盘达到{SELECTION_PRICE_CEILING}元'
                     s['pending'].pop(code,None)
                     continue
                 if 'ST' in name.upper() or '退' in name or rows[-1]['date']!=prev or abs(rows[-1]['close']-plan['signal_close'])>.011:
@@ -576,12 +658,13 @@ class ASharePaperAccount:
 
 
 class ASharePaperRunner:
-    def __init__(self,account,load_radar=load_radar,refresh=refresh_radar,fetch=None,calendar=market_calendar,renew=None,*,scan_scope=None):
+    def __init__(self,account,load_radar=load_radar,refresh=refresh_radar,fetch=None,calendar=market_calendar,renew=None,*,scan_scope=None,close_quotes=A.fetch_quotes):
         self.account=account;self.load_radar=load_radar;self.refresh=refresh;self.fetch=fetch;self.calendar=calendar
         self.error=None;self.lock=threading.Lock();self.thread=None;self.stop_event=threading.Event()
         self.last_tick_at=None
         self.renew=renew
         self.scan_scope=scan_scope
+        self.close_quotes=close_quotes
     def tick(self,now=None):
         explicit_now=now is not None
         now=milliseconds() if now is None else now;s=self.account.snapshot(now=now);self.error=None
@@ -591,6 +674,10 @@ class ASharePaperRunner:
         try:radar=self.load_radar()
         except (ValueError,OSError):radar={}
         if not session(now):
+            review_codes=[p['code'] for p in s['positions'] if p.get('limit_up_checked_date')!=day(now)]
+            if review_codes and local.weekday()<5 and local.hour*60+local.minute>=905:
+                try:self.account.review_limit_up_exits(self.close_quotes(review_codes),now)
+                except (ValueError,OSError) as exc:self.error='收盘封单复核失败：'+str(exc)[:140]
             retry_due=s.get('scan_error') and now>=s.get('scan_retry_after',0)
             revision_due=(s.get('scan_entry_revision')!=scan_revision() or s.get('scan_plan_revision')!=SETUP_PLAN_REVISION or s.get('scan_market_policy')!=FIXED_BUDGET_POLICY or s.get('scan_continuation_enabled') is not C.RELEASED or s.get('scan_reversal_enabled',False)!=(M.RELEASED or M.PAPER_TRIAL) or (self.scan_scope and (s.get('candidate_snapshot') or {}).get('universe_scope')!=self.scan_scope)) and not s.get('scan_error')
             if s['enabled'] and local.weekday()<5 and local.hour*60+local.minute>=910 and (s['scan_attempt_day']!=day(now) or retry_due or revision_due):
@@ -612,7 +699,7 @@ class ASharePaperRunner:
                 except Exception as exc:
                     with self.account.transaction() as state:
                         state.update(scan_error=str(exc)[:180],scan_retry_after=now+15*60*1000)
-            self.error=None;return
+            return
         try:calendar=self.calendar(day(now))
         except Exception as exc:calendar=[];self.error=str(exc)[:180]
         prev=previous_session(calendar,now)

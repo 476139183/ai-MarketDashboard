@@ -21,7 +21,7 @@ from large_universe import MIN_FLOAT_CAP_YI, exclusion_reason, quotes
 from published_json import read_published_json
 from trade_plan import build_trade_plan
 from stock_setups import VERSION as STRATEGY_VERSION, EXECUTION_PLAN_REVISION as PLAN_REVISION, LABELS as SETUP_LABELS, evaluate_setups, selected_setup, review_next_session_setups
-from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, paper_entry_exclusion
+from stock_setups import FIXED_BUDGET_POLICY, MARKET_BUDGET_POLICY, SELECTION_PRICE_CEILING, paper_entry_exclusion
 from strength_radar import TOMORROW_MIN_AMPLITUDE_PCT, manual_trend_watch
 import continuation as C
 import oversold_reversal as M
@@ -253,6 +253,10 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
         if not bars or bars[-1]['date'] != signal_date:
             excluded.append({'code': code, 'name': name, 'reason': '信号日日线未落地'})
             continue
+        close = float(bars[-1]['close'])
+        if close >= SELECTION_PRICE_CEILING:
+            excluded.append({'code': code, 'name': name, 'reason': f'信号日收盘达到{SELECTION_PRICE_CEILING}元'})
+            continue
         turnover = (sum(float(x['close']) * float(x['volume']) for x in bars[-20:]) / 20
                     if len(bars) >= 20 else None)
         continuation=C.build_plan(bars,benchmark,name) if enable_continuation and stock['board']!='北交所' else None
@@ -286,7 +290,6 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
             if trend:
                 manual_trends.append(trend)
         legacy_signals = [rule for rule in ('trend', 'reclaim', 'breakout') if entry_signal(bars, rule)]
-        close = float(bars[-1]['close'])
         setups = evaluate_setups(bars)
         if stock['board'] != '北交所':
             setups = review_next_session_setups(setups, close, code)
@@ -382,6 +385,7 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
             ('覆盖沪深主板和创业板普通A股，排除银行与保险；按风险标记、流通市值和成交额筛选'
              if full_market else '热榜股票池有幸存者/人气偏差，不是全市场扫描'),
             '收盘后判断、次日观察；点位为回踩预案，不等于自动下单或保证开盘可买',
+            f'只纳入信号日收盘低于{SELECTION_PRICE_CEILING}元的股票',
             '分型v2：重返MA20确认、持续趋势回踩、放量突破；各自检查量价与计划，仍属待验证研究规则',
             '按信号日收盘、常规涨跌幅和1档滑点检查次日价格可达性；盘中用实际涨跌停价复核',
             ('个股通过量价及回踩计划后进入候选；大盘状态仅供观察，次日仍须到价'

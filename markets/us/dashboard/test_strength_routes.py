@@ -17,6 +17,7 @@ class StrengthRoutes(unittest.TestCase):
   rows=[dict(code=code,close=10,metrics=dict(quality,amplitude_pct=6)) for code in ('688475','601077','601318')]
   rows.extend([dict(code='600519',close=10,metrics=dict(quality,amplitude_pct=4.99)),
                dict(code='000858',close=9,metrics=dict(quality,amplitude_pct=7)),
+               dict(code='600001',close=60,metrics=dict(quality,amplitude_pct=7)),
                dict(code='002226',close=10,metrics=quality)])
   keys=('items','tracking_items','monthly_items','weekly_items','macd_items')
   report={**{key:rows for key in keys},'lookup':{row['code']:{'stage':'data'} for row in rows}}
@@ -28,7 +29,8 @@ class StrengthRoutes(unittest.TestCase):
     for key in keys:
      self.assertEqual([row['code'] for row in result[key]],['002226'])
      self.assertEqual(result[key][0]['metrics']['amplitude_pct'],5)
-    self.assertEqual(list(result['lookup']),['600519','000858','002226'])
+    self.assertEqual(list(result['lookup']),['600519','000858','600001','002226'])
+    self.assertEqual(result['lookup']['600001']['stage'],'price')
    start.assert_called_once()
  def test_post_is_explicit_and_cross_origin_is_blocked(self):
   with patch.object(S.SERVICE,'start') as start,patch.object(S.SERVICE,'snapshot',return_value={'status':'running'}):

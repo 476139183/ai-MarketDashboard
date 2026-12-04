@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import weekly_strategy as W
 from published_json import read_published_json
 from macd_pullback import classify as classify_macd_pullback
+from stock_setups import SELECTION_PRICE_CEILING
 
 BJ=ZoneInfo('Asia/Shanghai')
 ROOT=Path(__file__).resolve().parents[2]
@@ -51,7 +52,7 @@ def passes_tomorrow_quality(close, metrics):
     turnover = metrics.get('avg_turnover20')
     volume_ratio = metrics.get('volume_ratio')
     return (all(_finite_number(x) for x in (close, ma10, amplitude, turnover, volume_ratio))
-            and close > ma10 and amplitude >= TOMORROW_MIN_AMPLITUDE_PCT
+            and ma10 < close < SELECTION_PRICE_CEILING and amplitude >= TOMORROW_MIN_AMPLITUDE_PCT
             and turnover >= TOMORROW_MIN_TURNOVER and volume_ratio >= TOMORROW_MIN_VOLUME_RATIO)
 
 

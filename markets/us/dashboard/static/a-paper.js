@@ -6,7 +6,7 @@
   const stamp=value=>Number.isFinite(value)?new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'未提供';
   const fields=['per_stock_budget','max_positions','exit_ma','slippage_ticks','commission_rate','min_commission','transfer_rate','stamp_rate'];
   const ratios=['commission_rate','transfer_rate','stamp_rate'];
-  const reasons={stop:'结构止损',target:'计划止盈',ma10_exit:'完整日线跌破退出均线',continuation_structure_exit:'两根完整15分钟线失守突破位与均价',oversold_reversal_failed:'完整日线失守原反转低点',oversold_reversal_recovered:'短期超跌已经修复'};
+  const reasons={stop:'结构止损',target:'计划止盈',target_after_limit_up:'收盘复核 · 次日止盈',ma10_exit:'完整日线跌破退出均线',continuation_structure_exit:'两根完整15分钟线失守突破位与均价',oversold_reversal_failed:'完整日线失守原反转低点',oversold_reversal_recovered:'短期超跌已经修复'};
   const modeName=p=>({continuation:'强势延续',trend_reclaim:'趋势回踩收复',oversold_reversal:'超跌反转'}[p?.entry_mode]||'回踩计划');
   let state=null,busy=false,dirty=false,formLoaded=false,timer,controller;
   function locks(verified=true){
@@ -70,7 +70,7 @@
       return `<span>${esc(p.name)} ${esc(p.code)} · ${label}${renewal}${budget}${status?' · '+esc(status):''}</span>`;
     }).join('');
     el('ap-position-note').textContent=state.valuation_fresh?'上次报价估值；新买持仓T+1解锁后仍需符合策略才卖出':'报价过期或口径待核对，保留上次估值，未假定可卖出';
-    el('ap-positions').innerHTML=state.positions.map(p=>`<tr><td>${esc(p.name)} ${esc(p.code)}<small>候选 ${esc(p.signal_date)} · ${modeName(p.plan)}</small>${p.entry_exclusion?`<small>${esc(p.entry_exclusion)} · 原持仓按策略退出</small>`:''}</td><td>${num(p.shares)} / ${num(p.sellable_shares)}<small>${p.sellable_shares?'满足T+1，仍须策略触发':'T+1锁定'}</small></td><td>${num(p.entry_price)}<small>${num(p.last_price)}</small></td><td>${num(p.stop)}<small>${p.plan?.entry_mode==='continuation'?'结构跟随退出':num(p.target)}</small></td><td>${num(p.unrealized_pnl)}</td><td>${stamp(p.entry_at)}</td><td>${stamp(p.quote_at)}</td></tr>`).join('');
+    el('ap-positions').innerHTML=state.positions.map(p=>`<tr><td>${esc(p.name)} ${esc(p.code)}<small>候选 ${esc(p.signal_date)} · ${modeName(p.plan)}</small>${p.entry_exclusion?`<small>${esc(p.entry_exclusion)} · 原持仓按策略退出</small>`:''}${p.exit_status?`<small>${esc(p.exit_status)}${p.limit_up_review?.book?.amount!=null?` · ${esc(p.limit_up_review.date)} 收盘封单 ${num(p.limit_up_review.book.amount/10000)} 万元`:p.last_limit_up_book?.amount!=null?` · 盘中封单 ${num(p.last_limit_up_book.amount/10000)} 万元`:''}</small>`:''}</td><td>${num(p.shares)} / ${num(p.sellable_shares)}<small>${p.sellable_shares?'满足T+1，仍须策略触发':'T+1锁定'}</small></td><td>${num(p.entry_price)}<small>${num(p.last_price)}</small></td><td>${num(p.stop)}<small>${p.plan?.entry_mode==='continuation'?'结构跟随退出':num(p.target)}</small></td><td>${num(p.unrealized_pnl)}</td><td>${stamp(p.entry_at)}</td><td>${stamp(p.quote_at)}</td></tr>`).join('');
     el('ap-positions-empty').hidden=state.positions.length>0;
     el('ap-trades').innerHTML=[...state.trades].reverse().map(t=>`<tr><td>${esc(t.name)} ${esc(t.code)}<small>${num(t.shares)} 股 · 候选 ${esc(t.signal_date)}</small></td><td>${num(t.entry_price)}<small>${num(t.exit_price)}</small></td><td>${stamp(t.entry_at)}</td><td>${stamp(t.exit_at)}</td><td>${esc(reasons[t.reason]||t.reason)}</td><td>${num(t.fees)}</td><td>${num(t.net_pnl)}<small>${num(t.return_pct)}%</small></td></tr>`).join('');
     el('ap-trades-empty').hidden=state.trades.length>0;

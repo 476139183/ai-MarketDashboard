@@ -29,9 +29,71 @@ def observation(now=None,price=9.99,symbol='600519',**updates):
 
 
 class ASharePaperTests(unittest.TestCase):
+    def test_board_opens_intraday_but_sells_on_next_session_after_close_review(self):
+        self.buy()
+        now = clock(day=10)
+        sealed = dict(day_high=13., day_low=13., bid=13., ask=0., bid_lots=200)
+        self.step(now, data=observation(now, price=13., **sealed), plans={})
+        position = self.account.snapshot(now=now)['positions'][0]
+        self.assertEqual(position['exit_status'], '等收盘复核涨停封单')
+        self.assertEqual(position['last_limit_up_book']['amount'], 260000)
+        now = clock(day=10, second=5)
+        self.step(now, data=observation(now, price=11.9, day_high=13., day_low=11.9), plans={})
+        self.assertEqual(len(self.account.snapshot(now=now)['positions']), 1)
+        close = datetime(2026,11,10,15,0,tzinfo=P.BJ)
+        reviews = {'600519':dict(price=11.9,bid=11.89,ask=11.90,limits=(13.,8.),volume=100,time=close)}
+        runner = P.ASharePaperRunner(self.account, load_radar=lambda: {}, close_quotes=lambda codes: reviews)
+        runner.tick(now=clock(day=10,hour=15)+5*60*1000)
+        reviewed = self.account.snapshot()['positions'][0]['limit_up_review']
+        self.assertEqual((reviewed['date'],reviewed['action']), ('2026-11-10','sell'))
+        next_day = clock(day=11)
+        self.step(next_day, data=observation(next_day,price=11.9), plans={},
+                  calendar=self.calendar+['2026-11-10','2026-11-11'])
+        state = self.account.snapshot(now=next_day)
+        self.assertEqual(state['positions'], [])
+        self.assertEqual(state['trades'][0]['reason'], 'target_after_limit_up')
+
+    def test_close_only_review_waits_for_queue_then_keeps_strong_board(self):
+        self.buy()
+        close = datetime(2026,11,10,15,0,tzinfo=P.BJ)
+        now = int(close.timestamp()*1000)+5*60*1000
+        quote = dict(price=13.,bid=13.,ask=0.,day_high=13.,day_low=13.,limits=(13.,8.),volume=100,time=close)
+        self.account.review_limit_up_exits({'600519':quote},now)
+        self.assertNotIn('limit_up_review',self.account.snapshot()['positions'][0])
+        self.account.review_limit_up_exits({'600519':dict(quote,bid_lots=200)},now)
+        review = self.account.snapshot()['positions'][0]['limit_up_review']
+        self.assertEqual(review['action'],'hold')
+        self.assertEqual(review['book']['volume_ratio'],2)
+        next_day = clock(day=11)
+        self.step(next_day,data=observation(next_day,price=12.1),plans={},
+                  calendar=self.calendar+['2026-11-10','2026-11-11'])
+        self.assertEqual(len(self.account.snapshot()['positions']),1)
+
+    def test_volume_breakout_waits_for_fresh_quotes_after_opening_five_minutes(self):
+        source = radar()
+        source['strategy_candidates'][0]['trade_plan']['strategy_rule'] = 'volume_breakout'
+        opening = clock() - 30*60*1000
+        self.account.set_enabled(True, now=opening)
+        for seconds in (5, 12, 300, 305):
+            now = opening + seconds*1000
+            self.account.step(source, self.calendar, {'600519': observation(now)}, now=now)
+            state = self.account.snapshot(now=now)
+            self.assertEqual(len(state['positions']), int(seconds==305))
+            if seconds<300:
+                self.assertEqual(state['pending'], {})
+
+    def test_price_ceiling_keeps_5999_and_blocks_60_for_forward_plans(self):
+        source = radar()
+        row = source['strategy_candidates'][0]
+        row['close'] = 59.99
+        self.assertEqual(len(P.approved_plans(source, '2026-11-06', clock())), 1)
+        row['close'] = 60
+        self.assertEqual(P.approved_plans(source, '2026-11-06', clock()), [])
+        self.assertEqual(len(P.approved_plans(source, '2026-11-06', clock(), historical_research=True)), 1)
+
     def test_two_percent_priority_keeps_the_other_price_groups(self):
         plans=[dict(code=code,signal_close=close,lower=9.9*scale,upper=10*scale)
-               for code,close,scale in [('far',10.7,1),('middle',10.3,1),('high',60,6),
+               for code,close,scale in [('far',10.7,1),('middle',10.3,1),('high',59,6),
                                         ('near',10.2,1),('just_outside',10.201,1)]]
         P.prioritize_live_plans(plans)
         self.assertEqual([p['code'] for p in plans],['near','middle','just_outside','far','high'])
@@ -407,23 +469,23 @@ class ASharePaperTests(unittest.TestCase):
         self.assertEqual(p['plan']['market_policy'],'hs300-ma20-budget-v1')
         self.assertLessEqual(p['shares']*p['entry_price']+p['entry_fee'],10000)
 
-    def test_live_weak_market_existing_plan_can_buy_200_shares_under_regular_budget(self):
+    def test_live_weak_market_existing_plan_can_use_regular_budget(self):
         code='600020'
         r=dict(radar(code=code),market_pass=False,market_policy='hs300-ma20-budget-v1')
         row=r['strategy_candidates'][0]
-        row.update(close=92.)
-        row['trade_plan']['sniper'].update(secondary_buy=90.72,ideal_buy=91.62,stop_loss=87.,take_profit=98.)
+        row.update(close=59.)
+        row['trade_plan']['sniper'].update(secondary_buy=57.72,ideal_buy=58.62,stop_loss=54.,take_profit=64.)
         self.account.set_enabled(True,now=clock())
         for second in (0,5):
             now=clock(second=second)
-            pack=observation(now,price=91.,symbol=code,previous_close=92.,lower_limit=73.6,upper_limit=110.4)
-            pack['daily'][-1]['close']=92.
+            pack=observation(now,price=58.,symbol=code,previous_close=59.,lower_limit=47.2,upper_limit=70.8)
+            pack['daily'][-1]['close']=59.
             self.account.step(r,self.calendar,{code:pack},now=now)
             if second==0:self.assertEqual(self.account.snapshot()['positions'],[])
         state=self.account.snapshot()
         self.assertEqual(len(state['positions']),1)
         position=state['positions'][0]
-        self.assertEqual(position['shares'],200)
+        self.assertEqual(position['shares'],300)
         self.assertEqual(position['plan']['budget_factor'],1.)
         self.assertEqual(position['plan']['market_policy'],'a-paper-fixed-budget-v1')
         self.assertEqual(state['candidate_snapshot']['market_policy'],'hs300-ma20-budget-v1')

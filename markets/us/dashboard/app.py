@@ -41,7 +41,7 @@ import radar as a_radar
 import selection_snapshot as a_selection
 import strength_radar as a_strength
 import market_review as a_review
-from stock_setups import BANK_CODES, INSURER_CODES, paper_entry_exclusion
+from stock_setups import BANK_CODES, INSURER_CODES, SELECTION_PRICE_CEILING, paper_entry_exclusion
 STATIC = ROOT / "static"
 WATCHLIST = ROOT / "watchlist.txt"
 ALERTS = ROOT / "cache" / "alerts.json"
@@ -115,7 +115,9 @@ def _load_watchlist() -> list:
 
 
 def _tomorrow_rows(rows):
-    return [row for row in rows or () if not paper_entry_exclusion(row['code'], row.get('name'))]
+    return [row for row in rows or ()
+            if not paper_entry_exclusion(row['code'], row.get('name'))
+            and (row.get('close') is None or row['close'] < SELECTION_PRICE_CEILING)]
 
 
 def _tomorrow_strength():
@@ -131,8 +133,15 @@ def _project_tomorrow_strength(report):
     lists = {}
     for key in keys:
         rows = []
-        for row in _tomorrow_rows(report.get(key)):
+        for row in report.get(key) or ():
             code = row['code']
+            if paper_entry_exclusion(code, row.get('name')):
+                continue
+            close = row.get('close')
+            if isinstance(close, (int, float)) and close >= SELECTION_PRICE_CEILING:
+                lookup[code] = dict(name=row.get('name'), stage='price',
+                                    reason=f'信号日收盘达到{SELECTION_PRICE_CEILING}元')
+                continue
             metrics = row.get('metrics') or {}
             if code not in amplitude_by_code:
                 amplitude = metrics.get('amplitude_pct')
