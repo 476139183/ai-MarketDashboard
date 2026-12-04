@@ -52,6 +52,19 @@ class StrengthTests(unittest.TestCase):
         future = dict(rows[-1], date=(date.fromisoformat(day) + timedelta(days=1)).isoformat(), close=1)
         self.assertEqual(S.manual_trend_watch(stock, rows + [future], day, calendar), result)
 
+    def test_strong_watch_includes_a_quiet_day_in_a_sustained_trend(self):
+        rows = bars()
+        for index, row in enumerate(rows):
+            close = 12 * 1.012 ** index
+            row.update(open=close*.99, high=close*1.01, low=close*.98, close=close, volume=10_000_000)
+        day = rows[-1]['date']
+        calendar = [row['date'] for row in rows]
+        stock = dict(code='600519', name='趋势样例', board='主板')
+        self.assertIsNone(S.manual_trend_watch(stock, rows, day, calendar))
+        observation = S.manual_trend_watch(stock, rows, day, calendar, include_strong=True)
+        self.assertTrue(observation['strong_watch'])
+        self.assertFalse(observation['near_watch'])
+
     def test_weekly_candidate_requires_completed_monthly_uptrend(self):
         from test_stock_setups import rising
         rows=rising()

@@ -106,6 +106,10 @@
     return `<span class="${cls}">${text}</span>`;
   }
 
+  function changeText(value) {
+    return Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '—';
+  }
+
   function planBlock(row) {
     const s = row.sniper || row.trade_plan?.sniper;
     if (!s) return '<p class="radar-plan-note">暂无次日点位（日线不足）</p>';
@@ -165,6 +169,7 @@
   function paint(data) {
     radar = data;
     el('market-label').textContent = data.market_label || '—';
+    el('setup-summary-date').textContent = data.signal_date ? ` · ${data.signal_date}` : '';
     el('strategy-count').textContent = String(data.strategy_count ?? 0);
     el('watch-count').textContent = String(data.watch_count ?? 0);
     if (data.signal_date && pins.signal_date && pins.signal_date !== data.signal_date && (pins.items || []).length) {
@@ -188,6 +193,7 @@
     renderPins();
     renderBoard();
     renderManualTrend(data.manual_trend_watch, data.signal_date, data.status, data.error);
+    renderResearchTrends(data.manual_trend_watch);
     renderSelection(data.selection_research);
   }
 
@@ -207,16 +213,34 @@
       link.textContent = `${row.name} ${row.code}`;
       const metrics = document.createElement('p');
       metrics.className = 'radar-plan-note';
-      metrics.textContent = `收盘 ${row.close} · MA10 ${row.ma10} · 量比 ${row.volume_ratio} 倍 · 振幅 ${Number(row.amplitude_pct).toFixed(2)}%`;
+      if (row.watch_kind === 'strong_trend') {
+        metrics.textContent = `强趋势观察 · 收盘 ${row.close} · 近5日 ${changeText(row.return5)} · 近20日 ${changeText(row.return20)} · MA5 ${row.ma5} · ${row.extended ? '短线偏热，等回踩' : '关注回踩确认'}`;
+      } else {
+        const label = row.watch_kind === 'near_ma10' ? '接近 MA10 · ' : '';
+        metrics.textContent = `${label}收盘 ${row.close} · MA10 ${row.ma10} · 量比 ${row.volume_ratio} 倍 · 振幅 ${Number(row.amplitude_pct).toFixed(2)}%`;
+      }
       item.appendChild(link);
       item.appendChild(metrics);
       return item;
     }));
   }
 
+  function renderResearchTrends(rows) {
+    const strong = (rows || []).filter(row => row.watch_kind === 'strong_trend');
+    el('research-trend').hidden = !strong.length;
+    el('research-trend-list').replaceChildren(...strong.map(row => {
+      const link = document.createElement('a');
+      link.className = 'outline-button';
+      link.href = '/research?symbol=' + encodeURIComponent(row.code);
+      link.textContent = `${row.name} ${row.code} · 近20日 ${changeText(row.return20)}`;
+      return link;
+    }));
+  }
+
   function renderSelection(screen) {
     el('selection-panel').hidden=!screen;
     if(!screen)return;
+    el('selection-summary-date').textContent = ` · 历史研究 ${screen.signal_date}`;
     const stages={candidate:'盘后候选',security:'风险证券',suspended:'停牌',data:'数据未就绪',liquidity:'流动性不足',market:'指数急跌防守',range:'价格区间不足',oversold:'未达超跌条件',recovery:'收复不足',plan:'计划空间不足'};
     el('selection-status').textContent=`信号日 ${screen.signal_date} · 沪深名单 ${screen.total} 只 · 本页展示 ${screen.visible_candidate_count ?? screen.candidate_count} 只 · `+Object.entries(screen.stages||{}).map(([k,v])=>`${stages[k]||k} ${v}`).join('；');
     const rows=(screen.candidates||[]).map(row=>{

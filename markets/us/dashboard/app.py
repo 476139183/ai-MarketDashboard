@@ -170,7 +170,9 @@ def _radar_payload():
     manual = cached.get('manual_trend_watch') if cached.get('manual_trend_min_amplitude_pct') == a_strength.TOMORROW_MIN_AMPLITUDE_PCT else None
     research = a_selection.load()
     if research is not None:
-        shown = _tomorrow_rows(research.get('candidates'))
+        shown = [row for row in _tomorrow_rows(research.get('candidates'))
+                 if isinstance((row.get('plan') or {}).get('signal_close'), (int, float))
+                 and 0 < row['plan']['signal_close'] < SELECTION_PRICE_CEILING]
         research = {**research, 'candidates': shown, 'visible_candidate_count': len(shown)}
     return {**cached, 'configured_strategy_version': a_radar.STRATEGY_VERSION,
             'strategy_candidates': candidates, 'strategy_count': len(candidates),

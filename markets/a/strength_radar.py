@@ -162,22 +162,31 @@ def _evaluate_daily(stock, rows, signal_date, *, calendar=None, checked_history=
                    else '近5日上涨偏快，留意回踩' if ret5>8 else '与市场指数及事件分别核对，不代表后续必涨'))
 
 
-def manual_trend_watch(stock, rows, signal_date, calendar):
+def manual_trend_watch(stock, rows, signal_date, calendar, *, include_strong=False):
     rows = [row for row in rows if row['date'] <= signal_date]
     result = _evaluate_daily(stock, rows, signal_date, calendar=calendar)
-    if result['stage'] not in ('matched', 'shape') or not result['trend_context']['active']:
+    if result['stage'] not in ('matched', 'shape', 'extended', 'locked') or not result['trend_context']['active']:
         return None
     metrics = result['metrics']
     close = result['close']
     ma10 = sum(row['close'] for row in rows[-10:]) / 10
     volume_ratio = rows[-1]['volume'] / (sum(row['volume'] for row in rows[-21:-1]) / 20)
-    if (ma10 <= sum(row['close'] for row in rows[-15:-5]) / 10
-            or not passes_tomorrow_quality(close, dict(metrics, ma10=ma10, volume_ratio=volume_ratio))):
+    rising_ma10=ma10 > sum(row['close'] for row in rows[-15:-5]) / 10
+    near_watch=(rising_ma10 and result['stage'] in ('matched', 'shape')
+                and passes_tomorrow_quality(close, dict(metrics, ma10=ma10, volume_ratio=volume_ratio)))
+    strong_watch=(include_strong and rising_ma10 and 0 < close < SELECTION_PRICE_CEILING
+                  and close > metrics['ma5'] and metrics['return5'] >= 5 and metrics['return20'] >= 12
+                  and metrics['up_days5'] >= 3 and metrics['avg_turnover20'] >= TOMORROW_MIN_TURNOVER)
+    if not (near_watch or strong_watch):
         return None
-    return dict(code=stock['code'], name=stock['name'], close=close, ma10=metrics['ma10'],
+    item = dict(code=stock['code'], name=stock['name'], close=close, ma10=metrics['ma10'],
                 ma20=metrics['ma20'], distance_ma10_pct=round((close/ma10-1)*100, 2),
                 volume_ratio=metrics['volume_ratio'], amplitude_pct=metrics['amplitude_pct'], return20=metrics['return20'],
                 turnover20=metrics['avg_turnover20'])
+    if include_strong:
+        item.update(near_watch=near_watch,strong_watch=strong_watch,return5=metrics['return5'],
+                    ma5=metrics['ma5'],extended=result['stage'] in ('extended', 'locked'))
+    return item
 
 
 def evaluate(stock,rows,signal_date,monthly_rows=None,calendar=None):

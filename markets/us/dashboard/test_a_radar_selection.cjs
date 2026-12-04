@@ -9,6 +9,7 @@ function page(pins=null){
 test('全市场研究明确显示日期与缺失数据，不能冒充可执行候选，名称用文本渲染',async()=>{
  const p=page();p.reply({strategy_candidates:[],watch_pool:[],selection_research:{signal_date:'2026-11-11',total:5224,candidate_count:1,stages:{candidate:1,data:5223},candidates:[{name:'<img src=x>',code:'601628',plan:{signal_close:34.7,sniper:{secondary_buy:34.42,ideal_buy:35.05,stop_loss:34.18,take_profit:35.26}}}]}});
  await p.settle();assert.equal(p.nodes.get('selection-panel').hidden,false);assert.match(p.nodes.get('selection-status').textContent,/2026-11-11.*5224.*数据未就绪 5223/);
+ assert.match(p.nodes.get('selection-summary-date').textContent,/历史研究 2026-11-11/);
  const row=p.nodes.get('selection-list').children[0];assert.equal(row.children[0].textContent,'<img src=x> 601628');assert.equal(row.children[0].innerHTML,'');assert.match(row.children[1].textContent,/等待盘中确认/);
  assert.equal(p.requests.length,1);assert.equal(p.requests[0].options.method,undefined);
 });
@@ -29,11 +30,22 @@ test('强趋势手动观察独立展示盘后排名和 MA10',async()=>{
  ]});
  await p.settle();
  assert.equal(p.nodes.get('manual-trend-status').textContent,'2026-12-03收盘');
+ assert.match(p.nodes.get('setup-summary-date').textContent,/2026-12-03/);
  assert.equal(p.nodes.get('manual-trend-count').textContent,'1');
  const item=p.nodes.get('manual-trend-list').children[0];
  assert.equal(item.children[0].href,'/research?symbol=002226');
  assert.match(item.children[1].textContent,/MA10 6.5.*量比 1.3 倍.*振幅 5.00%/);
  assert.equal(p.nodes.get('board-list').children.length,0);
+});
+test('持续强趋势在精选和研究与回踩均可直接查看',async()=>{
+ const p=page();
+ p.reply({signal_date:'2026-12-04',strategy_candidates:[],watch_pool:[],manual_trend_watch:[
+  {name:'趋势观察股',code:'600410',watch_kind:'strong_trend',close:27.5,return5:25,return20:45,ma5:25,extended:true}
+ ]});
+ await p.settle();
+ assert.match(p.nodes.get('manual-trend-list').children[0].children[1].textContent,/强趋势观察.*等回踩/);
+ assert.equal(p.nodes.get('research-trend').hidden,false);
+ assert.equal(p.nodes.get('research-trend-list').children[0].href,'/research?symbol=600410');
 });
 
 test('默认只展开手动精选，批量盯住只加入精选',async()=>{

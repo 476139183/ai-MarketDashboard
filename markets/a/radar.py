@@ -31,6 +31,7 @@ HOT = Path(__file__).resolve().parent / 'hot-universe.json'
 BJ = ZoneInfo('Asia/Shanghai')
 FULL_MARKET_SCOPE = 'sh_sz_main_chinext_no_banks_insurers'
 MANUAL_TREND_LIMIT = 5
+STRONG_TREND_WATCH_LIMIT = 2
 _FULL_SCAN_LOCK = Lock()
 RULE_LABEL = {'trend': '重返MA20（原信号）', 'reclaim': '收复均线（原信号）', 'breakout': '突破前高（原信号）', **SETUP_LABELS}
 
@@ -172,6 +173,16 @@ def scan(*, force_hot=False, workers=12, max_stocks=None, enable_continuation=No
     return _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, market_policy, False)
 
 
+def select_manual_watch(rows):
+    strong = sorted((row for row in rows if row['strong_watch']),
+                    key=lambda row: (-row['return20'], -row['return5'], row['code']))
+    featured = [dict(row, watch_kind='strong_trend') for row in strong[:STRONG_TREND_WATCH_LIMIT]]
+    featured_codes = {row['code'] for row in featured}
+    near = sorted((row for row in rows if row['near_watch'] and row['code'] not in featured_codes),
+                  key=lambda row: (row['close']>=50, row['distance_ma10_pct'], -row['turnover20'], row['code']))
+    return featured + [dict(row, watch_kind='near_ma10') for row in near[:MANUAL_TREND_LIMIT-len(featured)]]
+
+
 def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, market_policy, full_market):
     if enable_continuation is None:enable_continuation=C.RELEASED
     if enable_reversal is None:enable_reversal=M.RELEASED or M.PAPER_TRIAL
@@ -286,7 +297,7 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
             excluded.append({'code': code, 'name': name, 'reason': issue})
             continue
         if full_market and not paper_entry_exclusion(code, name):
-            trend = manual_trend_watch(dict(stock, name=name), bars, signal_date, calendar)
+            trend = manual_trend_watch(dict(stock, name=name), bars, signal_date, calendar, include_strong=True)
             if trend:
                 manual_trends.append(trend)
         legacy_signals = [rule for rule in ('trend', 'reclaim', 'breakout') if entry_signal(bars, rule)]
@@ -341,7 +352,6 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
     excluded=[r for r in excluded if r['code'] not in added]
     strategy.sort(key=lambda x: (x['trade_plan'].get('entry_mode')=='continuation',x['code']))
     watch.sort(key=lambda x: x['code'])
-    manual_trends.sort(key=lambda row: (row['close']>=50, row['distance_ma10_pct'], -row['turnover20'], row['code']))
     payload = {
         'title': 'A股盘后雷达',
         'signal_date': signal_date,
@@ -376,7 +386,7 @@ def _scan(force_hot, workers, max_stocks, enable_continuation, enable_reversal, 
         'watch_count': len(watch),
         'strategy_candidates': strategy,
         'watch_pool': watch,
-        'manual_trend_watch': manual_trends[:MANUAL_TREND_LIMIT] if full_market else None,
+        'manual_trend_watch': select_manual_watch(manual_trends) if full_market else None,
         'manual_trend_matched_count': len(manual_trends) if full_market else None,
         'manual_trend_min_amplitude_pct': TOMORROW_MIN_AMPLITUDE_PCT if full_market else None,
         'excluded_count': len(excluded) + len(rejected),
