@@ -1,0 +1,188 @@
+{
+  "whole": {
+    "base": {
+      "events": 169,
+      "touch": 56,
+      "entry": 38,
+      "net_d2": {
+        "n": 27,
+        "winners": 11,
+        "mean": -1.4887
+      },
+      "net_d3": {
+        "n": 21,
+        "winners": 8,
+        "mean": -2.691
+      },
+      "net_d5": {
+        "n": 8,
+        "winners": 5,
+        "mean": 0.1821
+      }
+    },
+    "midpoint": {
+      "events": 169,
+      "touch": 56,
+      "entry": 26,
+      "net_d2": {
+        "n": 21,
+        "winners": 9,
+        "mean": -1.7131
+      },
+      "net_d3": {
+        "n": 16,
+        "winners": 6,
+        "mean": -3.7735
+      },
+      "net_d5": {
+        "n": 4,
+        "winners": 2,
+        "mean": -2.3245
+      }
+    },
+    "reclaim": {
+      "events": 169,
+      "touch": 56,
+      "entry": 24,
+      "net_d2": {
+        "n": 19,
+        "winners": 9,
+        "mean": -1.6226
+      },
+      "net_d3": {
+        "n": 15,
+        "winners": 6,
+        "mean": -3.9482
+      },
+      "net_d5": {
+        "n": 4,
+        "winners": 2,
+        "mean": -2.3874
+      }
+    }
+  },
+  "early": {
+    "base": {
+      "events": 99,
+      "touch": 31,
+      "entry": 22,
+      "net_d2": {
+        "n": 20,
+        "winners": 7,
+        "mean": -2.3346
+      },
+      "net_d3": {
+        "n": 21,
+        "winners": 8,
+        "mean": -2.691
+      },
+      "net_d5": {
+        "n": 8,
+        "winners": 5,
+        "mean": 0.1821
+      }
+    },
+    "midpoint": {
+      "events": 99,
+      "touch": 31,
+      "entry": 17,
+      "net_d2": {
+        "n": 15,
+        "winners": 5,
+        "mean": -2.8566
+      },
+      "net_d3": {
+        "n": 16,
+        "winners": 6,
+        "mean": -3.7735
+      },
+      "net_d5": {
+        "n": 4,
+        "winners": 2,
+        "mean": -2.3245
+      }
+    },
+    "reclaim": {
+      "events": 99,
+      "touch": 31,
+      "entry": 16,
+      "net_d2": {
+        "n": 14,
+        "winners": 5,
+        "mean": -2.7604
+      },
+      "net_d3": {
+        "n": 15,
+        "winners": 6,
+        "mean": -3.9482
+      },
+      "net_d5": {
+        "n": 4,
+        "winners": 2,
+        "mean": -2.3874
+      }
+    }
+  },
+  "late": {
+    "base": {
+      "events": 70,
+      "touch": 25,
+      "entry": 16,
+      "net_d2": {
+        "n": 7,
+        "winners": 4,
+        "mean": 0.928
+      },
+      "net_d3": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      },
+      "net_d5": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      }
+    },
+    "midpoint": {
+      "events": 70,
+      "touch": 25,
+      "entry": 9,
+      "net_d2": {
+        "n": 6,
+        "winners": 4,
+        "mean": 1.1459
+      },
+      "net_d3": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      },
+      "net_d5": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      }
+    },
+    "reclaim": {
+      "events": 70,
+      "touch": 25,
+      "entry": 8,
+      "net_d2": {
+        "n": 5,
+        "winners": 4,
+        "mean": 1.5635
+      },
+      "net_d3": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      },
+      "net_d5": {
+        "n": 0,
+        "winners": 0,
+        "mean": null
+      }
+    }
+  }
+}

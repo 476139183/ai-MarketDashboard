@@ -1,0 +1,981 @@
+{
+  "execution_enabled": false,
+  "profile": "without_volume_breakout",
+  "results": {
+    "whole": {
+      "summary": {
+        "initial_capital": 100000.0,
+        "end_equity": 100311.76,
+        "return_pct": 0.31175999999999426,
+        "monthly_equivalent_pct": 0.7314648385433387,
+        "max_drawdown_pct": 0.9148216912073067,
+        "closed_trades": 2,
+        "win_rate_pct": 50.0,
+        "fees": 49.24,
+        "start": "2026-11-26",
+        "end": "2026-12-08",
+        "calendar_days": 13
+      },
+      "counts": {
+        "candidates": 63,
+        "complete_candidate_minutes": 63,
+        "confirmation_events": 0,
+        "missing_candidate_minutes": 0
+      },
+      "buys": 4,
+      "trades": [
+        {
+          "code": "603983",
+          "name": "丸美生物",
+          "shares": 600,
+          "entry_at": 1796280600002,
+          "exit_at": 1796607300002,
+          "entry_price": 28.82,
+          "exit_price": 28.14,
+          "signal_date": "2026-12-02",
+          "stop": 25.35,
+          "target": 34.73,
+          "entry_costs": {
+            "commission": 5.19,
+            "transfer": 0.17,
+            "stamp": 0.0,
+            "total": 5.36
+          },
+          "exit_costs": {
+            "commission": 5.07,
+            "transfer": 0.17,
+            "stamp": 8.44,
+            "total": 13.68
+          },
+          "fees": 19.04,
+          "net_pnl": -427.04,
+          "return_pct": -2.468816050541817,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "603983",
+            "name": "丸美生物",
+            "signal_date": "2026-12-02",
+            "generated_at": "2026-12-02T15:11:31+08:00",
+            "lower": 28.57,
+            "upper": 28.85,
+            "stop": 25.35,
+            "target": 34.73,
+            "signal_close": 30.13,
+            "key": "2026-12-02:603983",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 27.12,
+              "upper": 33.14
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          }
+        },
+        {
+          "code": "600206",
+          "name": "有研新材",
+          "shares": 400,
+          "entry_at": 1796607900002,
+          "exit_at": 1796693700002,
+          "entry_price": 41.29,
+          "exit_price": 41.47,
+          "signal_date": "2026-12-04",
+          "stop": 36.15,
+          "target": 51.08,
+          "entry_costs": {
+            "commission": 5.0,
+            "transfer": 0.17,
+            "stamp": 0.0,
+            "total": 5.17
+          },
+          "exit_costs": {
+            "commission": 5.0,
+            "transfer": 0.17,
+            "stamp": 8.29,
+            "total": 13.46
+          },
+          "fees": 18.63,
+          "net_pnl": 53.37,
+          "return_pct": 0.32304007524890793,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "600206",
+            "name": "有研新材",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 40.93,
+            "upper": 41.33,
+            "stop": 36.15,
+            "target": 51.08,
+            "signal_close": 41.82,
+            "key": "2026-12-03:600206",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 37.64,
+              "upper": 46.0
+            },
+            "original_signal_date": "2026-12-03",
+            "revalidated_on": "2026-12-04",
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          }
+        }
+      ],
+      "positions": [
+        {
+          "code": "002312",
+          "name": "川发龙蟒",
+          "shares": 2900,
+          "entry_price": 6.77,
+          "entry_at": 1796354400002,
+          "entry_day": "2026-12-04",
+          "entry_fee": 6.09,
+          "entry_costs": {
+            "commission": 5.89,
+            "transfer": 0.2,
+            "stamp": 0.0,
+            "total": 6.09
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-03",
+          "plan": {
+            "code": "002312",
+            "name": "川发龙蟒",
+            "signal_date": "2026-12-03",
+            "generated_at": "2026-12-03T16:34:58+08:00",
+            "lower": 6.71,
+            "upper": 6.77,
+            "stop": 6.35,
+            "target": 7.49,
+            "signal_close": 7.06,
+            "key": "2026-12-03:002312",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "ma20_reclaim",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 6.35,
+              "upper": 7.77
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 6.35,
+          "target": 7.49,
+          "last_price": 6.9,
+          "quote_at": 1796713200000,
+          "valuation_blocked": false,
+          "unrealized_pnl": 370.91,
+          "sellable_shares": 2900
+        },
+        {
+          "code": "600150",
+          "name": "中国船舶",
+          "shares": 500,
+          "entry_price": 35.31,
+          "entry_at": 1796607300002,
+          "entry_day": "2026-12-07",
+          "entry_fee": 5.48,
+          "entry_costs": {
+            "commission": 5.3,
+            "transfer": 0.18,
+            "stamp": 0.0,
+            "total": 5.48
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-04",
+          "plan": {
+            "code": "600150",
+            "name": "中国船舶",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 34.99,
+            "upper": 35.33,
+            "stop": 33.83,
+            "target": 37.8,
+            "signal_close": 35.45,
+            "key": "2026-12-04:600150",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 31.91,
+              "upper": 39.0
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 33.83,
+          "target": 37.8,
+          "last_price": 35.95,
+          "quote_at": 1796713200000,
+          "valuation_blocked": false,
+          "unrealized_pnl": 314.52,
+          "sellable_shares": 500
+        }
+      ],
+      "curve": [
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-27",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-30",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-01",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-02",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-03",
+          "equity": 100138.64
+        },
+        {
+          "date": "2026-12-04",
+          "equity": 99222.55
+        },
+        {
+          "date": "2026-12-07",
+          "equity": 100136.22
+        },
+        {
+          "date": "2026-12-08",
+          "equity": 100311.76
+        }
+      ]
+    },
+    "early": {
+      "summary": {
+        "initial_capital": 100000.0,
+        "end_equity": 99222.55,
+        "return_pct": -0.7774500000000018,
+        "monthly_equivalent_pct": -2.605034648519089,
+        "max_drawdown_pct": 0.9148216912073067,
+        "closed_trades": 0,
+        "win_rate_pct": null,
+        "fees": 11.45,
+        "start": "2026-11-26",
+        "end": "2026-12-04",
+        "calendar_days": 9
+      },
+      "counts": {
+        "candidates": 38,
+        "complete_candidate_minutes": 38,
+        "confirmation_events": 0,
+        "missing_candidate_minutes": 0
+      },
+      "buys": 2,
+      "trades": [],
+      "positions": [
+        {
+          "code": "603983",
+          "name": "丸美生物",
+          "shares": 600,
+          "entry_price": 28.82,
+          "entry_at": 1796280600002,
+          "entry_day": "2026-12-03",
+          "entry_fee": 5.36,
+          "entry_costs": {
+            "commission": 5.19,
+            "transfer": 0.17,
+            "stamp": 0.0,
+            "total": 5.36
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-02",
+          "plan": {
+            "code": "603983",
+            "name": "丸美生物",
+            "signal_date": "2026-12-02",
+            "generated_at": "2026-12-02T15:11:31+08:00",
+            "lower": 28.57,
+            "upper": 28.85,
+            "stop": 25.35,
+            "target": 34.73,
+            "signal_close": 30.13,
+            "key": "2026-12-02:603983",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 27.12,
+              "upper": 33.14
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 25.35,
+          "target": 34.73,
+          "last_price": 27.93,
+          "quote_at": 1796367600000,
+          "valuation_blocked": false,
+          "unrealized_pnl": -539.36,
+          "sellable_shares": 600
+        },
+        {
+          "code": "002312",
+          "name": "川发龙蟒",
+          "shares": 2900,
+          "entry_price": 6.77,
+          "entry_at": 1796354400002,
+          "entry_day": "2026-12-04",
+          "entry_fee": 6.09,
+          "entry_costs": {
+            "commission": 5.89,
+            "transfer": 0.2,
+            "stamp": 0.0,
+            "total": 6.09
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-03",
+          "plan": {
+            "code": "002312",
+            "name": "川发龙蟒",
+            "signal_date": "2026-12-03",
+            "generated_at": "2026-12-03T16:34:58+08:00",
+            "lower": 6.71,
+            "upper": 6.77,
+            "stop": 6.35,
+            "target": 7.49,
+            "signal_close": 7.06,
+            "key": "2026-12-03:002312",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "ma20_reclaim",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 6.35,
+              "upper": 7.77
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 6.35,
+          "target": 7.49,
+          "last_price": 6.69,
+          "quote_at": 1796367600000,
+          "valuation_blocked": false,
+          "unrealized_pnl": -238.09,
+          "sellable_shares": 0
+        }
+      ],
+      "curve": [
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-27",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-30",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-01",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-02",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-03",
+          "equity": 100138.64
+        },
+        {
+          "date": "2026-12-04",
+          "equity": 99222.55
+        }
+      ]
+    },
+    "late": {
+      "summary": {
+        "initial_capital": 100000.0,
+        "end_equity": 99293.36,
+        "return_pct": -0.7066400000000028,
+        "monthly_equivalent_pct": -10.230376936062191,
+        "max_drawdown_pct": 0.7066399999999995,
+        "closed_trades": 2,
+        "win_rate_pct": 50.0,
+        "fees": 42.64,
+        "start": "2026-12-07",
+        "end": "2026-12-08",
+        "calendar_days": 2
+      },
+      "counts": {
+        "candidates": 25,
+        "complete_candidate_minutes": 25,
+        "confirmation_events": 0,
+        "missing_candidate_minutes": 0
+      },
+      "buys": 3,
+      "trades": [
+        {
+          "code": "600206",
+          "name": "有研新材",
+          "shares": 400,
+          "entry_at": 1796607900002,
+          "exit_at": 1796693700002,
+          "entry_price": 41.29,
+          "exit_price": 41.47,
+          "signal_date": "2026-12-04",
+          "stop": 36.15,
+          "target": 51.08,
+          "entry_costs": {
+            "commission": 5.0,
+            "transfer": 0.17,
+            "stamp": 0.0,
+            "total": 5.17
+          },
+          "exit_costs": {
+            "commission": 5.0,
+            "transfer": 0.17,
+            "stamp": 8.29,
+            "total": 13.46
+          },
+          "fees": 18.63,
+          "net_pnl": 53.37,
+          "return_pct": 0.32304007524890793,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "600206",
+            "name": "有研新材",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 40.93,
+            "upper": 41.33,
+            "stop": 36.15,
+            "target": 51.08,
+            "signal_close": 41.82,
+            "key": "2026-12-03:600206",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 37.64,
+              "upper": 46.0
+            },
+            "original_signal_date": "2026-12-03",
+            "revalidated_on": "2026-12-04",
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          }
+        },
+        {
+          "code": "300085",
+          "name": "银之杰",
+          "shares": 600,
+          "entry_at": 1796619900002,
+          "exit_at": 1796693700002,
+          "entry_price": 28.6,
+          "exit_price": 26.84,
+          "signal_date": "2026-12-04",
+          "stop": 25.09,
+          "target": 33.98,
+          "entry_costs": {
+            "commission": 5.15,
+            "transfer": 0.17,
+            "stamp": 0.0,
+            "total": 5.32
+          },
+          "exit_costs": {
+            "commission": 5.0,
+            "transfer": 0.16,
+            "stamp": 8.05,
+            "total": 13.21
+          },
+          "fees": 18.53,
+          "net_pnl": -1074.53,
+          "return_pct": -6.259889125282838,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "300085",
+            "name": "银之杰",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 28.34,
+            "upper": 28.61,
+            "stop": 25.09,
+            "target": 33.98,
+            "signal_close": 29.51,
+            "key": "2026-12-03:300085",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 23.61,
+              "upper": 35.41
+            },
+            "original_signal_date": "2026-12-03",
+            "revalidated_on": "2026-12-04",
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          }
+        }
+      ],
+      "positions": [
+        {
+          "code": "600150",
+          "name": "中国船舶",
+          "shares": 500,
+          "entry_price": 35.31,
+          "entry_at": 1796607300002,
+          "entry_day": "2026-12-07",
+          "entry_fee": 5.48,
+          "entry_costs": {
+            "commission": 5.3,
+            "transfer": 0.18,
+            "stamp": 0.0,
+            "total": 5.48
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0003,
+            "min_commission": 5.0,
+            "transfer_rate": 1e-05,
+            "stamp_rate": 0.0005,
+            "slippage_ticks": 1,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-04",
+          "plan": {
+            "code": "600150",
+            "name": "中国船舶",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 34.99,
+            "upper": 35.33,
+            "stop": 33.83,
+            "target": 37.8,
+            "signal_close": 35.45,
+            "key": "2026-12-04:600150",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 31.91,
+              "upper": 39.0
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 33.83,
+          "target": 37.8,
+          "last_price": 35.95,
+          "quote_at": 1796713200000,
+          "valuation_blocked": false,
+          "unrealized_pnl": 314.52,
+          "sellable_shares": 500
+        }
+      ],
+      "curve": [
+        {
+          "date": "2026-12-07",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-07",
+          "equity": 99374.03
+        },
+        {
+          "date": "2026-12-08",
+          "equity": 99293.36
+        }
+      ]
+    },
+    "double_cost": {
+      "summary": {
+        "initial_capital": 100000.0,
+        "end_equity": 100281.59,
+        "return_pct": 0.28158999999998713,
+        "monthly_equivalent_pct": 0.6605451814815533,
+        "max_drawdown_pct": 0.8920147328495112,
+        "closed_trades": 2,
+        "win_rate_pct": 50.0,
+        "fees": 98.41,
+        "start": "2026-11-26",
+        "end": "2026-12-08",
+        "calendar_days": 13
+      },
+      "counts": {
+        "candidates": 63,
+        "complete_candidate_minutes": 63,
+        "confirmation_events": 0,
+        "missing_candidate_minutes": 0
+      },
+      "buys": 4,
+      "trades": [
+        {
+          "code": "603983",
+          "name": "丸美生物",
+          "shares": 600,
+          "entry_at": 1796280600002,
+          "exit_at": 1796607300002,
+          "entry_price": 28.83,
+          "exit_price": 28.13,
+          "signal_date": "2026-12-02",
+          "stop": 25.35,
+          "target": 34.73,
+          "entry_costs": {
+            "commission": 10.38,
+            "transfer": 0.35,
+            "stamp": 0.0,
+            "total": 10.73
+          },
+          "exit_costs": {
+            "commission": 10.13,
+            "transfer": 0.34,
+            "stamp": 16.88,
+            "total": 27.35
+          },
+          "fees": 38.08,
+          "net_pnl": -458.08,
+          "return_pct": -2.646525770521581,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "603983",
+            "name": "丸美生物",
+            "signal_date": "2026-12-02",
+            "generated_at": "2026-12-02T15:11:31+08:00",
+            "lower": 28.57,
+            "upper": 28.85,
+            "stop": 25.35,
+            "target": 34.73,
+            "signal_close": 30.13,
+            "key": "2026-12-02:603983",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 27.12,
+              "upper": 33.14
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0006,
+            "min_commission": 10.0,
+            "transfer_rate": 2e-05,
+            "stamp_rate": 0.001,
+            "slippage_ticks": 2,
+            "exit_ma": 10
+          }
+        },
+        {
+          "code": "600206",
+          "name": "有研新材",
+          "shares": 400,
+          "entry_at": 1796607900002,
+          "exit_at": 1796693700002,
+          "entry_price": 41.3,
+          "exit_price": 41.46,
+          "signal_date": "2026-12-04",
+          "stop": 36.15,
+          "target": 51.08,
+          "entry_costs": {
+            "commission": 10.0,
+            "transfer": 0.33,
+            "stamp": 0.0,
+            "total": 10.33
+          },
+          "exit_costs": {
+            "commission": 10.0,
+            "transfer": 0.33,
+            "stamp": 16.58,
+            "total": 26.91
+          },
+          "fees": 37.24,
+          "net_pnl": 26.76,
+          "return_pct": 0.16188424550508065,
+          "reason": "ma10_exit",
+          "plan": {
+            "code": "600206",
+            "name": "有研新材",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 40.93,
+            "upper": 41.33,
+            "stop": 36.15,
+            "target": 51.08,
+            "signal_close": 41.82,
+            "key": "2026-12-03:600206",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 37.64,
+              "upper": 46.0
+            },
+            "original_signal_date": "2026-12-03",
+            "revalidated_on": "2026-12-04",
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "config": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0006,
+            "min_commission": 10.0,
+            "transfer_rate": 2e-05,
+            "stamp_rate": 0.001,
+            "slippage_ticks": 2,
+            "exit_ma": 10
+          }
+        }
+      ],
+      "positions": [
+        {
+          "code": "002312",
+          "name": "川发龙蟒",
+          "shares": 2900,
+          "entry_price": 6.76,
+          "entry_at": 1796363100002,
+          "entry_day": "2026-12-04",
+          "entry_fee": 12.15,
+          "entry_costs": {
+            "commission": 11.76,
+            "transfer": 0.39,
+            "stamp": 0.0,
+            "total": 12.15
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0006,
+            "min_commission": 10.0,
+            "transfer_rate": 2e-05,
+            "stamp_rate": 0.001,
+            "slippage_ticks": 2,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-03",
+          "plan": {
+            "code": "002312",
+            "name": "川发龙蟒",
+            "signal_date": "2026-12-03",
+            "generated_at": "2026-12-03T16:34:58+08:00",
+            "lower": 6.71,
+            "upper": 6.77,
+            "stop": 6.35,
+            "target": 7.49,
+            "signal_close": 7.06,
+            "key": "2026-12-03:002312",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "ma20_reclaim",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 6.35,
+              "upper": 7.77
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 6.35,
+          "target": 7.49,
+          "last_price": 6.9,
+          "quote_at": 1796713200000,
+          "valuation_blocked": false,
+          "unrealized_pnl": 393.85,
+          "sellable_shares": 2900
+        },
+        {
+          "code": "600150",
+          "name": "中国船舶",
+          "shares": 500,
+          "entry_price": 35.29,
+          "entry_at": 1796607600002,
+          "entry_day": "2026-12-07",
+          "entry_fee": 10.94,
+          "entry_costs": {
+            "commission": 10.59,
+            "transfer": 0.35,
+            "stamp": 0.0,
+            "total": 10.94
+          },
+          "costs": {
+            "per_stock_budget": 20000.0,
+            "max_positions": 3,
+            "commission_rate": 0.0006,
+            "min_commission": 10.0,
+            "transfer_rate": 2e-05,
+            "stamp_rate": 0.001,
+            "slippage_ticks": 2,
+            "exit_ma": 10
+          },
+          "signal_date": "2026-12-04",
+          "plan": {
+            "code": "600150",
+            "name": "中国船舶",
+            "signal_date": "2026-12-04",
+            "generated_at": "2026-12-04T15:11:46+08:00",
+            "lower": 34.99,
+            "upper": 35.33,
+            "stop": 33.83,
+            "target": 37.8,
+            "signal_close": 35.45,
+            "key": "2026-12-04:600150",
+            "strategy_version": "a-setups-v2",
+            "strategy_rule": "trend_pullback",
+            "plan_revision": "a-pullback-reachable-v1",
+            "estimated_next_limits": {
+              "lower": 31.91,
+              "upper": 39.0
+            },
+            "market_policy": "a-paper-fixed-budget-v1",
+            "budget_factor": 1.0
+          },
+          "stop": 33.83,
+          "target": 37.8,
+          "last_price": 35.95,
+          "quote_at": 1796713200000,
+          "valuation_blocked": false,
+          "unrealized_pnl": 319.06,
+          "sellable_shares": 500
+        }
+      ],
+      "curve": [
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-26",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-27",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-11-30",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-01",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-02",
+          "equity": 100000.0
+        },
+        {
+          "date": "2026-12-03",
+          "equity": 100127.27
+        },
+        {
+          "date": "2026-12-04",
+          "equity": 99234.12
+        },
+        {
+          "date": "2026-12-07",
+          "equity": 100123.5
+        },
+        {
+          "date": "2026-12-08",
+          "equity": 100281.59
+        }
+      ]
+    }
+  }
+}

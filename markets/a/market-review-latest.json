@@ -1,214 +1,168 @@
 {
   "title": "A股市场复盘",
-  "as_of": "2026-11-11",
-  "generated_at": "2026-11-11T14:19:58+08:00",
+  "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T10:11:54+08:00",
   "indices": [
     {
       "code": "000001",
       "name": "上证指数",
-      "price": 3686.01,
-      "prev_close": 3663.72,
-      "open": 3655.66,
-      "change_pct": 0.61,
-      "asof": "20261111141957",
-      "amount": 619675000000.0,
+      "price": 3671.03,
+      "prev_close": 3664.02,
+      "open": 3685.62,
+      "change_pct": 0.19,
+      "asof": "20261204101151",
+      "amount": 306459320000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "399001",
       "name": "深证成指",
-      "price": 11408.49,
-      "prev_close": 11241.54,
-      "open": 11205.35,
-      "change_pct": 1.49,
-      "asof": "20261111141954",
-      "amount": 798506790000.0,
+      "price": 11112.26,
+      "prev_close": 11035.2,
+      "open": 11090.49,
+      "change_pct": 0.7,
+      "asof": "20261204101151",
+      "amount": 365320220000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "399006",
       "name": "创业板指",
-      "price": 2576.77,
-      "prev_close": 2494.4,
-      "open": 2490.1,
-      "change_pct": 3.3,
-      "asof": "20261111141954",
-      "amount": 405922970000.0,
+      "price": 2489.87,
+      "prev_close": 2464.51,
+      "open": 2483.87,
+      "change_pct": 1.03,
+      "asof": "20261204101151",
+      "amount": 169462690000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "000300",
       "name": "沪深300",
-      "price": 4082.07,
-      "prev_close": 4059.11,
-      "open": 4049.43,
-      "change_pct": 0.57,
-      "asof": "20261111141957",
-      "amount": 370235940000.0,
+      "price": 4066.4,
+      "prev_close": 4059.93,
+      "open": 4085.97,
+      "change_pct": 0.16,
+      "asof": "20261204101151",
+      "amount": 147477840000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "000688",
       "name": "科创50",
-      "price": 1300.56,
-      "prev_close": 1265.02,
-      "open": 1260.07,
-      "change_pct": 2.81,
-      "asof": "20261111141957",
-      "amount": 64728700000.0,
+      "price": 1407.44,
+      "prev_close": 1383.2,
+      "open": 1408.16,
+      "change_pct": 1.75,
+      "asof": "20261204101151",
+      "amount": 40384830000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "000852",
       "name": "中证1000",
-      "price": 6676.63,
-      "prev_close": 6579.36,
-      "open": 6555.14,
-      "change_pct": 1.48,
-      "asof": "20261111141957",
-      "amount": 284488090000.0,
+      "price": 6366.22,
+      "prev_close": 6315.79,
+      "open": 6348.69,
+      "change_pct": 0.8,
+      "asof": "20261204101151",
+      "amount": 133258460000.0,
       "source": "腾讯指数行情"
     },
     {
       "code": "899050",
       "name": "北证50",
-      "price": 921.9,
-      "prev_close": 902.51,
-      "open": 899.37,
-      "change_pct": 2.15,
-      "asof": "20261111141954",
-      "amount": 10518279400.0,
+      "price": 883.03,
+      "prev_close": 879.5,
+      "open": 882.23,
+      "change_pct": 0.4,
+      "asof": "20261204101149",
+      "amount": 5899864100.0,
       "source": "腾讯指数行情"
     }
   ],
   "breadth": {
-    "up": 3556,
-    "down": 1792,
-    "flat": 226,
-    "scope": "全A股有效报价样本",
-    "source": "东方财富全A快照"
+    "up": 1148,
+    "down": 1106,
+    "flat": 103,
+    "scope": "上证指数覆盖股票（非全A）",
+    "source": "东方财富上证指数样本"
   },
   "stock_snapshot": {
-    "complete": true,
-    "expected": 5928,
-    "received": 5928,
-    "breadth": {
-      "up": 3556,
-      "down": 1792,
-      "flat": 226,
-      "scope": "全A股有效报价样本",
-      "source": "东方财富全A快照"
-    },
-    "amount": 1429017590982.3594,
-    "distribution": [
-      {
-        "label": "≤-5%",
-        "count": 33,
-        "direction": "down"
-      },
-      {
-        "label": "-5%至-2%",
-        "count": 239,
-        "direction": "down"
-      },
-      {
-        "label": "-2%至0",
-        "count": 1520,
-        "direction": "down"
-      },
-      {
-        "label": "平盘",
-        "count": 226,
-        "direction": "flat"
-      },
-      {
-        "label": "0至2%",
-        "count": 2074,
-        "direction": "up"
-      },
-      {
-        "label": "2%至5%",
-        "count": 1068,
-        "direction": "up"
-      },
-      {
-        "label": "≥5%",
-        "count": 414,
-        "direction": "up"
-      }
-    ],
-    "missing_quotes": 354,
-    "source": "东方财富全A快照"
+    "complete": false,
+    "breadth": null,
+    "amount": null,
+    "error": "全A快照采集失败或覆盖不完整"
   },
   "limit_stats": {
-    "limit_up": 80,
-    "limit_down": 0,
-    "as_of": "2026-11-11",
+    "limit_up": 35,
+    "limit_down": 3,
+    "as_of": "2026-12-04",
     "source": "东方财富涨跌停池",
     "scope": "东方财富涨跌停池覆盖，非自行按涨幅阈值估算"
   },
   "top_sectors": [
     {
-      "code": "BK1591",
-      "name": "通信网络设备及器件",
-      "price": 11351.85,
-      "change_pct": 7.17
+      "code": "BK1331",
+      "name": "数字芯片设计",
+      "price": 21471.35,
+      "change_pct": 4.3
     },
     {
-      "code": "BK1295",
-      "name": "其他数字媒体",
-      "price": 1728.4,
-      "change_pct": 6.55
+      "code": "BK1297",
+      "name": "图片媒体",
+      "price": 2500.68,
+      "change_pct": 3.86
     },
     {
-      "code": "BK1592",
-      "name": "通信线缆及配套",
-      "price": 19356.31,
-      "change_pct": 6.43
+      "code": "BK1514",
+      "name": "水产养殖",
+      "price": 735.43,
+      "change_pct": 2.82
     },
     {
-      "code": "BK1340",
-      "name": "印制电路板",
-      "price": 10744.94,
-      "change_pct": 6.07
+      "code": "BK1326",
+      "name": "半导体设备",
+      "price": 41231.18,
+      "change_pct": 2.75
     },
     {
-      "code": "BK0459",
-      "name": "元件",
-      "price": 49608.45,
-      "change_pct": 5.16
+      "code": "BK1036",
+      "name": "半导体",
+      "price": 2309.91,
+      "change_pct": 2.75
     }
   ],
   "bottom_sectors": [
     {
-      "code": "BK1347",
-      "name": "纺织鞋类制造",
-      "price": 432.86,
-      "change_pct": -9.74
+      "code": "BK1424",
+      "name": "氟化工",
+      "price": 10178.95,
+      "change_pct": -4.3
     },
     {
-      "code": "BK1277",
-      "name": "白酒Ⅱ",
-      "price": 4415.91,
-      "change_pct": -3.11
+      "code": "BK1432",
+      "name": "氮肥",
+      "price": 1684.11,
+      "change_pct": -4.0
     },
     {
-      "code": "BK1575",
-      "name": "白酒Ⅲ",
-      "price": 4415.91,
-      "change_pct": -3.11
+      "code": "BK1556",
+      "name": "教育运营及其他",
+      "price": 953.69,
+      "change_pct": -3.82
     },
     {
-      "code": "BK1469",
-      "name": "涂料",
-      "price": 783.66,
-      "change_pct": -2.89
+      "code": "BK1427",
+      "name": "民爆制品",
+      "price": 4211.88,
+      "change_pct": -3.23
     },
     {
-      "code": "BK1318",
-      "name": "光伏主材",
-      "price": 10111.53,
-      "change_pct": -2.48
+      "code": "BK1426",
+      "name": "聚氨酯",
+      "price": 2769.78,
+      "change_pct": -2.84
     }
   ],
   "limitations": [
@@ -228,43 +182,45 @@
   "market_tone": "震荡",
   "tone_key": "balanced",
   "metrics": {
-    "advance_ratio": 63.8,
-    "breadth_total": 5574,
-    "turnover": 1429017590982.3594,
-    "turnover_scope": "全A有效报价样本",
+    "advance_ratio": 48.71,
+    "breadth_total": 2357,
+    "turnover": 671779540000.0,
+    "turnover_scope": "沪深成交额（不含北交所）",
     "index_count": 7,
     "positive_indices": 7,
-    "limit_up": 80,
-    "limit_down": 0
+    "limit_up": 35,
+    "limit_down": 3
   },
   "insights": [
     {
       "title": "指数结构",
-      "text": "沪深300 +0.57%，指数表现与个股广度分别观察。"
+      "text": "沪深300 +0.16%，指数表现与个股广度分别观察。"
     },
     {
       "title": "市场广度",
-      "text": "上涨占比 63.8%，涨 3556 / 跌 1792 / 平 226；口径：全A股有效报价样本。"
+      "text": "上涨占比 48.7%，涨 1148 / 跌 1106 / 平 103；口径：上证指数覆盖股票（非全A）。"
     },
     {
       "title": "成交量能",
-      "text": "全A有效报价样本 14,290.18 亿元；不是资金净流入。"
+      "text": "沪深成交额（不含北交所） 6,717.80 亿元；不是资金净流入。"
     },
     {
       "title": "领涨方向",
-      "text": "通信网络设备及器件 / 其他数字媒体 / 通信线缆及配套；涨幅排名不代表已验证的主线。"
+      "text": "数字芯片设计 / 图片媒体 / 水产养殖；涨幅排名不代表已验证的主线。"
     }
   ],
   "quality": {
-    "missing": [],
-    "coverage_label": "全A有效报价",
-    "snapshot_complete": true
+    "missing": [
+      "全A涨跌分布"
+    ],
+    "coverage_label": "部分市场数据",
+    "snapshot_complete": false
   },
   "next_day_hint": "先核对指数与广度能否同步，再结合量能及事件判断观察方向。",
   "summary_bullets": [
-    "沪深300 +0.57%，指数表现与个股广度分别观察。",
-    "上涨占比 63.8%，涨 3556 / 跌 1792 / 平 226；口径：全A股有效报价样本。",
-    "全A有效报价样本 14,290.18 亿元；不是资金净流入。",
-    "通信网络设备及器件 / 其他数字媒体 / 通信线缆及配套；涨幅排名不代表已验证的主线。"
+    "沪深300 +0.16%，指数表现与个股广度分别观察。",
+    "上涨占比 48.7%，涨 1148 / 跌 1106 / 平 103；口径：上证指数覆盖股票（非全A）。",
+    "沪深成交额（不含北交所） 6,717.80 亿元；不是资金净流入。",
+    "数字芯片设计 / 图片媒体 / 水产养殖；涨幅排名不代表已验证的主线。"
   ]
 }
